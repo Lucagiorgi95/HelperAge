@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'" />
+    <title>HelperAGE overlay</title>
+    <link rel="stylesheet" href="overlay.css" />
+  </head>
+  <body>
+    <div id="panel" class="panel">
+      <header class="head">
+        <div class="build" id="buildName">Nessuna build attiva</div>
+        <div class="clock" id="clock">--:--</div>
+      </header>
+      <div class="stats" id="stats"></div>
+      <div class="alerts" id="alerts"></div>
+      <div class="current" id="current"></div>
+      <div class="next" id="next" hidden></div>
+      <ol class="upcoming" id="upcoming"></ol>
+      <footer class="foot" id="foot"></footer>
+      <div class="toast" id="toast" hidden></div>
+    </div>
+    <script src="overlay.js"></script>
+  </body>
+</html>

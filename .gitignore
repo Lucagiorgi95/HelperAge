@@ -1,0 +1,22 @@
+# Dipendenze e build
+node_modules/
+dist/
+
+# Log e file temporanei
+*.log
+npm-debug.log*
+*.tmp
+
+# Sistema operativo / editor
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/
+
+# Variabili d'ambiente
+.env
+.env.*
+
+# Impostazioni locali di Claude Code
+.claude/settings.local.json

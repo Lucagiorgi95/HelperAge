@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'"
+    />
+    <title>HelperAGE</title>
+    <link rel="stylesheet" href="app.css" />
+    <link rel="stylesheet" href="extras.css" />
+  </head>
+  <body>
+    <header class="titlebar"><span class="tb-mark"></span><span class="tb-title">HelperAGE</span></header>
+    <div class="shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <svg viewBox="0 0 24 24" class="logo"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z" /><path d="M9 8v8M15 8v8M9 12h6" /></svg>
+          <div>
+            <div class="brand-name">HelperAGE</div>
+            <div class="brand-sub">build coach</div>
+          </div>
+        </div>
+
+        <nav class="nav">
+          <button data-tab="builds" class="active">
+            <svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11" /><circle cx="4.5" cy="6" r="1.2" /><circle cx="4.5" cy="12" r="1.2" /><circle cx="4.5" cy="18" r="1.2" /></svg>
+            Build
+          </button>
+          <button data-tab="alerts">
+            <svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>
+            Avvisi
+          </button>
+          <button data-tab="calib">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="2" /><path d="M12 2v4M12 18v4M2 12h4M18 12h4" /></svg>
+            Lettura schermo
+          </button>
+          <button data-tab="settings">
+            <svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></svg>
+            Impostazioni
+          </button>
+          <button data-tab="info">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 16v-4M12 8h.01" /></svg>
+            Info e regole
+          </button>
+        </nav>
+
+        <div class="side-status">
+          <div class="st" id="stGame"><span class="led"></span><span>Gioco</span></div>
+          <div class="st" id="stOverlay"><span class="led"></span><span>Overlay</span></div>
+          <div class="st" id="stOcr"><span class="led"></span><span>Lettura</span></div>
+          <div class="st-err" id="stErr"></div>
+          <div class="live" id="live">
+            <div class="live-empty">In attesa della partita…</div>
+          </div>
+          <button id="btnNewMatch" class="btn block" title="Riporta la build allo step 1 e azzera timer e avvisi">🔄 Nuova partita</button>
+          <button id="btnOverlay" class="btn primary block">Mostra overlay</button>
+        </div>
+      </aside>
+
+      <main class="content">
+        <!-- BUILD -->
+        <section id="tab-builds" class="tab active">
+          <div class="builds-layout">
+            <div class="buildlist">
+              <div class="list-head">
+                <h1>Build</h1>
+                <button id="bNew" class="btn primary sm">+ Nuova</button>
+              </div>
+              <input id="bSearch" class="search" placeholder="Cerca build o civiltà…" />
+              <ul id="buildList"></ul>
+              <div class="import-row">
+                <button id="bPaste" class="btn ghost">📥 Incolla codice</button>
+                <button id="bImport" class="btn ghost">Importa file…</button>
+              </div>
+            </div>
+            <div class="editor" id="editor"></div>
+          </div>
+        </section>
+
+        <!-- AVVISI -->
+        <section id="tab-alerts" class="tab">
+          <header class="page-head">
+            <h1>Avvisi</h1>
+            <p>Cosa ti segnala HelperAGE durante la partita, con suono e voce.</p>
+          </header>
+          <div class="cards" id="alertsForm"></div>
+        </section>
+
+        <!-- CALIBRAZIONE -->
+        <section id="tab-calib" class="tab">
+          <header class="page-head">
+            <h1>Lettura schermo</h1>
+            <p>Indica dove si trovano i numeri nell'HUD di AoE4. HelperAGE legge solo queste zone.</p>
+          </header>
+          <ol class="howto">
+            <li><b>Cattura</b><span>Avvia una partita, premi “Cattura” e passa al gioco.</span></li>
+            <li><b>Disegna</b><span>Scegli una voce e trascina un rettangolo stretto sul numero.</span></li>
+            <li><b>Testa</b><span>Controlla che i valori letti siano corretti.</span></li>
+          </ol>
+          <div class="toolbar">
+            <label class="inline">Ritardo
+              <select id="capDelay">
+                <option value="0">nessuno</option>
+                <option value="3000">3 s</option>
+                <option value="5000" selected>5 s</option>
+                <option value="10000">10 s</option>
+              </select>
+            </label>
+            <button id="btnCapture" class="btn primary">Cattura schermo</button>
+            <label class="inline">Zoom
+              <select id="calibZoom">
+                <option value="1">1×</option>
+                <option value="2" selected>2×</option>
+                <option value="3">3×</option>
+                <option value="4">4×</option>
+              </select>
+            </label>
+            <button id="btnOcrTest" class="btn">Testa lettura</button>
+            <span id="calibMsg" class="muted"></span>
+          </div>
+          <div class="calib-layout">
+            <div>
+              <div id="regionList" class="regions"></div>
+              <div id="ocrForm"></div>
+            </div>
+            <div class="canvas-wrap" id="canvasWrap">
+              <canvas id="calibCanvas"></canvas>
+              <div class="empty" id="canvasEmpty">
+                <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="12" cy="12" r="3" /></svg>
+                Nessuno screenshot ancora
+              </div>
+            </div>
+          </div>
+          <div id="ocrResults" class="ocr-results"></div>
+        </section>
+
+        <!-- IMPOSTAZIONI -->
+        <section id="tab-settings" class="tab">
+          <header class="page-head">
+            <h1>Impostazioni</h1>
+            <p>Rilevamento del gioco, aspetto dell'overlay e scorciatoie.</p>
+          </header>
+          <div class="cards" id="settingsForm"></div>
+        </section>
+
+        <!-- INFO -->
+        <section id="tab-info" class="tab">
+          <header class="page-head">
+            <h1>Info e regole</h1>
+            <p>Come funziona HelperAGE e perché rispetta le regole.</p>
+          </header>
+          <div class="cards">
+            <div class="card">
+              <h2>Come funziona</h2>
+              <ul class="list">
+                <li>Quando trova <code>RelicCardinal.exe</code> tra i processi, mostra l'overlay a sinistra dello schermo.</li>
+                <li>L'overlay è trasparente e i click lo attraversano. In AoE4 usa la modalità <b>Finestra senza bordi</b>.</li>
+                <li>Ogni 1,5 s legge con l'OCR <b>solo</b> le zone calibrate: villager, villager inattivi, orologio, risorse.</li>
+                <li>Uno step si attiva quando il valore letto raggiunge la condizione dello step: villager, tempo o risorse. Gli step manuali avanzano con la scorciatoia.</li>
+              </ul>
+            </div>
+            <div class="card">
+              <h2>Rispetto delle regole</h2>
+              <ul class="list">
+                <li>Nessuna lettura della memoria, nessuna modifica dei file, nessuna iniezione: niente reverse engineering.</li>
+                <li>Nessun input automatico: l'app non clicca e non preme tasti nel gioco.</li>
+                <li>Gratuita, senza pubblicità e senza raccolta di dati.</li>
+                <li>Nessun logo o asset del gioco.</li>
+              </ul>
+            </div>
+            <div class="card">
+              <h2>Attribuzione</h2>
+              <p class="muted">
+                Age of Empires IV © Microsoft Corporation. HelperAGE è stato creato secondo le Game Content Usage Rules di Microsoft
+                e non è approvato da Microsoft né affiliato a Microsoft. Regole: https://www.xbox.com/en-US/developers/rules
+              </p>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+    <script src="app.js"></script>
+    <script src="extras.js"></script>
+  </body>
+</html>
