@@ -1,6 +1,7 @@
 # Compila HelperAGE per Windows e Linux.
 # - push su main / pull request / avvio manuale: pacchetti disponibili come artifact del run
-# - push di un tag v*  (es. v0.2.0): versione presa dal tag + GitHub Release con tutti i pacchetti allegati
+# - push di un tag v*  (es. v0.2.0) o release pubblicata dal sito: versione presa dal tag
+#   e pacchetti allegati alla GitHub Release (creata se non esiste)
 name: Build
 
 on:
@@ -9,6 +10,8 @@ on:
     tags: ['v*']
   pull_request:
     branches: [main]
+  release:
+    types: [published]
   workflow_dispatch:
 
 concurrency:
@@ -81,9 +84,10 @@ jobs:
           path: dist
           merge-multiple: true
 
-      - name: Crea la release
+      - name: Crea la release o aggiungi i pacchetti a quella esistente
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ github.ref_name }}
           files: |
             dist/*.exe
             dist/*.AppImage
