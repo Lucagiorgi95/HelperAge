@@ -48,6 +48,20 @@ npm run dist
 In `dist/` trovi l'installer (`HelperAGE Setup x.y.z.exe`) e la versione portable (`HelperAGE x.y.z.exe`).
 L'eseguibile non è firmato: al primo avvio Windows SmartScreen può mostrare un avviso.
 
+### Build automatica (GitHub Actions)
+
+Il workflow `.github/workflows/build.yml` compila gli exe su Windows:
+
+- a ogni push su `main` e su ogni pull request gli exe sono scaricabili come **artifact** del run (tab *Actions*, conservati 14 giorni);
+- pubblicando un tag `v*` viene creata una **GitHub Release** con installer e portable allegati. La versione dell'app viene presa dal tag:
+
+```powershell
+git tag v0.2.0
+git push origin v0.2.0
+```
+
+I tag con un trattino (es. `v0.2.0-beta.1`) vengono pubblicati come pre-release.
+
 ## Scorciatoie predefinite (modificabili)
 
 | Azione | Tasti |
