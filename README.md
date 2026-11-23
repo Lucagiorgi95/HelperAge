@@ -42,18 +42,29 @@ I tempi degli step a villager sono stimati (~20 s per villager a partire da 6).
 ## Creare l'eseguibile
 
 ```powershell
-npm run dist
+npm run dist         # Windows: HelperAGE-x.y.z-setup.exe e HelperAGE-x.y.z-portable.exe
+npm run dist:linux   # Linux:   HelperAGE-x.y.z-linux-x86_64.AppImage e HelperAGE-x.y.z-linux-x64.tar.gz
 ```
 
-In `dist/` trovi l'installer (`HelperAGE Setup x.y.z.exe`) e la versione portable (`HelperAGE x.y.z.exe`).
-L'eseguibile non è firmato: al primo avvio Windows SmartScreen può mostrare un avviso.
+I pacchetti finiscono in `dist/`. L'eseguibile Windows non è firmato: al primo avvio SmartScreen può mostrare un avviso.
+L'AppImage va compilata su Linux (o in CI): su Windows fallisce per i permessi sui collegamenti simbolici.
+
+### Linux
+
+AoE4 su Linux gira tramite Steam/Proton; HelperAGE lo riconosce cercando `RelicCardinal.exe` tra i processi (`ps`).
+
+- Installa **`xdotool`** (`sudo apt install xdotool`): serve a capire se il gioco è in primo piano. Senza, l'overlay resta visibile per tutto il tempo in cui il gioco è aperto.
+- Funziona al meglio in una sessione **X11**. Su Wayland la cattura dello schermo passa dal portale di sistema (può chiedere il permesso) e il rilevamento della finestra attiva può non funzionare.
+- L'overlay trasparente richiede un compositor attivo (presente di default in GNOME e KDE).
+
+AppImage: `chmod +x HelperAGE-*.AppImage` e avviala.
 
 ### Build automatica (GitHub Actions)
 
-Il workflow `.github/workflows/build.yml` compila gli exe su Windows:
+Il workflow `.github/workflows/build.yml` compila in parallelo per Windows e Linux:
 
-- a ogni push su `main` e su ogni pull request gli exe sono scaricabili come **artifact** del run (tab *Actions*, conservati 14 giorni);
-- pubblicando un tag `v*` viene creata una **GitHub Release** con installer e portable allegati. La versione dell'app viene presa dal tag:
+- a ogni push su `main` e su ogni pull request i pacchetti sono scaricabili come **artifact** del run (tab *Actions*, conservati 14 giorni);
+- pubblicando un tag `v*` viene creata una **GitHub Release** con installer, portable, AppImage e tar.gz allegati. La versione dell'app viene presa dal tag:
 
 ```powershell
 git tag v0.2.0
@@ -74,8 +85,8 @@ I tag con un trattino (es. `v0.2.0-beta.1`) vengono pubblicati come pre-release.
 
 | File | Ruolo |
 |---|---|
-| `src/gameDetector.js` | Controlla con `tasklist` se `RelicCardinal.exe` è in esecuzione |
-| `src/foregroundWatcher.js` | Controlla quale finestra è in primo piano: overlay, lettura e avvisi sono attivi solo quando è il gioco |
+| `src/gameDetector.js` | Controlla se `RelicCardinal.exe` è in esecuzione (`tasklist` su Windows, `ps` su Linux) |
+| `src/foregroundWatcher.js` | Controlla quale finestra è in primo piano (PowerShell su Windows, `xdotool` su Linux): overlay, lettura e avvisi sono attivi solo quando è il gioco |
 | `src/vision.js` | Screenshot del monitor → ritaglio delle regioni → binarizzazione → OCR delle cifre (tesseract.js) |
 | `src/coach.js` | Timer di partita, avanzamento automatico degli step (per villager, tempo o risorse lette dallo schermo), barra di avanzamento, logica degli avvisi |
 | `src/main.js` | Finestre, overlay click-through sempre in primo piano, IPC, scorciatoie |
