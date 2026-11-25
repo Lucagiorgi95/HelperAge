@@ -53,8 +53,8 @@ L'AppImage va compilata su Linux (o in CI): su Windows fallisce per i permessi s
 
 AoE4 su Linux gira tramite Steam/Proton; HelperAGE lo riconosce cercando `RelicCardinal.exe` tra i processi (`ps`).
 
-- Installa **`xdotool`** (`sudo apt install xdotool`): serve a capire se il gioco è in primo piano. Senza, l'overlay resta visibile per tutto il tempo in cui il gioco è aperto.
-- Funziona al meglio in una sessione **X11**. Su Wayland la cattura dello schermo passa dal portale di sistema (può chiedere il permesso) e il rilevamento della finestra attiva può non funzionare.
+- L'overlay è **sempre attivo** (anche con il gioco chiuso o in secondo piano): spegnilo e riaccendilo con `Ctrl+Alt+O` o con il pulsante nell'app. La scelta resta valida finché non premi di nuovo il tasto.
+- Funziona al meglio in una sessione **X11**. Su Wayland la cattura dello schermo passa dal portale di sistema (può chiedere il permesso) e le scorciatoie globali possono non funzionare: in quel caso usa il pulsante nell'app.
 - L'overlay trasparente richiede un compositor attivo (presente di default in GNOME e KDE).
 
 AppImage: `chmod +x HelperAGE-*.AppImage` e avviala.
@@ -86,7 +86,7 @@ I tag con un trattino (es. `v0.2.0-beta.1`) vengono pubblicati come pre-release.
 | File | Ruolo |
 |---|---|
 | `src/gameDetector.js` | Controlla se `RelicCardinal.exe` è in esecuzione (`tasklist` su Windows, `ps` su Linux) |
-| `src/foregroundWatcher.js` | Controlla quale finestra è in primo piano (PowerShell su Windows, `xdotool` su Linux): overlay, lettura e avvisi sono attivi solo quando è il gioco |
+| `src/foregroundWatcher.js` | Solo Windows: controlla quale finestra è in primo piano (PowerShell), così overlay, lettura e avvisi sono attivi solo quando è il gioco |
 | `src/vision.js` | Screenshot del monitor → ritaglio delle regioni → binarizzazione → OCR delle cifre (tesseract.js) |
 | `src/coach.js` | Timer di partita, avanzamento automatico degli step (per villager, tempo o risorse lette dallo schermo), barra di avanzamento, logica degli avvisi |
 | `src/main.js` | Finestre, overlay click-through sempre in primo piano, IPC, scorciatoie |

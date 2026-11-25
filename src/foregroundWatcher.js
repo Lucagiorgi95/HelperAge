@@ -1,15 +1,7 @@
-const { spawn, execFile } = require('child_process');
-const fs = require('fs');
+const { spawn } = require('child_process');
 const EventEmitter = require('events');
 
-// Dalla riga di comando di un processo Linux (argomenti separati da \0) ricava il nome dell'eseguibile:
-// il primo argomento che finisce in .exe (giochi Wine/Proton), altrimenti il nome del programma.
-function exeName(cmdline) {
-  const args = cmdline.split('\0').filter(Boolean);
-  const base = (p) => p.split(/[\\/]/).pop();
-  const exe = args.map(base).find((a) => /\.exe$/i.test(a));
-  return (exe || base(args[0] || '')).replace(/\.exe$/i, '');
-}
+// Usato solo su Windows: su Linux l'overlay resta sempre attivo e si spegne con il tasto (vedi main.js).
 
 // Script PowerShell persistente: ogni 250 ms legge la finestra in primo piano (GetForegroundWindow) e
 // stampa il nome del suo processo solo quando cambia. Nessun accesso al gioco, solo il nome dell'eseguibile.
@@ -53,7 +45,6 @@ class ForegroundWatcher extends EventEmitter {
   }
 
   start() {
-    if (process.platform !== 'win32') return this.startLinux();
     if (this.proc) return;
     this.stopped = false;
     const proc = spawn(
@@ -78,39 +69,8 @@ class ForegroundWatcher extends EventEmitter {
     proc.on('error', () => {});
   }
 
-  // Linux (X11 / XWayland): xdotool dà il PID della finestra attiva, /proc/<pid>/cmdline il suo eseguibile.
-  // Con Proton è un processo Wine che ha "RelicCardinal.exe" nella riga di comando.
-  // Senza xdotool (o su Wayland puro) non si può sapere: si considera il gioco sempre in primo piano.
-  startLinux() {
-    if (this.pollTimer || this.fallback) return;
-    this.stopped = false;
-    const poll = () => {
-      execFile('xdotool', ['getactivewindow', 'getwindowpid'], { timeout: 2000 }, (err, out) => {
-        if (this.stopped) return;
-        if (err && err.code === 'ENOENT') {
-          clearInterval(this.pollTimer);
-          this.pollTimer = null;
-          this.fallback = true;
-          this.setFocused(true);
-          return;
-        }
-        const pid = parseInt(out, 10);
-        if (err || !pid) return this.setCurrent('');
-        fs.readFile(`/proc/${pid}/cmdline`, 'utf8', (e, cmd) => {
-          if (this.stopped) return;
-          this.setCurrent(e ? '' : exeName(cmd));
-        });
-      });
-    };
-    poll();
-    this.pollTimer = setInterval(poll, 400);
-  }
-
   stop() {
     this.stopped = true;
-    clearInterval(this.pollTimer);
-    this.pollTimer = null;
-    this.fallback = false;
     clearTimeout(this.restartTimer);
     if (this.proc) {
       this.proc.kill();

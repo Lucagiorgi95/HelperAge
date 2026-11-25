@@ -11,7 +11,7 @@ const { defaultSettings, defaultBuilds } = require('./defaults');
 let store, mainWin, overlayWin, detector, foreground, vision, coach;
 let gameRunning = false;
 let gameFocused = false; // il gioco è la finestra in primo piano
-let overlayForced = false;
+let overlayChoice = null; // scelta dell'utente con il tasto: true = mostra, false = nascondi, null = predefinito
 let scanning = false;
 let lastShot = null; // ultimo screenshot di calibrazione
 const status = { gameRunning: false, gameFocused: false, overlayVisible: false, ocr: 'inattivo', ocrError: null, hotkeyErrors: [] };
@@ -49,7 +49,7 @@ function send(win, channel, data) {
 function sendStatus() {
   status.gameRunning = gameRunning;
   status.gameFocused = gameFocused;
-  status.overlayForced = overlayForced;
+  status.overlayOn = overlayWanted();
   status.overlayVisible = !!overlayWin && overlayWin.isVisible();
   send(mainWin, 'status', status);
 }
@@ -101,6 +101,8 @@ function createOverlay() {
   overlayWin.webContents.on('did-finish-load', () => {
     applyOverlaySettings();
     coach.emitState();
+    // su Linux l'overlay è attivo fin dall'avvio
+    updateOverlayVisibility();
   });
 }
 
@@ -124,16 +126,30 @@ function applyOverlaySettings() {
   });
 }
 
-// Con il gioco aperto l'overlay (e gli avvisi) funzionano solo mentre la finestra del gioco è in primo piano:
-// se passi al browser o a un'altra app si nasconde. Senza gioco, Ctrl+Alt+O lo mostra comunque (per le prove).
-function overlayShouldShow() {
-  if (!gameRunning) return overlayForced;
-  return gameFocused && (overlayForced || settings().overlay.autoShow);
+// L'utente decide con il tasto (o il pulsante nell'app): overlayChoice = true/false ha la precedenza,
+// null = comportamento predefinito.
+//
+// Windows: con il gioco aperto l'overlay è attivo solo mentre la finestra del gioco è in primo piano
+//          (se passi al browser si nasconde). Senza gioco resta nascosto, ma il tasto lo mostra per le prove.
+// Linux:   l'overlay è sempre attivo (non si può sapere in modo affidabile quale finestra è in primo piano)
+//          finché non lo disattivi con il tasto.
+const IS_WIN = process.platform === 'win32';
+
+// L'overlay "dovrebbe" essere acceso (prima di considerare la finestra in primo piano)?
+function overlayWanted() {
+  if (overlayChoice !== null) return overlayChoice;
+  if (!IS_WIN) return settings().overlay.autoShow;
+  return gameRunning && settings().overlay.autoShow;
 }
 
-// Il coach valuta gli avvisi solo quando l'overlay lavora sul gioco visibile.
+function overlayShouldShow() {
+  if (!overlayWanted()) return false;
+  return IS_WIN && gameRunning ? gameFocused : true;
+}
+
+// Il coach legge lo schermo e valuta gli avvisi solo quando l'overlay è visibile sul gioco.
 function coachActive() {
-  return gameRunning ? gameFocused : overlayForced;
+  return overlayShouldShow();
 }
 
 function updateOverlayVisibility() {
@@ -155,7 +171,7 @@ function newMatchManual() {
 }
 
 function toggleOverlay() {
-  overlayForced = !overlayForced;
+  overlayChoice = !overlayWanted();
   updateOverlayVisibility();
 }
 
@@ -239,7 +255,7 @@ function registerIpc() {
     settings: settings(),
     builds: store.get('builds'),
     displays: listDisplays(),
-    status,
+    status: { ...status, overlayOn: overlayWanted() },
   }));
 
   ipcMain.handle('settings:save', (_e, s) => {
@@ -372,9 +388,13 @@ app.whenReady().then(() => {
   detector = new GameDetector(() => settings().processNames);
   detector.on('change', (running) => {
     gameRunning = running;
-    // controlla la finestra in primo piano solo finché il gioco è aperto
-    if (running) foreground.start();
-    else foreground.stop();
+    if (IS_WIN) {
+      // ogni sessione di gioco riparte dal comportamento predefinito
+      overlayChoice = null;
+      // controlla la finestra in primo piano solo finché il gioco è aperto
+      if (running) foreground.start();
+      else foreground.stop();
+    }
     if (running) {
       // Senza la regione "villager" non possiamo capire l'inizio partita: partiamo dall'avvio del gioco
       // (si può risincronizzare con la scorciatoia "reset timer").

@@ -88,7 +88,7 @@ function renderStatus() {
   if (s.ocrError) errs.push(s.ocrError);
   if (s.hotkeyErrors?.length) errs.push('Scorciatoie occupate: ' + s.hotkeyErrors.join(', '));
   $('stErr').textContent = errs.join(' · ');
-  $('btnOverlay').textContent = s.overlayForced ? 'Nascondi overlay' : 'Mostra overlay';
+  $('btnOverlay').textContent = s.overlayOn ? 'Nascondi overlay' : 'Mostra overlay';
 }
 
 function renderLive(c) {
