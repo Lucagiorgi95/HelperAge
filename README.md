@@ -27,8 +27,17 @@ La prima lettura scarica il modello OCR inglese (circa 10 MB); dopo viene messo 
 ## Condivisione delle build
 
 Nell'editor premi **🔗 Condividi**: la build diventa un codice testuale `HAGE1-…` (JSON compresso) da incollare su Discord, Reddit o in chat.
-Chi lo riceve usa **📥 Incolla codice** sotto la lista build: vede un'anteprima e la aggiunge alla propria libreria.
+Chi lo riceve usa **📥 Incolla build** sotto la lista build: vede un'anteprima e la aggiunge alla propria libreria.
 I codici importati vengono validati (solo campi noti, lunghezze limitate).
+
+### Build da aoe4guides.com
+
+**📥 Incolla build** e **Importa file…** accettano anche il JSON esportato da [aoe4guides.com](https://aoe4guides.com) (formato usato anche da RTS Overlay):
+
+- `villager_count` diventa la condizione "Villager ≥". Se il numero non sale rispetto allo step precedente si usa il `time` (serve la zona "Orologio"), altrimenti lo step è manuale.
+- `resources` (`food`, `wood`, `gold`, `stone`, `builder`) diventa la distribuzione dei villager.
+- Le icone nelle note (`@resource/sheep.webp@`, `@unit_worker/villager.webp@`…) diventano emoji o nomi leggibili; i passi vuoti vengono saltati.
+- Descrizione, mappa, stagione, link alla fonte e al video finiscono nelle note della build.
 
 ## Ripasso pre-partita
 
@@ -92,6 +101,7 @@ I tag con un trattino (es. `v0.2.0-beta.1`) vengono pubblicati come pre-release.
 | `src/main.js` | Finestre, overlay click-through sempre in primo piano, IPC, scorciatoie |
 | `renderer/app` | Editor delle build, impostazioni avvisi, calibrazione |
 | `renderer/app/extras.js` | Condivisione delle build tramite codice e ripasso pre-partita |
+| `renderer/app/buildFormat.js` | Validazione delle build e conversione dal formato aoe4guides.com (usato da finestra e processo principale) |
 | `renderer/overlay` | Pannello in gioco, suoni (Web Audio) e voce (sintesi vocale di Windows) |
 
 Dati salvati in `%APPDATA%\helperage\helperage.json`. Le build si importano ed esportano come JSON o come codice di condivisione.

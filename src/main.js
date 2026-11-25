@@ -4,6 +4,7 @@ const fs = require('fs');
 const Store = require('./store');
 const GameDetector = require('./gameDetector');
 const ForegroundWatcher = require('./foregroundWatcher');
+const { parseBuilds } = require('../renderer/app/buildFormat');
 const Vision = require('./vision');
 const Coach = require('./coach');
 const { defaultSettings, defaultBuilds } = require('./defaults');
@@ -289,9 +290,8 @@ function registerIpc() {
       properties: ['openFile'],
     });
     if (r.canceled || !r.filePaths[0]) return null;
-    const data = JSON.parse(fs.readFileSync(r.filePaths[0], 'utf8'));
-    const list = (Array.isArray(data) ? data : [data]).filter((b) => b && Array.isArray(b.steps));
-    if (!list.length) throw new Error('Il file non contiene build valide');
+    // HelperAGE o aoe4guides.com / RTS Overlay: vedi renderer/app/buildFormat.js
+    const list = parseBuilds(fs.readFileSync(r.filePaths[0], 'utf8'));
     const builds = store.get('builds').concat(list.map((b) => ({ ...b, id: newId() })));
     store.set('builds', builds);
     return builds;

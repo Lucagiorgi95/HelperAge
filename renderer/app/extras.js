@@ -47,31 +47,8 @@ const cleanErr = (e) => String(e?.message || e).replace(/^Error invoking remote 
 // =====================================================================
 
 const SHARE_PREFIX = 'HAGE1-';
-const TRIGGER_KEYS = TRIGGERS.map((t) => t.v);
-const RES_KEYS = RES.map(([k]) => k);
-
-const clip = (v, n) => String(v ?? '').slice(0, n);
-const num = (v, max = 999) => Math.max(0, Math.min(max, Math.floor(Number(v) || 0)));
-
-// Normalizza una build arrivata dall'esterno: solo campi noti, lunghezze limitate.
-function sanitizeBuild(raw) {
-  if (!raw || typeof raw !== 'object' || !Array.isArray(raw.steps)) throw new Error('Il codice non contiene una build valida.');
-  const steps = raw.steps.slice(0, 200).map((s) => {
-    const trigger = TRIGGER_KEYS.includes(s?.trigger) ? s.trigger : 'manual';
-    const out = { trigger, value: trigger === 'manual' ? '' : clip(s.value, 10), text: clip(s.text, 300) };
-    for (const k of RES_KEYS) out[k] = num(s[k]);
-    return out;
-  });
-  if (!steps.length) throw new Error('La build non ha step.');
-  return {
-    name: clip(raw.name, 80) || 'Build condivisa',
-    civ: clip(raw.civ, 40),
-    author: clip(raw.author, 40),
-    villagerGoal: num(raw.villagerGoal, 500) || 100,
-    notes: clip(raw.notes, 1000),
-    steps,
-  };
-}
+// Validazione e conversione dei formati: renderer/app/buildFormat.js (condiviso con il processo principale)
+const { RES_KEYS, clip, sanitizeBuild, parseBuilds } = BuildFormat;
 
 // Formato compatto: gli step diventano array per accorciare il codice.
 function packBuild(b) {
@@ -189,11 +166,20 @@ async function openShareModal(b) {
   m.querySelector('#shFile').addEventListener('click', () => api.invoke('builds:export', [b.id]));
 }
 
+// Testo incollato: codice HAGE1-… oppure JSON (HelperAGE o aoe4guides.com). Restituisce un array di build.
+async function parsePasted(text) {
+  const t = text.trim();
+  if (/^[[{]/.test(t)) return parseBuilds(t);
+  return [await decodeBuild(t)];
+}
+const looksLikeBuild = (t) => /HAGE1-/.test(t) || (/^\s*[[{]/.test(t) && /"(build_order|steps)"\s*:/.test(t));
+
 function openPasteModal(initial = '') {
   const m = openModal(`
-    <div class="modal-head"><div class="modal-icon">📥</div><div><h2>Incolla codice build</h2>
-    <p class="muted">Incolla un codice <code>HAGE1-…</code> ricevuto da un altro giocatore.</p></div></div>
-    <textarea id="psCode" rows="4" placeholder="HAGE1-…" spellcheck="false"></textarea>
+    <div class="modal-head"><div class="modal-icon">📥</div><div><h2>Incolla build</h2>
+    <p class="muted">Incolla un codice <code>HAGE1-…</code> ricevuto da un altro giocatore, oppure il JSON di una build
+    (anche esportato da <b>aoe4guides.com</b>).</p></div></div>
+    <textarea id="psCode" rows="5" placeholder="HAGE1-…  oppure  { &quot;name&quot;: …, &quot;build_order&quot;: [ … ] }" spellcheck="false"></textarea>
     <div id="psOut" class="ps-out"></div>
     <div class="modal-actions">
       <button class="btn ghost" id="psClip">Leggi dagli appunti</button>
@@ -213,9 +199,11 @@ function openPasteModal(initial = '') {
       return;
     }
     try {
-      parsed = await decodeBuild(v);
+      parsed = await parsePasted(v);
       if (ta.value.trim() !== v) return;
-      out.innerHTML = buildPreview(parsed);
+      out.innerHTML =
+        buildPreview(parsed[0]) + (parsed.length > 1 ? `<p class="muted">…e altre ${parsed.length - 1} build nello stesso testo.</p>` : '');
+      add.textContent = parsed.length > 1 ? `Aggiungi ${parsed.length} build` : 'Aggiungi alla libreria';
       add.disabled = false;
     } catch (e) {
       out.innerHTML = `<div class="ps-err">⚠ ${esc(cleanErr(e))}</div>`;
@@ -229,11 +217,14 @@ function openPasteModal(initial = '') {
   add.addEventListener('click', () => {
     if (!parsed) return;
     const taken = new Set(S.builds.map((x) => x.name));
-    let name = parsed.name;
-    if (taken.has(name)) name += ' (importata)';
-    const b = { ...parsed, name, id: newBuildId() };
-    S.builds.push(b);
-    S.selectedId = b.id;
+    for (const p of parsed) {
+      let name = p.name;
+      if (taken.has(name)) name += ' (importata)';
+      taken.add(name);
+      const b = { ...p, name, id: newBuildId() };
+      S.builds.push(b);
+      S.selectedId = b.id;
+    }
     saveBuilds();
     renderBuildList();
     renderEditor();
@@ -252,7 +243,7 @@ $('bPaste').addEventListener('click', async () => {
   } catch {
     /* appunti non disponibili */
   }
-  openPasteModal(/HAGE1-/.test(clipText) ? clipText.trim() : '');
+  openPasteModal(looksLikeBuild(clipText) ? clipText.trim() : '');
 });
 
 // =====================================================================
