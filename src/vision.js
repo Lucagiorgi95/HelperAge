@@ -2,6 +2,7 @@
 // Nessuna lettura della memoria del gioco, nessuna iniezione: solo pixel, come farebbe un occhio umano.
 const { desktopCapturer, nativeImage } = require('electron');
 const { createWorker, PSM } = require('tesseract.js');
+const crypto = require('crypto');
 
 const PAD = 12;
 
@@ -22,6 +23,7 @@ class Vision {
     this.cacheDir = cacheDir;
     this.worker = null;
     this.initPromise = null;
+    this.cache = new Map(); // ultima lettura per zona: { hash dell'immagine elaborata, testo letto }
   }
 
   init() {
@@ -80,25 +82,42 @@ class Vision {
    * @param regions {key: {x,y,w,h}} in frazioni dello schermo
    * @param opts {display, image?, ocr: {threshold, lightText}, preview?}
    */
+  // opts.crops: ritagli già pronti { key: nativeImage } (flusso video, vedi screenStream.js).
+  // Senza crops si usa opts.image o uno screenshot completo (calibrazione, o se il flusso non è disponibile).
   async readRegions(regions, opts) {
     await this.init();
-    const shot = opts.image || (await this.capture(opts.display));
-    const { width: W, height: H } = shot.getSize();
+    let shot = null;
+    if (!opts.crops) shot = opts.image || (await this.capture(opts.display));
     const result = {};
     for (const [key, r] of Object.entries(regions)) {
       if (!r) continue;
-      const rect = {
-        x: Math.max(0, Math.round(r.x * W)),
-        y: Math.max(0, Math.round(r.y * H)),
-        width: Math.max(2, Math.round(r.w * W)),
-        height: Math.max(2, Math.round(r.h * H)),
-      };
-      rect.width = Math.min(rect.width, W - rect.x);
-      rect.height = Math.min(rect.height, H - rect.y);
-      const crop = shot.crop(rect);
+      let crop = opts.crops?.[key];
+      if (!crop) {
+        shot ||= opts.image || (await this.capture(opts.display));
+        const { width: W, height: H } = shot.getSize();
+        const rect = {
+          x: Math.max(0, Math.round(r.x * W)),
+          y: Math.max(0, Math.round(r.y * H)),
+          width: Math.max(2, Math.round(r.w * W)),
+          height: Math.max(2, Math.round(r.h * H)),
+        };
+        rect.width = Math.min(rect.width, W - rect.x);
+        rect.height = Math.min(rect.height, H - rect.y);
+        crop = shot.crop(rect);
+      }
       const proc = this.preprocess(crop, opts.ocr.threshold, opts.ocr.lightText);
-      const { data } = await this.worker.recognize(proc.toPNG());
-      const raw = (data.text || '').trim();
+      // Se l'immagine elaborata è identica all'ultima lettura di questa zona, il numero non è cambiato:
+      // si riusa il risultato senza OCR (risparmia CPU, soprattutto per villager inattivi e risorse ferme).
+      const bitmap = proc.toBitmap();
+      const hash = crypto.createHash('sha1').update(bitmap).digest('hex');
+      const cached = !opts.preview && this.cache.get(key);
+      let raw;
+      if (cached && cached.hash === hash) raw = cached.raw;
+      else {
+        const { data } = await this.worker.recognize(proc.toPNG());
+        raw = (data.text || '').trim();
+        this.cache.set(key, { hash, raw });
+      }
       result[key] = { raw, value: parseValue(key, raw) };
       if (opts.preview) {
         result[key].crop = crop.toDataURL();

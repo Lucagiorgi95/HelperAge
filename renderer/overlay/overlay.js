@@ -104,10 +104,21 @@ function playAlert(a) {
 
 // ---------- Rendering ----------
 
+// Prestazioni: l'overlay sta sopra il gioco, quindi si tocca il DOM solo se il contenuto cambia davvero.
+// Così non si ricalcola il layout a ogni lettura e le animazioni di entrata non ripartono ogni 1,5 s.
+function setHtml(el, html) {
+  if (el._html === html) return;
+  el._html = html;
+  el.innerHTML = html;
+}
+function setText(el, text) {
+  if (el.textContent !== text) el.textContent = text;
+}
+
 function render(s) {
   const b = s.build;
-  $('buildName').textContent = b ? b.name : 'Nessuna build attiva';
-  $('clock').textContent = fmtTime(s.gameTime);
+  setText($('buildName'), b ? b.name : 'Nessuna build attiva');
+  setText($('clock'), fmtTime(s.gameTime));
 
   const r = s.readings || {};
   const stats = [];
@@ -116,7 +127,7 @@ function render(s) {
   for (const [k, i] of [['food', '🍖'], ['wood', '🌲'], ['gold', '💰'], ['stone', '🧱']]) {
     if (r[k] !== null && r[k] !== undefined) stats.push(`<span class="stat">${i} ${r[k]}</span>`);
   }
-  $('stats').innerHTML = stats.join('');
+  setHtml($('stats'), stats.join(''));
 
   const setup = [];
   const rs = cfg.regionsSet || [];
@@ -125,20 +136,21 @@ function render(s) {
   const warn = setup.length
     ? `<div class="alert setup">Zone non calibrate: ${setup.join(', ')}. Apri HelperAGE → Lettura schermo.</div>`
     : '';
-  $('alerts').innerHTML =
-    warn +
-    (s.alerts || []).map((a) => `<div class="alert ${a.id.startsWith('float') ? 'float' : ''}">${esc(a.text)}</div>`).join('');
+  setHtml(
+    $('alerts'),
+    warn + (s.alerts || []).map((a) => `<div class="alert ${a.id.startsWith('float') ? 'float' : ''}">${esc(a.text)}</div>`).join('')
+  );
 
   const steps = b?.steps || [];
   const cur = steps[s.stepIndex];
   const curEl = $('current');
   if (cur) {
     curEl.hidden = false;
-    curEl.innerHTML = `
+    setHtml(curEl, `
       <div class="step-label"><span>Step ${s.stepIndex + 1}/${steps.length}</span><span>${esc(trigLabel(cur))}</span></div>
       <div class="step-text">${esc(cur.text)}</div>
       <div class="dist">${distHtml(cur)}</div>
-      ${progressHtml(s.progress)}`;
+      ${progressHtml(s.progress)}`);
     const key = (b.id || '') + ':' + s.stepIndex;
     if (lastStepKey !== null && key !== lastStepKey) {
       curEl.classList.remove('flash');
@@ -148,7 +160,7 @@ function render(s) {
     lastStepKey = key;
   } else {
     curEl.hidden = !b;
-    curEl.innerHTML = b ? '<div class="muted">La build non ha step.</div>' : '';
+    setHtml(curEl, b ? '<div class="muted">La build non ha step.</div>' : '');
   }
 
   // Step successivo: sempre visibile, più piccolo, subito sotto quello attuale
@@ -156,21 +168,24 @@ function render(s) {
   const nextEl = $('next');
   nextEl.hidden = !nx;
   if (nx) {
-    nextEl.innerHTML = `
+    setHtml(nextEl, `
       <div class="step-label"><span>Poi · step ${s.stepIndex + 2}</span><span>${esc(trigLabel(nx))}</span></div>
       <div class="step-text">${esc(nx.text)}</div>
-      <div class="dist">${distHtml(nx)}</div>`;
+      <div class="dist">${distHtml(nx)}</div>`);
   }
 
   // Gli step ancora successivi (il primo è già nel blocco "Poi")
   const ahead = Math.max(0, Number(cfg.overlay.stepsAhead ?? 3) - 1);
-  $('upcoming').innerHTML = steps
-    .slice(s.stepIndex + 2, s.stepIndex + 2 + ahead)
-    .map((st) => `<li><span class="trig">${esc(trigLabel(st))}</span> — ${esc(st.text)}</li>`)
-    .join('');
+  setHtml(
+    $('upcoming'),
+    steps
+      .slice(s.stepIndex + 2, s.stepIndex + 2 + ahead)
+      .map((st) => `<li><span class="trig">${esc(trigLabel(st))}</span> — ${esc(st.text)}</li>`)
+      .join('')
+  );
 
   const h = cfg.hotkeys || {};
-  $('foot').textContent = `${shortKey(h.prev)} / ${shortKey(h.next)} step · ${shortKey(h.resetTimer)} nuova partita`;
+  setText($('foot'), `${shortKey(h.prev)} / ${shortKey(h.next)} step · ${shortKey(h.resetTimer)} nuova partita`);
 }
 
 function applyConfig(c) {

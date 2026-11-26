@@ -96,7 +96,8 @@ I tag con un trattino (es. `v0.2.0-beta.1`) vengono pubblicati come pre-release.
 |---|---|
 | `src/gameDetector.js` | Controlla se `RelicCardinal.exe` è in esecuzione (`tasklist` su Windows, `ps` su Linux) |
 | `src/foregroundWatcher.js` | Solo Windows: controlla quale finestra è in primo piano (PowerShell), così overlay, lettura e avvisi sono attivi solo quando è il gioco |
-| `src/vision.js` | Screenshot del monitor → ritaglio delle regioni → binarizzazione → OCR delle cifre (tesseract.js) |
+| `src/screenStream.js` + `renderer/capture` | Flusso video dello schermo a 1 fps (aperto solo con il gioco in primo piano): a ogni lettura ritaglia solo le zone calibrate, senza screenshot completi |
+| `src/vision.js` | Ritagli delle regioni → binarizzazione → OCR delle cifre (tesseract.js); salta l'OCR se la zona non è cambiata |
 | `src/coach.js` | Timer di partita, avanzamento automatico degli step (per villager, tempo o risorse lette dallo schermo), barra di avanzamento, logica degli avvisi |
 | `src/main.js` | Finestre, overlay click-through sempre in primo piano, IPC, scorciatoie |
 | `renderer/app` | Editor delle build, impostazioni avvisi, calibrazione |

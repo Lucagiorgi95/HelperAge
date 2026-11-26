@@ -6,10 +6,12 @@ const GameDetector = require('./gameDetector');
 const ForegroundWatcher = require('./foregroundWatcher');
 const { parseBuilds } = require('../renderer/app/buildFormat');
 const Vision = require('./vision');
+const ScreenStream = require('./screenStream');
 const Coach = require('./coach');
 const { defaultSettings, defaultBuilds } = require('./defaults');
 
-let store, mainWin, overlayWin, detector, foreground, vision, coach;
+let store, mainWin, overlayWin, detector, foreground, vision, coach, screenStream;
+let streamFailedAt = 0; // se il flusso video non funziona si usa lo screenshot completo e si riprova più tardi
 let gameRunning = false;
 let gameFocused = false; // il gioco è la finestra in primo piano
 let overlayChoice = null; // scelta dell'utente con il tasto: true = mostra, false = nascondi, null = predefinito
@@ -229,10 +231,23 @@ async function tick() {
     const regions = configuredRegions();
     if (active && Object.keys(regions).length) {
       await ensureVision();
-      const res = await vision.readRegions(regions, { display: getDisplay(), ocr: settings().ocr });
+      const display = getDisplay();
+      let crops = null;
+      if (Date.now() - streamFailedAt > 60000) {
+        try {
+          crops = await screenStream.grab(display, regions);
+        } catch (e) {
+          streamFailedAt = Date.now();
+          screenStream.stop();
+          console.warn('Flusso video non disponibile, uso lo screenshot completo:', e.message);
+        }
+      }
+      const res = await vision.readRegions(regions, { display, ocr: settings().ocr, crops });
       for (const [k, r] of Object.entries(res)) values[k] = r.value;
       status.ocrError = null;
     }
+    // gioco non in primo piano: il flusso video si chiude e non consuma nulla
+    if (!active) screenStream.stop();
     coach.update(values);
   } catch (e) {
     status.ocrError = String(e?.message || e);
@@ -362,6 +377,7 @@ app.whenReady().then(() => {
     builds: defaultBuilds,
   });
   vision = new Vision(path.join(app.getPath('userData'), 'ocr-cache'));
+  screenStream = new ScreenStream(preload);
   coach = new Coach();
   coach.configure(settings());
   coach.setBuild(activeBuild());
@@ -414,4 +430,5 @@ app.on('will-quit', () => {
   detector?.stop();
   foreground?.stop();
   vision?.dispose();
+  screenStream?.dispose();
 });
