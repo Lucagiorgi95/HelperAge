@@ -244,6 +244,129 @@ class Aoe4World {
       force
     );
   }
+
+  // ------------------------------------------------------------------
+  // Mappe: statistiche per mappa, pool classificato attuale, civiltà per mappa, immagini
+  // ------------------------------------------------------------------
+
+  // Statistiche di tutte le mappe giocate nelle patch attuali + pool (mappe delle ultime partite classificate)
+  maps(mode = 'rm_solo', rankLevel = '', force = false) {
+    if (!MODES.includes(mode)) mode = 'rm_solo';
+    if (!RANK_LEVELS.includes(rankLevel)) rankLevel = '';
+    return this.cached(
+      `maps:${mode}:${rankLevel}`,
+      async () => {
+        const q = rankLevel ? `?rank_level=${encodeURIComponent(rankLevel)}` : '';
+        const json = await this.request(`${SITE}/api/v0/stats/${mode}/maps${q}`);
+        if (!Array.isArray(json?.data)) throw new Error('risposta inattesa');
+        const maps = json.data
+          .map((m) => ({
+            id: num(m.map_id),
+            name: String(m.map || ''),
+            games: num(m.games_count),
+            duration: Math.round(num(m.duration_median)),
+            best: String(m.highest_win_rate_civilization || ''),
+          }))
+          .filter((m) => m.id && m.name);
+        if (!maps.length) throw new Error('nessuna mappa');
+        const pool = await this.pool(mode, force);
+        return { mode, rankLevel, patch: String(json.patch || ''), maps, pool: pool.maps || null, poolAt: pool.fetchedAt || null, poolError: pool.error || null };
+      },
+      force
+    );
+  }
+
+  // Pool classificato attuale: le mappe che compaiono nelle ultime 100 partite classificate della modalità
+  pool(mode = 'rm_solo', force = false) {
+    const leaderboard = mode === 'rm_solo' ? 'rm_1v1' : mode;
+    return this.cached(
+      `pool:${mode}`,
+      async () => {
+        const counts = {};
+        let total = 0;
+        for (const page of [1, 2]) {
+          const json = await this.request(`${SITE}/api/v0/games?leaderboard=${leaderboard}&page=${page}`);
+          for (const g of json?.games || []) {
+            const id = num(g.map_id);
+            if (!id) continue;
+            counts[id] = counts[id] || { id, name: String(g.map || ''), games: 0 };
+            counts[id].games++;
+            total++;
+          }
+          if (page === 1) await sleep(PAUSE_MS);
+        }
+        if (!total) throw new Error('nessuna partita recente');
+        return { maps: Object.values(counts).sort((a, b) => b.games - a.games), sample: total };
+      },
+      force
+    );
+  }
+
+  // Win rate delle civiltà su una mappa
+  mapCivs(mode = 'rm_solo', rankLevel = '', mapId = 0, force = false) {
+    if (!MODES.includes(mode)) mode = 'rm_solo';
+    if (!RANK_LEVELS.includes(rankLevel)) rankLevel = '';
+    mapId = Math.floor(num(mapId));
+    if (!mapId) return Promise.resolve({ error: 'Mappa non valida' });
+    return this.cached(
+      `mapcivs:${mode}:${rankLevel}:${mapId}`,
+      async () => {
+        const q = rankLevel ? `?rank_level=${encodeURIComponent(rankLevel)}` : '';
+        const json = await this.request(`${SITE}/api/v0/stats/${mode}/maps/${mapId}${q}`);
+        if (!Array.isArray(json?.data)) throw new Error('risposta inattesa');
+        const civs = {};
+        for (const e of json.data) {
+          const id = String(e?.civilization || '');
+          const games = num(e.player_games_count) || num(e.games_count);
+          if (!id || !games) continue;
+          civs[id] = { wins: (num(e.win_rate) / 100) * games, games, duration: Math.round(num(e.duration_median)) };
+        }
+        return { mode, rankLevel, mapId, map: String(json.map || ''), civs };
+      },
+      force
+    );
+  }
+
+  // Immagini delle mappe: l'elenco (nome → URL) viene dalla pagina statistiche della modalità; ogni immagine
+  // si scarica una volta sola e resta su disco. Restituisce { images: { nome: dataURL } }.
+  async mapImages(mode = 'rm_solo', dir) {
+    if (!MODES.includes(mode)) mode = 'rm_solo';
+    const index = await this.cached(
+      `mapimg:${mode}`,
+      async () => {
+        const html = await this.request(`${SITE}/stats/${mode}/maps`, 'text');
+        const urls = {};
+        const re = /<img[^>]*src="([^"]*\/assets\/maps\/[^"]+\.(?:png|jpg|webp))"[^>]*alt="([^"]+)"/g;
+        let m;
+        while ((m = re.exec(html))) urls[m[2].replace(/&#39;/g, "'").replace(/&amp;/g, '&')] = m[1].startsWith('//') ? 'https:' + m[1] : m[1];
+        if (!Object.keys(urls).length) throw new Error('nessuna immagine trovata');
+        return { urls };
+      },
+      false
+    );
+    const images = {};
+    fs.mkdirSync(dir, { recursive: true });
+    for (const [name, url] of Object.entries(index.urls || {})) {
+      if (!/^https:\/\/static\.aoe4world\.com\//.test(url)) continue;
+      const file = `${dir}/${name.toLowerCase().replace(/[^a-z0-9]+/g, '_')}${url.match(/\.\w+$/)[0]}`;
+      try {
+        if (!fs.existsSync(file)) {
+          const res = await fetch(url, { headers: { 'User-Agent': this.userAgent }, signal: AbortSignal.timeout(20000) });
+          const type = res.headers.get('content-type') || '';
+          if (!res.ok || !type.startsWith('image/')) continue;
+          const buf = Buffer.from(await res.arrayBuffer());
+          if (buf.length > 2 * 1024 * 1024) continue;
+          fs.writeFileSync(file, buf);
+          await sleep(150);
+        }
+        const ext = file.endsWith('.jpg') ? 'jpeg' : file.split('.').pop();
+        images[name] = `data:image/${ext};base64,${fs.readFileSync(file).toString('base64')}`;
+      } catch {
+        /* immagine mancante: la scheda usa un segnaposto */
+      }
+    }
+    return { images, error: index.error };
+  }
 }
 
 module.exports = { Aoe4World, MODES, RANK_LEVELS };

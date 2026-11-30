@@ -82,6 +82,19 @@ git push origin v0.2.0
 
 I tag con un trattino (es. `v0.2.0-beta.1`) vengono pubblicati come pre-release.
 
+## Mappe: mappa interattiva (beta)
+
+La scheda **Mappe** mostra il pool classificato di ogni modalità (1v1, 2v2, 3v3, 4v4) con i dati reali di AoE4 World e, per la mappa scelta, una mappa interattiva a rombo con risorse, inventario, civiltà più forti e note personali.
+
+Le mappe di AoE4 si generano a caso a ogni partita e le posizioni delle risorse non sono pubblicate: la mappa interattiva mostra la **disposizione tipica stimata**, generata da un profilo per ogni mappa.
+
+- `renderer/app/mapguide/profiles.js`: il carattere tipico di ogni mappa (acqua, fiumi, colline, scogliere, quantità di legno/oro…). Aggiungere o correggere una mappa = una voce qui; le mappe senza profilo usano la disposizione standard.
+- `renderer/app/mapguide/layout.js`: genera giocatori, terreno e risorse per ogni formato, in modo deterministico e speculare tra le squadre.
+- `renderer/app/mapguide/resources.js`: le quantità per unità (oro, pietra, legno per albero, cibo). Unico posto: i totali dell'inventario si calcolano da qui.
+- `renderer/app/mapguide/schema.js`: validazione dei dati generati. Coordinate normalizzate (0–1) nel quadrato non ruotato; la rotazione a rombo si applica solo nel disegno.
+
+Test (totali, validazione, generatore su ogni mappa e formato): `npm test`.
+
 ## Scorciatoie predefinite (modificabili)
 
 | Azione | Tasti |
@@ -132,7 +145,7 @@ Valori di `trigger`: `villagers`, `time` (`m:ss`), `food`, `wood`, `gold`, `ston
 - **Solo lettura dei pixel dello schermo.** Nessun accesso alla memoria del gioco, nessuna modifica dei file, nessuna DLL iniettata: niente reverse engineering.
 - **Nessun input automatico.** L'app non clicca e non preme tasti nel gioco; le scorciatoie globali sono registrate solo per HelperAGE.
 - Gratuita, senza pubblicità, senza telemetria. Non usa loghi del gioco; le bandiere delle civiltà in Matchup Galaxy sono contenuti di Age of Empires IV usati secondo le Game Content Usage Rules di Microsoft.
-- Unica connessione di rete: le statistiche pubbliche di [AoE4 World](https://aoe4world.com) per Matchup Galaxy e Tier List (salvate per 24 ore, “Aggiorna” al massimo ogni 10 minuti; in Matchup si può disattivare con “Dati reali”). Non invia dati su di te.
+- Unica connessione di rete: le statistiche pubbliche di [AoE4 World](https://aoe4world.com) per Matchup Galaxy, Tier List e Mappe (salvate per 24 ore; le immagini delle mappe restano su disco, “Aggiorna” al massimo ogni 10 minuti; in Matchup si può disattivare con “Dati reali”). Non invia dati su di te.
 - Gli strumenti di overlay per le build sono molto diffusi nella community, ma le politiche di Relic e Microsoft possono cambiare: controllale prima di usare l'app nelle partite classificate.
 
 ### Attribuzione (richiesta dalle regole se distribuisci l'app)

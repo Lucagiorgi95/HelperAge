@@ -317,11 +317,14 @@ function registerIpc() {
 
   ipcMain.handle('matchups:stats', (_e, { rankLevel = '', force = false } = {}) => matchupStats.get(String(rankLevel), !!force));
   // Tier List: kind = civs | history | ages | units
-  ipcMain.handle('tier:data', (_e, { kind, mode = 'rm_solo', rankLevel = '', force = false } = {}) => {
+  ipcMain.handle('tier:data', (_e, { kind, mode = 'rm_solo', rankLevel = '', mapId = 0, force = false } = {}) => {
     if (kind === 'civs') return aoe4world.civs(String(mode), String(rankLevel), !!force);
     if (kind === 'history') return aoe4world.history(String(mode), String(rankLevel), !!force);
     if (kind === 'ages') return aoe4world.ages(!!force);
     if (kind === 'units') return aoe4world.units(!!force);
+    if (kind === 'maps') return aoe4world.maps(String(mode), String(rankLevel), !!force);
+    if (kind === 'mapCivs') return aoe4world.mapCivs(String(mode), String(rankLevel), Number(mapId), !!force);
+    if (kind === 'mapImages') return aoe4world.mapImages(String(mode), path.join(app.getPath('userData'), 'map-images'));
     return { error: 'Tipo di dati sconosciuto' };
   });
   ipcMain.handle('clipboard:write', (_e, text) => clipboard.writeText(String(text ?? '').slice(0, 100000)));

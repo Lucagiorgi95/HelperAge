@@ -11,6 +11,8 @@
     <link rel="stylesheet" href="extras.css" />
     <link rel="stylesheet" href="galaxy.css" />
     <link rel="stylesheet" href="tierlist.css" />
+    <link rel="stylesheet" href="maps.css" />
+    <link rel="stylesheet" href="mapguide/mapguide.css" />
   </head>
   <body>
     <header class="titlebar"><span class="tb-mark"></span><span class="tb-title">HelperAGE</span></header>
@@ -36,6 +38,10 @@
           <button data-tab="tiers">
             <svg viewBox="0 0 24 24"><path d="M4 5h4M4 12h4M4 19h4" /><path d="M11 5h9M11 12h6M11 19h3" /></svg>
             Tier List
+          </button>
+          <button data-tab="maps">
+            <svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z" /><path d="M9 4v14M15 6v14" /></svg>
+            Mappe <span class="beta-tag" title="Funzione in beta">Beta</span>
           </button>
           <button data-tab="alerts">
             <svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>
@@ -130,6 +136,25 @@
           </div>
         </section>
 
+        <!-- MAPPE -->
+        <section id="tab-maps" class="tab">
+          <header class="page-head">
+            <h1>Mappe <span class="beta-tag lg">Beta</span></h1>
+            <p>Il pool classificato di ogni modalità, la mappa interattiva con risorse e inventario, le civiltà più forti e le tue note.</p>
+          </header>
+          <div class="beta-note">
+            <b>Funzione in beta.</b> Pool, partite, durata e civiltà per mappa sono dati reali di AoE4 World; la mappa interattiva
+            mostra una disposizione tipica stimata (le mappe si generano a caso a ogni partita) e quantità di risorse indicative.
+            Potrebbe cambiare nelle prossime versioni.
+          </div>
+          <div class="tl-top">
+            <div class="tl-filters" id="mpFilters"></div>
+          </div>
+          <div class="mx-source tl-source" id="mpSource"></div>
+          <div class="mp-strip" id="mpStrip"></div>
+          <div id="mpView"></div>
+        </section>
+
         <!-- AVVISI -->
         <section id="tab-alerts" class="tab">
           <header class="page-head">
@@ -219,7 +244,7 @@
                 <li>Nessun input automatico: l'app non clicca e non preme tasti nel gioco.</li>
                 <li>Gratuita, senza pubblicità e senza raccolta di dati.</li>
                 <li>Nessun logo del gioco. Le bandiere delle civiltà in Matchup sono contenuti di Age of Empires IV usati secondo le Game Content Usage Rules.</li>
-                <li>Unica connessione di rete: le statistiche pubbliche di AoE4 World per Matchup e Tier List, salvate per 24 ore e aggiornabili con il tasto “Aggiorna”.</li>
+                <li>Unica connessione di rete: le statistiche pubbliche di AoE4 World per Matchup, Tier List e Mappe (con le immagini delle mappe), salvate per 24 ore e aggiornabili con il tasto “Aggiorna”.</li>
               </ul>
             </div>
             <div class="card">
@@ -242,5 +267,15 @@
     <script src="galaxy.js"></script>
     <script src="tiers.js"></script>
     <script src="tierlist.js"></script>
+    <script src="mapguide/resources.js"></script>
+    <script src="mapguide/schema.js"></script>
+    <script src="mapguide/profiles.js"></script>
+    <script src="mapguide/layout.js"></script>
+    <script src="mapguide/inventory.js"></script>
+    <script src="mapguide/icons.js"></script>
+    <script src="mapguide/MapCanvas.js"></script>
+    <script src="mapguide/FilterBar.js"></script>
+    <script src="mapguide/InventoryPanel.js"></script>
+    <script src="maps.js"></script>
   </body>
 </html>

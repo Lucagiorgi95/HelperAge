@@ -1,0 +1,369 @@
+/* =====================================================================
+   Mappe — striscia del pool, mappa interattiva e pannello (risorse, civiltà, note)
+   (riusa .tl-*, .mx-* da tierlist.css e galaxy.css; il rombo è in mapguide/mapguide.css)
+   ===================================================================== */
+#tab-maps {
+  --gS: #ef5f52;
+  --gA: #f0913f;
+  --gB: #e6c14a;
+  --gC: #7cc86a;
+  --gD: #5aa9e0;
+}
+#tab-maps .gS { --tc: var(--gS); }
+#tab-maps .gA { --tc: var(--gA); }
+#tab-maps .gB { --tc: var(--gB); }
+#tab-maps .gC { --tc: var(--gC); }
+#tab-maps .gD { --tc: var(--gD); }
+
+/* ---------- Striscia delle mappe ---------- */
+.mp-strip {
+  max-width: 1320px;
+  margin-bottom: 16px;
+}
+.mp-strip-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 8px;
+  font-family: var(--serif);
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--gold2);
+}
+.mp-strip-head em {
+  font-family: var(--sans);
+  font-style: normal;
+  font-size: 12px;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+.mp-strip-row {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 4px 2px 10px;
+  scroll-snap-type: x proximity;
+}
+.mp-strip-sep {
+  align-self: center;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+  padding: 0 4px;
+  border-left: 1px solid var(--line2);
+}
+.mp-strip-empty {
+  min-height: 120px;
+}
+.mp-chipcard {
+  position: relative;
+  flex: 0 0 132px;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--card);
+  cursor: pointer;
+  text-align: left;
+  scroll-snap-align: start;
+  transition: border-color 0.2s, transform 0.2s var(--ease), box-shadow 0.2s;
+}
+.mp-chipcard:hover {
+  border-color: rgba(217, 180, 95, 0.5);
+  transform: translateY(-2px);
+}
+.mp-chipcard.sel {
+  border-color: var(--gold2);
+  box-shadow: 0 0 0 2px var(--gold-dim), 0 8px 22px rgba(0, 0, 0, 0.45), 0 0 26px rgba(217, 180, 95, 0.15);
+}
+.mp-chipcard.out {
+  opacity: 0.7;
+}
+.mp-chipcard .mp-img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  display: block;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--line);
+}
+.mp-img.ph {
+  display: grid;
+  place-items: center;
+  font-family: var(--serif);
+  font-size: 26px;
+  color: var(--line2);
+}
+.mp-chip-name {
+  padding: 7px 9px 0;
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 13.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mp-chip-meta {
+  padding: 1px 9px 8px;
+  font-size: 11px;
+  color: var(--gold2);
+}
+.mp-chipcard.out .mp-chip-meta {
+  color: var(--muted);
+}
+
+/* ---------- Vista: mappa + pannello ---------- */
+.mp-view {
+  display: grid;
+  grid-template-columns: minmax(380px, 1fr) minmax(360px, 440px);
+  gap: 20px;
+  align-items: start;
+  max-width: 1320px;
+  /* niente animazione d'ingresso: la vista si ridisegna a ogni filtro e lampeggerebbe */
+}
+@media (max-width: 1100px) {
+  .mp-view {
+    grid-template-columns: 1fr;
+  }
+}
+.mp-stage {
+  position: sticky;
+  top: 0;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(70% 60% at 50% 45%, rgba(217, 180, 95, 0.1), transparent 70%),
+    radial-gradient(120% 90% at 50% 120%, rgba(60, 90, 150, 0.12), transparent 60%),
+    #0b0d12;
+  box-shadow: var(--shadow);
+}
+.mp-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--gold2);
+  background: rgba(11, 13, 18, 0.75);
+  border: 1px solid rgba(217, 180, 95, 0.35);
+  backdrop-filter: blur(4px);
+  cursor: help;
+}
+.mp-legend {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  max-width: 60%;
+  padding: 5px 10px;
+  border-radius: 10px;
+  font-size: 11px;
+  color: var(--muted);
+  background: rgba(11, 13, 18, 0.7);
+}
+.mp-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.mp-legend i {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+}
+
+.mp-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.025), transparent 40%), var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px 18px 20px;
+  box-shadow: var(--shadow);
+}
+.mp-crumb {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+.mp-pool {
+  color: var(--gold2);
+  font-weight: 600;
+}
+.mp-title {
+  font-size: 26px;
+  text-transform: none;
+  letter-spacing: 0.02em;
+  color: var(--text);
+  margin: 2px 0 6px;
+}
+.mp-desc {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.mp-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+.mp-stats > div {
+  display: flex;
+  flex-direction: column;
+  padding: 6px 11px;
+  border-radius: 10px;
+  background: var(--bg2);
+  border: 1px solid var(--line);
+  font-size: 10.5px;
+  color: var(--muted);
+}
+.mp-stats b {
+  font-size: 14px;
+  color: var(--text);
+}
+.mp-stats .mp-stat-best {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+.mp-stat-best > span {
+  display: flex;
+  flex-direction: column;
+}
+.mp-warn {
+  margin: 10px 0 0;
+  font-size: 11.5px;
+  color: #ee9a4c;
+}
+.mp-tabs {
+  margin: 0;
+}
+.mp-tabs button {
+  flex: 1;
+  padding: 7px;
+  font-weight: 600;
+}
+.mp-pbody {
+  min-height: 200px;
+}
+.mp-notes-l {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.mp-pbody textarea {
+  width: 100%;
+  resize: vertical;
+  margin-bottom: 6px;
+}
+
+/* ---------- Civiltà per mappa ---------- */
+.mp-mine {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  border-radius: 11px;
+  background: var(--bg2);
+  border: 1px solid color-mix(in srgb, var(--tc) 45%, transparent);
+}
+.mp-crow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  margin-bottom: 4px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.025);
+  font-size: 13px;
+}
+.mp-crow.me {
+  background: var(--gold-dim);
+  box-shadow: inset 0 0 0 1px rgba(217, 180, 95, 0.45);
+}
+.mp-crow.few {
+  opacity: 0.7;
+}
+.mp-crow .tl-flag {
+  width: 20px;
+  height: 20px;
+}
+.mp-crow .tl-badge {
+  min-width: 24px;
+  height: 24px;
+  font-size: 13px;
+}
+.mp-rank {
+  width: 20px;
+  text-align: right;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+.mp-wr {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.mp-all summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 12.5px;
+  margin: 4px 0 8px;
+}
+.mp-small-empty {
+  min-height: 120px;
+}
+
+/* ---------- Etichetta "Beta" ---------- */
+.beta-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  font: 800 9px/1.5 var(--sans);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #1d1708;
+  background: linear-gradient(180deg, #f8d98a, #e0a14a);
+  box-shadow: 0 0 10px rgba(224, 161, 74, 0.35);
+  -webkit-text-fill-color: #1d1708; /* il titolo h1 usa un testo a gradiente */
+  vertical-align: middle;
+}
+.nav button .beta-tag {
+  margin-left: auto;
+}
+.beta-tag.lg {
+  font-size: 11px;
+  padding: 2px 8px;
+  vertical-align: 6px;
+}
+.beta-note {
+  max-width: 1320px;
+  margin: -8px 0 16px;
+  padding: 9px 14px;
+  border-radius: 11px;
+  border: 1px solid rgba(224, 161, 74, 0.4);
+  background: rgba(224, 161, 74, 0.08);
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.beta-note b {
+  color: #f0c27a;
+}
