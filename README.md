@@ -82,6 +82,15 @@ git push origin v0.2.0
 
 I tag con un trattino (es. `v0.2.0-beta.1`) vengono pubblicati come pre-release.
 
+## Counter Matrix
+
+Chi contrasta chi tra le unità terrestri da combattimento (navi, assedio e lavoratori esclusi), con le statistiche attuali di AoE4 World (data.aoe4world.com) e le regole di combattimento del gioco:
+
+- danno per colpo = max(1, danno base + bonus contro le classi del bersaglio − armatura dello stesso tipo); DPS = danno × colpi per attacco ÷ intervallo;
+- scontro a parità di risorse: chi ha più gittata tira mentre il nemico si avvicina, poi lo scambio segue la legge quadratica di Lanchester.
+
+Non considera tecnologie del fabbro, abilità, kiting o unità di supporto. Filtri per età, civiltà tua e nemica, famiglia e nome; la composizione nemica restituisce le risposte migliori. Il motore è in `renderer/app/combat.js`, i test in `test/combat.test.js`.
+
 ## Mappe: mappa interattiva (beta)
 
 La scheda **Mappe** mostra il pool classificato di ogni modalità (1v1, 2v2, 3v3, 4v4) con i dati reali di AoE4 World e, per la mappa scelta, una mappa interattiva a rombo con risorse, inventario, civiltà più forti e note personali.

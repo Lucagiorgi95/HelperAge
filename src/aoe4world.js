@@ -210,9 +210,13 @@ class Aoe4World {
   // Unità uniche: statistiche da data.aoe4world.com (ridotte all'essenziale)
   // ------------------------------------------------------------------
 
+  // Versione 3 (chiave nuova a ogni cambio di formato: le copie salvate prima non hanno i campi nuovi):
+  // icone ufficiali di unità e varianti (v3);
+  // per ogni variante armatura, classi, costo e armi con danno, intervallo, gittata, colpi per attacco e
+  // bonus contro le classi (usati dalla Counter Matrix per applicare le regole di combattimento).
   units(force = false) {
     return this.cached(
-      'units',
+      'units:v3',
       async () => {
         const json = await this.request(`${DATA}/units/all-unified.json`);
         if (!Array.isArray(json?.data)) throw new Error('risposta inattesa');
@@ -224,25 +228,72 @@ class Aoe4World {
           minAge: num(u.minAge),
           classes: Array.isArray(u.classes) ? u.classes.map(String) : [],
           display: Array.isArray(u.displayClasses) ? u.displayClasses.map(String) : [],
+          icon: String(u.icon || ''),
           description: String(u.description || '').slice(0, 1500),
           variations: (u.variations || []).map((v) => ({
             age: num(v.age),
             civs: Array.isArray(v.civs) ? v.civs.map(String) : [],
             // l'unicità vale per variante: es. l'Arciere lungo è unico degli Inglesi ma i Bizantini lo assoldano
             unique: !!v.unique,
+            icon: String(v.icon || ''), // l'icona cambia con l'età (segni dell'età in alto)
             cost: num(v.costs?.total),
+            costs: Object.fromEntries(['food', 'wood', 'gold', 'stone', 'oliveoil', 'silver'].map((k) => [k, num(v.costs?.[k])]).filter(([, x]) => x)),
+            pop: num(v.costs?.popcap),
             hp: num(v.hitpoints),
             speed: num(v.movement?.speed),
-            // "speed" dell'arma = secondi tra un attacco e l'altro
+            armor: Object.fromEntries((v.armor || []).map((a) => [String(a.type), num(a.value)])),
+            classes: Array.isArray(v.classes) ? v.classes.map(String) : [],
+            // "speed" dell'arma = secondi tra un attacco e l'altro; burst = colpi (o frecce) per attacco
             weapons: (v.weapons || [])
               .filter((w) => w && num(w.damage) > 0 && num(w.speed) > 0)
-              .map((w) => ({ type: String(w.type || ''), dps: num(w.damage) / num(w.speed), range: num(w.range?.max) })),
+              .map((w) => ({
+                type: String(w.type || ''),
+                name: String(w.name || ''),
+                damage: num(w.damage),
+                interval: num(w.speed),
+                burst: num(w.burst?.count) || 1,
+                dps: (num(w.damage) * (num(w.burst?.count) || 1)) / num(w.speed),
+                range: num(w.range?.max),
+                // bonus: +value contro i bersagli che hanno TUTTE le classi di almeno uno dei gruppi
+                bonus: (w.modifiers || [])
+                  .filter((m) => m?.effect === 'change' && Array.isArray(m.target?.class))
+                  .map((m) => ({ groups: m.target.class.map((g) => (Array.isArray(g) ? g.map(String) : [String(g)])), value: num(m.value) })),
+              })),
           })),
         }));
         return { version: String(json.__version__ || ''), units };
       },
       force
     );
+  }
+
+  // Icone ufficiali delle unità (data.aoe4world.com/images/units/…): si scaricano solo quelle richieste,
+  // una volta sola, e restano su disco. Restituisce { icons: { url: dataURL } }.
+  async unitIcons(urls, dir) {
+    const ok = [...new Set((Array.isArray(urls) ? urls : []).map(String))]
+      .filter((u) => /^https:\/\/data\.aoe4world\.com\/images\/units\/[a-z0-9-]+\.(png|webp|jpg)$/.test(u))
+      .slice(0, 400);
+    fs.mkdirSync(dir, { recursive: true });
+    const icons = {};
+    for (const url of ok) {
+      const file = `${dir}/${url.split('/').pop()}`;
+      try {
+        if (!fs.existsSync(file)) {
+          const res = await fetch(url, { headers: { 'User-Agent': this.userAgent }, signal: AbortSignal.timeout(15000) });
+          const type = res.headers.get('content-type') || '';
+          if (!res.ok || !type.startsWith('image/')) continue;
+          const buf = Buffer.from(await res.arrayBuffer());
+          if (buf.length > 512 * 1024) continue;
+          fs.writeFileSync(file, buf);
+          await sleep(60);
+        }
+        const ext = file.endsWith('.jpg') ? 'jpeg' : file.split('.').pop();
+        icons[url] = `data:image/${ext};base64,${fs.readFileSync(file).toString('base64')}`;
+      } catch {
+        /* icona mancante: la matrice mostra le iniziali */
+      }
+    }
+    return { icons };
   }
 
   // ------------------------------------------------------------------

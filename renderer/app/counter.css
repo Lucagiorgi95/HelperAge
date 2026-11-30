@@ -1,0 +1,508 @@
+/* =====================================================================
+   Counter Matrix — composizione nemica, risposte, matrice e dettaglio dello scontro
+   (riusa .tl-*, .mx-*, .mg-chip da tierlist.css, galaxy.css, mapguide.css)
+   ===================================================================== */
+#tab-counter {
+  --v-strong: #52cf8c;
+  --v-good: #9fd66a;
+  --v-even: #e6c14a;
+  --v-bad: #f0913f;
+  --v-awful: #ef5f52;
+}
+#tab-counter .v-strong { --vc: var(--v-strong); }
+#tab-counter .v-good { --vc: var(--v-good); }
+#tab-counter .v-even { --vc: var(--v-even); }
+#tab-counter .v-bad { --vc: var(--v-bad); }
+#tab-counter .v-awful { --vc: var(--v-awful); }
+
+.cm-card {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.025), transparent 40%), var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  box-shadow: var(--shadow);
+}
+.cm-h {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 0 12px;
+  font-family: var(--serif);
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--gold2);
+}
+.cm-h .tl-small {
+  font-family: var(--sans);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* ---------- Composizione e risposte ---------- */
+.cm-top {
+  display: grid;
+  grid-template-columns: minmax(300px, 1fr) minmax(360px, 1.4fr);
+  gap: 16px;
+  max-width: 1320px;
+  margin-bottom: 16px;
+}
+@media (max-width: 1100px) {
+  .cm-top {
+    grid-template-columns: 1fr;
+  }
+}
+.cm-enemy {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 10px;
+}
+.cm-erow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 6px 11px;
+  border-radius: 9px;
+  background: rgba(236, 106, 95, 0.07);
+  border: 1px solid rgba(236, 106, 95, 0.25);
+  font-size: 13px;
+}
+.cm-step {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--line2);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.cm-step button {
+  width: 26px;
+  height: 26px;
+  border: 0;
+  background: var(--bg2);
+  color: var(--text);
+  cursor: pointer;
+}
+.cm-step button:hover {
+  background: var(--gold-dim);
+}
+.cm-step span {
+  min-width: 30px;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.cm-add {
+  display: flex;
+  gap: 8px;
+}
+.cm-add select {
+  flex: 1;
+}
+.cm-fam {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 0 6px;
+  border-radius: 99px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--muted);
+  border: 1px solid var(--line2);
+  vertical-align: 1px;
+}
+.cm-fam.f-unique {
+  color: var(--gold2);
+  border-color: rgba(217, 180, 95, 0.45);
+}
+.cm-ans {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  margin-bottom: 5px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.025);
+  border-left: 3px solid var(--vc);
+}
+.cm-rank {
+  width: 18px;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: right;
+}
+.cm-ans-top {
+  font-size: 13.5px;
+}
+.cm-cost {
+  margin-left: 8px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.cm-why {
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.cm-ratio {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  min-width: 110px;
+}
+.cm-ratio b {
+  font-family: var(--serif);
+  font-size: 18px;
+  color: var(--vc);
+}
+.cm-ratio span {
+  font-size: 10.5px;
+  color: var(--vc);
+}
+
+/* ---------- Strumenti e matrice ---------- */
+.cm-tools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  max-width: 1320px;
+  margin-bottom: 12px;
+}
+.cm-search {
+  width: 220px;
+  margin: 0;
+}
+.cm-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 380px);
+  gap: 16px;
+  align-items: start;
+  max-width: 1320px;
+}
+@media (max-width: 1100px) {
+  .cm-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.cm-grid.stack {
+  /* minmax(0, …): la colonna non si allarga alla larghezza della matrice, che scorre dentro il riquadro */
+  grid-template-columns: minmax(0, 1fr);
+}
+.cm-mcard {
+  min-width: 0;
+}
+.cm-mwrap {
+  max-width: 100%;
+}
+.cm-mcard {
+  padding: 12px;
+}
+/* La matrice si dimensiona da sola (fitMatrix in counter.js) per stare tutta nello spazio: niente scorrimento */
+.cm-matrix {
+  --cell: 40px;
+  border-collapse: separate;
+  border-spacing: 2px;
+  table-layout: fixed;
+  margin: 0 auto;
+}
+.cm-matrix th,
+.cm-matrix td {
+  width: var(--cell);
+  height: var(--cell);
+  padding: 0;
+  /* niente riga di testo: altrimenti l'altezza della riga (21 px) impone celle più alte di --cell */
+  line-height: 0;
+  font-size: 0;
+}
+.cm-matrix th {
+  background: transparent;
+}
+.cm-matrix .cm-corner {
+  position: relative;
+  font-size: 9px;
+  line-height: 1.15;
+  color: var(--gold2);
+  text-align: left;
+  vertical-align: bottom;
+  overflow: hidden;
+}
+.cm-corner span {
+  display: block;
+  white-space: nowrap;
+}
+.cm-col button {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+}
+.cm-col button:hover {
+  border-color: rgba(236, 106, 95, 0.7);
+  background: rgba(236, 106, 95, 0.12);
+}
+.cm-matrix .cm-ico {
+  display: block;
+  width: var(--cell);
+  height: var(--cell);
+  font-size: calc(var(--cell) * 0.3);
+  line-height: var(--cell);
+}
+.cm-cell {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: calc(var(--cell) / 6);
+  background: color-mix(in srgb, var(--vc) 55%, #10131b);
+  color: #fff;
+  cursor: pointer;
+  font: 800 calc(var(--cell) * 0.42) / 1 var(--sans);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+  transition: transform 0.1s, border-color 0.1s;
+}
+.cm-cell.v-strong {
+  background: color-mix(in srgb, var(--vc) 80%, #10131b);
+}
+.cm-cell.v-even {
+  background: color-mix(in srgb, var(--vc) 32%, #10131b);
+  color: #f6e6b0;
+}
+.cm-cell.v-awful {
+  background: color-mix(in srgb, var(--vc) 80%, #10131b);
+}
+.cm-cell:hover {
+  border-color: rgba(255, 255, 255, 0.8);
+  transform: scale(1.12);
+  position: relative;
+  z-index: 1;
+}
+.cm-cell.sel {
+  border-color: var(--gold2);
+  box-shadow: 0 0 0 2px var(--gold);
+}
+.cm-symbols {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 14px;
+  margin-top: 10px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.cm-symbols b,
+.cm-legend b {
+  color: var(--vc);
+  font-size: 13px;
+  margin-right: 2px;
+}
+
+/* ---------- Icone delle unità ---------- */
+.cm-ico {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 6px;
+  object-fit: contain;
+  background: radial-gradient(circle at 50% 40%, #2a2f3f, #141822);
+  box-shadow: inset 0 0 0 1px rgba(217, 180, 95, 0.25);
+}
+.cm-ico.ph {
+  font: 700 10px var(--sans);
+  color: var(--muted);
+}
+.cm-ico.sm {
+  width: 30px;
+  height: 30px;
+}
+.cm-ico.md {
+  width: 36px;
+  height: 36px;
+}
+.cm-ico.lg {
+  width: 64px;
+  height: 64px;
+  border-radius: 10px;
+}
+.cm-unit-h {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.cm-vs-names {
+  margin-top: 4px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.cm-vs-names b {
+  color: var(--text);
+}
+
+/* ---------- Dettaglio ---------- */
+.cm-detail {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.cm-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 12px;
+  font-size: 11px;
+}
+.cm-legend span {
+  padding: 2px 8px;
+  border-radius: 99px;
+  color: var(--muted);
+  border: 1px solid var(--line2);
+}
+.cm-dhead {
+  text-align: center;
+  padding: 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--vc) 10%, var(--bg2));
+  border: 1px solid color-mix(in srgb, var(--vc) 45%, transparent);
+}
+.cm-vs {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 13.5px;
+}
+.cm-vs span {
+  color: var(--muted);
+  font-size: 11px;
+}
+.cm-big {
+  font-family: var(--serif);
+  font-size: 34px;
+  font-weight: 700;
+  color: var(--vc);
+  line-height: 1.2;
+}
+.cm-verdict {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--vc);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.cm-side {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--bg2);
+  border: 1px solid var(--line);
+}
+.cm-side h4 {
+  margin: 0 0 6px;
+  font-size: 12.5px;
+  color: var(--gold2);
+}
+.cm-formula {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 4px;
+}
+.cm-formula span {
+  font-size: 14px;
+}
+.cm-formula .pos {
+  color: var(--green);
+}
+.cm-formula .neg {
+  color: var(--red);
+}
+.cm-formula b {
+  font-family: var(--serif);
+  font-size: 20px;
+}
+.cm-formula em {
+  font-style: normal;
+  font-size: 11px;
+  color: var(--muted);
+}
+.cm-kv {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: space-between;
+  gap: 2px 14px;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 6px;
+}
+.cm-kv b {
+  color: var(--text);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.cm-units {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.cm-unit {
+  padding: 9px 10px;
+  border-radius: 10px;
+  background: var(--bg2);
+  border: 1px solid var(--line);
+  font-size: 12.5px;
+}
+.cm-each {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+.cm-each span {
+  padding: 0 7px;
+  border-radius: 99px;
+  font-size: 10.5px;
+  color: var(--vc);
+  border: 1px solid color-mix(in srgb, var(--vc) 50%, transparent);
+}
+
+/* ---------- Matrice grande: scorrimento con intestazioni fisse ---------- */
+.cm-mwrap.scroll {
+  overflow: auto;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--bg2);
+}
+.cm-mwrap.scroll .cm-matrix {
+  margin: 0;
+}
+/* intestazioni fisse: riga in alto (icone nemiche) e colonna a sinistra (icone tue) */
+.cm-mwrap.scroll .cm-col,
+.cm-mwrap.scroll .cm-corner {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--bg2);
+}
+.cm-mwrap.scroll .cm-row,
+.cm-mwrap.scroll .cm-corner {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: var(--bg2);
+}
+.cm-mwrap.scroll .cm-corner {
+  z-index: 3;
+}
+.cm-mwrap.scroll .cm-cell:hover {
+  z-index: 1;
+}

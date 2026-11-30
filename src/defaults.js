@@ -31,6 +31,9 @@ const defaultSettings = {
   // Tier List: scheda aperta, modalità (rm_solo = 1v1, rm_2v2, rm_3v3, rm_4v4), lega ed età mostrata
   tierlist: { tab: 'civs', mode: 'rm_solo', rankLevel: '', age: 'feudal' },
   // Mappe: modalità e lega, mappe fuori pool visibili, atlas delle risorse { [nome mappa]: { gold: 1..3, …, notes } }
+  // Counter Matrix: età (2 feudale, 3 castelli, 4 imperiale), civiltà tua e nemica ('' = tutte),
+  // famiglia di unità, ricerca e composizione nemica [{ id, count }]
+  counter: { age: 3, myCiv: '', enemyCiv: '', family: '', q: '', enemy: [] },
   // panel: scheda del pannello (risorse | civ | note); visible/style: filtri e stile dei marker della mappa interattiva
   maps: { mode: 'rm_solo', rankLevel: '', showAll: false, atlas: {}, panel: 'resources', style: 'real', visible: ['gold', 'stone', 'wood', 'relic', 'trade', 'sacred', 'sheep', 'berries', 'deer', 'boar', 'fish'] },
   ocr: { threshold: 150, lightText: true },

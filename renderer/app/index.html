@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="galaxy.css" />
     <link rel="stylesheet" href="tierlist.css" />
     <link rel="stylesheet" href="maps.css" />
+    <link rel="stylesheet" href="counter.css" />
     <link rel="stylesheet" href="mapguide/mapguide.css" />
   </head>
   <body>
@@ -38,6 +39,10 @@
           <button data-tab="tiers">
             <svg viewBox="0 0 24 24"><path d="M4 5h4M4 12h4M4 19h4" /><path d="M11 5h9M11 12h6M11 19h3" /></svg>
             Tier List
+          </button>
+          <button data-tab="counter">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><path d="M14 17.5h7M17.5 14v7" /></svg>
+            Counter
           </button>
           <button data-tab="maps">
             <svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z" /><path d="M9 4v14M15 6v14" /></svg>
@@ -134,6 +139,17 @@
             <div class="tl-main" id="tlBoard"></div>
             <aside class="mx-plan tl-detail" id="tlDetail"></aside>
           </div>
+        </section>
+
+        <!-- COUNTER MATRIX -->
+        <section id="tab-counter" class="tab">
+          <header class="page-head">
+            <h1>Counter Matrix</h1>
+            <p>Le unità terrestri con le statistiche attuali di AoE4 World e le regole di combattimento del gioco: chi contrasta chi, e cosa schierare contro la composizione che ti sta affrontando.</p>
+          </header>
+          <div class="tl-top"><div class="tl-filters" id="cmFilters"></div></div>
+          <div class="mx-source tl-source" id="cmSource"></div>
+          <div id="cmBody"></div>
         </section>
 
         <!-- MAPPE -->
@@ -277,5 +293,7 @@
     <script src="mapguide/FilterBar.js"></script>
     <script src="mapguide/InventoryPanel.js"></script>
     <script src="maps.js"></script>
+    <script src="combat.js"></script>
+    <script src="counter.js"></script>
   </body>
 </html>
