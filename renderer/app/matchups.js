@@ -247,7 +247,17 @@
     templar: 'knights_templar', lancaster: 'house_of_lancaster', goldenhorde: 'golden_horde', macedonian: 'macedonian_dynasty',
     sengoku: 'sengoku_daimyo', tughlaq: 'tughlaq_dynasty', vikings: 'vikings', jin: 'jin_dynasty', scots: 'scots',
   };
-  for (const c of CIVS) c.api = API_ID[c.id];
+  // Codici brevi usati da data.aoe4world.com (unità)
+  const DATA_CODE = {
+    abbasid: 'ab', ayyubids: 'ay', byzantines: 'by', chinese: 'ch', delhi: 'de', english: 'en', french: 'fr',
+    goldenhorde: 'gol', lancaster: 'hl', hre: 'hr', japanese: 'ja', jeanne: 'je', jin: 'jin', templar: 'kt', malians: 'ma',
+    macedonian: 'mac', mongols: 'mo', dragon: 'od', ottomans: 'ot', rus: 'ru', scots: 'sco', sengoku: 'sen', tughlaq: 'tug',
+    vikings: 'vik', zhuxi: 'zx',
+  };
+  for (const c of CIVS) {
+    c.api = API_ID[c.id];
+    c.code = DATA_CODE[c.id];
+  }
 
   // Sigle mostrate nei nodi dell'astrolabio
   const ABBR = {

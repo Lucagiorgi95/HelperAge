@@ -132,7 +132,7 @@ Valori di `trigger`: `villagers`, `time` (`m:ss`), `food`, `wood`, `gold`, `ston
 - **Solo lettura dei pixel dello schermo.** Nessun accesso alla memoria del gioco, nessuna modifica dei file, nessuna DLL iniettata: niente reverse engineering.
 - **Nessun input automatico.** L'app non clicca e non preme tasti nel gioco; le scorciatoie globali sono registrate solo per HelperAGE.
 - Gratuita, senza pubblicità, senza telemetria. Non usa loghi del gioco; le bandiere delle civiltà in Matchup Galaxy sono contenuti di Age of Empires IV usati secondo le Game Content Usage Rules di Microsoft.
-- Unica connessione di rete: le statistiche pubbliche dei matchup da [AoE4 World](https://aoe4world.com) (una richiesta al giorno al massimo, disattivabile con “Dati reali”). Non invia dati su di te.
+- Unica connessione di rete: le statistiche pubbliche di [AoE4 World](https://aoe4world.com) per Matchup Galaxy e Tier List (salvate per 24 ore, “Aggiorna” al massimo ogni 10 minuti; in Matchup si può disattivare con “Dati reali”). Non invia dati su di te.
 - Gli strumenti di overlay per le build sono molto diffusi nella community, ma le politiche di Relic e Microsoft possono cambiare: controllale prima di usare l'app nelle partite classificate.
 
 ### Attribuzione (richiesta dalle regole se distribuisci l'app)

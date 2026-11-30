@@ -9,9 +9,10 @@ const Vision = require('./vision');
 const ScreenStream = require('./screenStream');
 const Coach = require('./coach');
 const { MatchupStats } = require('./matchupStats');
+const { Aoe4World } = require('./aoe4world');
 const { defaultSettings, defaultBuilds } = require('./defaults');
 
-let matchupStats;
+let matchupStats, aoe4world;
 let store, mainWin, overlayWin, detector, foreground, vision, coach, screenStream;
 let streamFailedAt = 0; // se il flusso video non funziona si usa lo screenshot completo e si riprova più tardi
 let gameRunning = false;
@@ -315,6 +316,14 @@ function registerIpc() {
   });
 
   ipcMain.handle('matchups:stats', (_e, { rankLevel = '', force = false } = {}) => matchupStats.get(String(rankLevel), !!force));
+  // Tier List: kind = civs | history | ages | units
+  ipcMain.handle('tier:data', (_e, { kind, mode = 'rm_solo', rankLevel = '', force = false } = {}) => {
+    if (kind === 'civs') return aoe4world.civs(String(mode), String(rankLevel), !!force);
+    if (kind === 'history') return aoe4world.history(String(mode), String(rankLevel), !!force);
+    if (kind === 'ages') return aoe4world.ages(!!force);
+    if (kind === 'units') return aoe4world.units(!!force);
+    return { error: 'Tipo di dati sconosciuto' };
+  });
   ipcMain.handle('clipboard:write', (_e, text) => clipboard.writeText(String(text ?? '').slice(0, 100000)));
   ipcMain.handle('clipboard:read', () => clipboard.readText().slice(0, 100000));
 
@@ -380,9 +389,11 @@ app.whenReady().then(() => {
     builds: defaultBuilds,
   });
   vision = new Vision(path.join(app.getPath('userData'), 'ocr-cache'));
+  const userAgent = `HelperAGE/${app.getVersion()} (AoE4 desktop build coach; Electron)`;
+  aoe4world = new Aoe4World(path.join(app.getPath('userData'), 'aoe4world-cache.json'), userAgent);
   matchupStats = new MatchupStats(
     path.join(app.getPath('userData'), 'aoe4world-matchups.json'),
-    `HelperAGE/${app.getVersion()} (AoE4 desktop build coach; Electron)`
+    userAgent
   );
   screenStream = new ScreenStream(preload);
   coach = new Coach();
