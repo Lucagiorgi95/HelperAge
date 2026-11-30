@@ -1,0 +1,671 @@
+/* =====================================================================
+   Matchup Galaxy — astrolabio dei matchup e piano di gioco
+   ===================================================================== */
+#tab-matchup {
+  --t0: var(--green); /* Favorevole */
+  --t1: var(--blue); /* Equilibrato */
+  --t2: #ee9a4c; /* Difficile */
+  --t3: var(--red); /* Molto difficile */
+}
+.t0 { --tc: var(--t0); }
+.t1 { --tc: var(--t1); }
+.t2 { --tc: var(--t2); }
+.t3 { --tc: var(--t3); }
+
+.mx-page-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.mx-civ select {
+  min-width: 220px;
+}
+
+.mx-layout {
+  display: grid;
+  grid-template-columns: minmax(360px, 1fr) minmax(340px, 430px);
+  gap: 24px;
+  align-items: start;
+  max-width: 1240px;
+}
+@media (max-width: 1080px) {
+  .mx-layout {
+    grid-template-columns: 1fr;
+  }
+}
+.mx-left {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+}
+.mx-galaxy {
+  width: 100%;
+  max-width: 640px;
+  aspect-ratio: 1;
+}
+
+/* ---------- Astrolabio ---------- */
+.gx {
+  width: 100%;
+  stroke-width: 1;
+  height: 100%;
+  overflow: visible;
+  font-family: var(--sans);
+}
+.gx text {
+  stroke: none;
+}
+.gx-rim {
+  fill: rgba(16, 19, 27, 0.65);
+  stroke: rgba(217, 180, 95, 0.55);
+  stroke-width: 1.5;
+}
+.gx-rim2 {
+  fill: none;
+  stroke: rgba(217, 180, 95, 0.22);
+  stroke-width: 1;
+}
+.gx-ticks line {
+  stroke: rgba(217, 180, 95, 0.45);
+  stroke-width: 1;
+}
+.gx-cross {
+  stroke: rgba(217, 180, 95, 0.08);
+  stroke-width: 1;
+  stroke-dasharray: 2 6;
+}
+.gx-ring {
+  fill: none;
+  stroke: var(--tc);
+  stroke-opacity: 0.28;
+  stroke-width: 1;
+  stroke-dasharray: 3 5;
+}
+.gx-ring-label {
+  fill: var(--tc);
+  fill-opacity: 0.55;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.gx-orbit,
+.gx-spin {
+  animation-name: gx-spin;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+.gx-orbit {
+  transform-box: view-box;
+  transform-origin: 0 0;
+}
+.gx-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation-direction: reverse; /* contro-rotazione: le sigle restano dritte */
+}
+.gx-orbit.rev {
+  animation-direction: reverse;
+}
+.gx-orbit.rev .gx-spin {
+  animation-direction: normal;
+}
+@keyframes gx-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+/* pausa: al passaggio del mouse (per cliccare comodamente), a finestra in background, con movimento ridotto */
+.mx-galaxy:hover .gx-orbit,
+.mx-galaxy:hover .gx-spin,
+.mx-galaxy:focus-within .gx-orbit,
+.mx-galaxy:focus-within .gx-spin,
+body.win-blur .gx-orbit,
+body.win-blur .gx-spin {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gx-orbit,
+  .gx-spin {
+    animation: none;
+  }
+}
+
+.gx-node {
+  cursor: pointer;
+  outline: none;
+}
+.gx-halo {
+  fill: var(--tc);
+  fill-opacity: 0;
+  stroke: var(--tc);
+  stroke-opacity: 0.35;
+  stroke-width: 1.2;
+  transition: fill-opacity 0.2s, stroke-opacity 0.2s;
+}
+/* bandiera: i figli senza attributi propri non ereditano stroke/fill dalla regola globale svg {} */
+.gx-flag {
+  stroke: none;
+  fill: #555;
+}
+.gx-box {
+  fill: transparent;
+  stroke: none; /* tiene centrato il riquadro della contro-rotazione */
+}
+.gx-disc {
+  fill: none;
+  stroke: var(--tc);
+  stroke-width: 3;
+}
+.gx-tag {
+  fill: #0d1017;
+  stroke: var(--tc);
+  stroke-width: 1;
+}
+.gx-abbr {
+  fill: var(--text);
+  font-size: 7.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-anchor: middle;
+  pointer-events: none;
+}
+.gx-pin {
+  fill: var(--gold2);
+  stroke: #0a0c11;
+  stroke-width: 1.5;
+}
+.gx-node:hover .gx-halo,
+.gx-node:focus-visible .gx-halo {
+  fill-opacity: 0.18;
+  stroke-opacity: 0.9;
+}
+.gx-node.sel .gx-halo {
+  fill-opacity: 0.25;
+  stroke: var(--gold2);
+  stroke-opacity: 1;
+  stroke-width: 2;
+}
+.gx-node.mirror .gx-halo {
+  stroke-dasharray: 3 3;
+  stroke-opacity: 0.8;
+}
+.gx-node.custom .gx-halo {
+  stroke-width: 2;
+  stroke-opacity: 0.75;
+}
+.gx-beam {
+  stroke: var(--gold2);
+  stroke-opacity: 0.55;
+  stroke-width: 1.2;
+  stroke-dasharray: 4 4;
+  animation: gx-dash 1.2s linear infinite;
+}
+@keyframes gx-dash {
+  to {
+    stroke-dashoffset: -16;
+  }
+}
+body.win-blur .gx-beam {
+  animation-play-state: paused;
+}
+
+.gx-core-ring {
+  fill: none;
+  stroke: rgba(244, 220, 154, 0.5);
+  stroke-width: 1;
+}
+.gx-core-shine {
+  fill: url(#gxShine);
+  stroke: rgba(255, 243, 207, 0.9);
+  stroke-width: 1.5;
+}
+.gx-core-tag {
+  fill: url(#gxCore);
+  stroke: #0d1017;
+  stroke-width: 1.5;
+}
+.gx-core-abbr {
+  fill: #1d1708;
+  font-family: var(--serif);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-anchor: middle;
+}
+
+.mx-summary {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.mx-count {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 99px;
+  border: 1px solid color-mix(in srgb, var(--tc) 45%, transparent);
+  background: color-mix(in srgb, var(--tc) 10%, transparent);
+  color: var(--tc);
+  font-size: 12px;
+}
+.mx-count b {
+  font-size: 14px;
+}
+.mx-disclaimer {
+  font-size: 12px;
+  text-align: center;
+  max-width: 520px;
+  margin: 0;
+}
+
+/* ---------- Piano ---------- */
+.mx-plan {
+  position: sticky;
+  top: 0;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.025), transparent 40%),
+    var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.mx-empty {
+  text-align: center;
+  padding: 30px 10px;
+}
+.mx-empty-ico {
+  font-size: 30px;
+  color: var(--gold);
+  text-shadow: 0 0 18px var(--gold-glow);
+}
+.mx-empty h3 {
+  font-family: var(--serif);
+  margin: 6px 0 4px;
+  color: var(--gold2);
+}
+.mx-quick {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 14px;
+}
+
+.mx-head {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+.avatar.lg {
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
+  font-size: 14px;
+}
+.mx-vs {
+  font-size: 12px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.mx-vs span {
+  color: var(--gold);
+}
+.mx-name {
+  font-size: 21px;
+  text-transform: none;
+  letter-spacing: 0.02em;
+  margin: 2px 0 8px;
+  color: var(--text);
+}
+.mx-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.mx-tier,
+.mx-tag {
+  font-size: 11.5px;
+  padding: 2px 9px;
+  border-radius: 99px;
+  border: 1px solid var(--line2);
+  color: var(--muted);
+}
+.mx-tier {
+  color: var(--tc);
+  border-color: color-mix(in srgb, var(--tc) 50%, transparent);
+  background: color-mix(in srgb, var(--tc) 12%, transparent);
+  font-weight: 600;
+}
+
+.mx-phases {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border-radius: 11px;
+  background: var(--bg2);
+  border: 1px solid var(--line);
+}
+.mx-legend {
+  display: flex;
+  gap: 14px;
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 2px;
+}
+.mx-legend span::before {
+  content: '';
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  margin-right: 5px;
+  vertical-align: -1px;
+}
+.mx-legend .me::before {
+  background: var(--gold);
+}
+.mx-legend .them::before {
+  background: #7d8598;
+}
+.mx-phase {
+  display: grid;
+  grid-template-columns: 74px 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 10px;
+  row-gap: 3px;
+  align-items: center;
+}
+.mx-ph-l {
+  grid-row: span 2;
+  font-size: 12px;
+  color: var(--muted);
+}
+.mx-phase.win .mx-ph-l {
+  color: var(--green);
+}
+.mx-phase.lose .mx-ph-l {
+  color: var(--t2);
+}
+.mx-bar {
+  height: 6px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.05);
+  overflow: hidden;
+}
+.mx-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  transition: width 0.4s var(--ease);
+}
+.mx-bar.me i {
+  background: linear-gradient(90deg, var(--gold3), var(--gold2));
+}
+.mx-bar.them i {
+  background: #7d8598;
+}
+
+.mx-sec h3,
+.mx-personal h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--sc, var(--gold2));
+}
+.mx-sec h3 span {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  font-size: 10px;
+  background: color-mix(in srgb, var(--sc, var(--gold)) 18%, transparent);
+}
+.mx-sec.do {
+  --sc: var(--green);
+}
+.mx-sec.avoid {
+  --sc: var(--red);
+}
+.mx-sec.edge {
+  --sc: var(--gold2);
+}
+.mx-sec.counters {
+  --sc: var(--blue);
+}
+.mx-sec ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.mx-sec li {
+  position: relative;
+  padding: 7px 10px 7px 14px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.025);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.mx-sec li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--sc);
+}
+.mx-counter {
+  display: flex;
+  flex-direction: column;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.025);
+  margin-bottom: 6px;
+  font-size: 13px;
+}
+.mx-counter b {
+  color: var(--text);
+}
+.mx-counter span {
+  color: var(--muted);
+}
+
+.mx-personal {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.mx-seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+.mx-seg button {
+  flex: 1 1 auto;
+  padding: 5px 8px;
+  font-size: 11.5px;
+  border-radius: 8px;
+  border: 1px solid var(--line2);
+  background: var(--bg2);
+  color: var(--muted);
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s, background 0.2s;
+}
+.mx-seg button:hover {
+  border-color: var(--tc, var(--gold));
+  color: var(--tc, var(--gold2));
+}
+.mx-seg button.on {
+  color: var(--tc, var(--gold2));
+  border-color: var(--tc, var(--gold));
+  background: color-mix(in srgb, var(--tc, var(--gold)) 14%, transparent);
+  font-weight: 600;
+}
+.mx-personal textarea {
+  width: 100%;
+  resize: vertical;
+}
+.gx-shine {
+  fill: url(#gxShine);
+  pointer-events: none;
+}
+
+/* ---------- Dati reali (AoE4 World) ---------- */
+.mx-controls {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.mx-toggle {
+  cursor: pointer;
+  user-select: none;
+}
+.mx-toggle input {
+  flex-shrink: 0;
+}
+.mx-source {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 640px;
+  padding: 9px 12px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: var(--bg2);
+  font-size: 12px;
+  color: var(--muted);
+}
+.mx-src {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 1px 8px;
+  border-radius: 99px;
+  font-weight: 700;
+  font-size: 11px;
+  color: var(--gold2);
+  background: var(--gold-dim);
+}
+.mx-src.data {
+  color: var(--green);
+  background: rgba(82, 207, 140, 0.12);
+}
+.mx-src.err {
+  color: var(--red);
+  background: rgba(236, 106, 95, 0.12);
+}
+.mx-src-err {
+  color: var(--t2);
+  margin-top: 3px;
+}
+.gx-node.few .gx-halo {
+  stroke-dasharray: 2 3;
+}
+.gx-node.few .gx-flag {
+  opacity: 0.65;
+}
+
+.mx-stats {
+  padding: 12px 14px;
+  border-radius: 11px;
+  background: var(--bg2);
+  border: 1px solid var(--line);
+}
+.mx-stats.none {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.mx-wr {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.mx-wr-num {
+  font-family: var(--serif);
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--tc);
+}
+.mx-wr-lbl {
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+.mx-few {
+  color: var(--t2);
+  font-weight: 600;
+}
+.mx-wr-bar {
+  position: relative;
+  height: 7px;
+  margin: 10px 0 8px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.06);
+}
+.mx-wr-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--tc);
+}
+.mx-wr-bar .mid {
+  position: absolute;
+  left: 50%;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--text);
+  opacity: 0.5;
+}
+.mx-stats-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.mx-stats-foot b {
+  color: var(--text);
+}
+.mx-legend-note {
+  margin-left: auto;
+  font-style: italic;
+}
+.mx-legend-note::before {
+  display: none !important;
+}
+
+/* bandiera nell'intestazione del piano */
+.mx-flag {
+  width: 54px;
+  height: 54px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  stroke: none;
+  box-shadow: 0 0 0 2px var(--tc), 0 4px 12px rgba(0, 0, 0, 0.4);
+}

@@ -8,8 +8,10 @@ const { parseBuilds } = require('../renderer/app/buildFormat');
 const Vision = require('./vision');
 const ScreenStream = require('./screenStream');
 const Coach = require('./coach');
+const { MatchupStats } = require('./matchupStats');
 const { defaultSettings, defaultBuilds } = require('./defaults');
 
+let matchupStats;
 let store, mainWin, overlayWin, detector, foreground, vision, coach, screenStream;
 let streamFailedAt = 0; // se il flusso video non funziona si usa lo screenshot completo e si riprova più tardi
 let gameRunning = false;
@@ -312,6 +314,7 @@ function registerIpc() {
     return builds;
   });
 
+  ipcMain.handle('matchups:stats', (_e, { rankLevel = '', force = false } = {}) => matchupStats.get(String(rankLevel), !!force));
   ipcMain.handle('clipboard:write', (_e, text) => clipboard.writeText(String(text ?? '').slice(0, 100000)));
   ipcMain.handle('clipboard:read', () => clipboard.readText().slice(0, 100000));
 
@@ -377,6 +380,10 @@ app.whenReady().then(() => {
     builds: defaultBuilds,
   });
   vision = new Vision(path.join(app.getPath('userData'), 'ocr-cache'));
+  matchupStats = new MatchupStats(
+    path.join(app.getPath('userData'), 'aoe4world-matchups.json'),
+    `HelperAGE/${app.getVersion()} (AoE4 desktop build coach; Electron)`
+  );
   screenStream = new ScreenStream(preload);
   coach = new Coach();
   coach.configure(settings());

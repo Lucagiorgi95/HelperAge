@@ -25,6 +25,9 @@ const defaultSettings = {
     stepChange: { enabled: true, speak: true },
   },
   sound: { volume: 0.7, voice: true, voiceLang: 'it-IT' },
+  // Matchup Galaxy: civiltà scelta ('' = dedotta dalla build attiva) e valutazioni/note personali per matchup
+  // rankLevel: lega per i win rate di AoE4 World ('' = tutte); useData: false = solo stima di HelperAGE
+  matchup: { civ: '', rankLevel: '', useData: true, personal: {} },
   ocr: { threshold: 150, lightText: true },
   // Regioni dello schermo in frazioni (0..1) di larghezza/altezza: {x, y, w, h}
   regions: {
