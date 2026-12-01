@@ -20,6 +20,7 @@ let gameFocused = false; // il gioco è la finestra in primo piano
 let overlayChoice = null; // scelta dell'utente con il tasto: true = mostra, false = nascondi, null = predefinito
 let scanning = false;
 let lastShot = null; // ultimo screenshot di calibrazione
+let lastState = ''; // ultimo stato del coach inviato alle finestre (si reinvia solo se cambia)
 const status = { gameRunning: false, gameFocused: false, overlayVisible: false, ocr: 'inattivo', ocrError: null, hotkeyErrors: [] };
 
 const settings = () => store.get('settings');
@@ -106,6 +107,7 @@ function createOverlay() {
   overlayWin.loadFile(path.join(__dirname, '..', 'renderer', 'overlay', 'overlay.html'));
   overlayWin.webContents.on('did-finish-load', () => {
     applyOverlaySettings();
+    lastState = ''; // finestra appena caricata: le serve lo stato attuale
     coach.emitState();
     // su Linux l'overlay è attivo fin dall'avvio
     updateOverlayVisibility();
@@ -275,6 +277,7 @@ function registerIpc() {
     builds: store.get('builds'),
     displays: listDisplays(),
     status: { ...status, overlayOn: overlayWanted() },
+    coach: coach.state(), // lo stato poi arriva con "coach:state" solo quando cambia
   }));
 
   ipcMain.handle('settings:save', (_e, s) => {
@@ -404,7 +407,12 @@ app.whenReady().then(() => {
   coach = new Coach();
   coach.configure(settings());
   coach.setBuild(activeBuild());
+  // Il coach ricalcola lo stato a ogni lettura (ogni 1,5 s): si invia alle finestre solo quando cambia davvero
+  // (fuori partita quasi mai), invece di ritrasmettere ogni volta la build intera.
   coach.on('state', (s) => {
+    const json = JSON.stringify(s);
+    if (json === lastState) return;
+    lastState = json;
     send(overlayWin, 'coach:state', s);
     send(mainWin, 'coach:state', s);
   });
@@ -454,4 +462,5 @@ app.on('will-quit', () => {
   foreground?.stop();
   vision?.dispose();
   screenStream?.dispose();
+  aoe4world?.flushSync(); // la cache si scrive in ritardo: salva quello che è rimasto in sospeso
 });

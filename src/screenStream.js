@@ -58,7 +58,7 @@ class ScreenStream {
   start(display) {
     if (this.ready && this.displayId === display.id) return this.ready;
     this.displayId = display.id;
-    this.ready = (async () => {
+    const ready = (this.ready = (async () => {
       if (!this.win) await this.createWindow();
       // anteprima 0×0: serve solo l'id della sorgente, nessuno screenshot
       const sources = await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: { width: 0, height: 0 } });
@@ -79,11 +79,15 @@ class ScreenStream {
         fps: FPS,
       });
       return result;
-    })();
-    this.ready.catch(() => {
-      this.ready = null;
+    })());
+    // solo se è ancora il tentativo in corso: un errore vecchio non deve cancellare un flusso ripartito nel frattempo
+    ready.catch(() => {
+      if (this.ready === ready) {
+        this.ready = null;
+        this.displayId = null;
+      }
     });
-    return this.ready;
+    return ready;
   }
 
   // Chiude il flusso (gioco non in primo piano): nessun costo finché non serve.

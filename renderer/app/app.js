@@ -33,6 +33,33 @@ const RES = [
 const esc = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
+// dataURL → indirizzo blob: corto. Le immagini (icone delle unità, mappe) arrivano come dataURL da decine di KB:
+// inserite così nell'HTML a ogni ridisegno lo appesantivano di megabyte. Il blob si crea una volta sola e il
+// browser decodifica l'immagine una volta sola.
+const blobUrls = new Map();
+function toBlobUrl(dataUrl) {
+  if (typeof dataUrl !== 'string' || !dataUrl.startsWith('data:')) return dataUrl;
+  let url = blobUrls.get(dataUrl);
+  if (url) return url;
+  try {
+    const comma = dataUrl.indexOf(',');
+    const type = dataUrl.slice(5, comma).split(';')[0];
+    const bin = atob(dataUrl.slice(comma + 1));
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    url = URL.createObjectURL(new Blob([bytes], { type }));
+  } catch {
+    url = dataUrl;
+  }
+  blobUrls.set(dataUrl, url);
+  return url;
+}
+const blobAll = (obj) => Object.fromEntries(Object.entries(obj || {}).map(([k, v]) => [k, toBlobUrl(v)]));
+
+// Dati già in memoria e ancora validi (meno di 24 ore, senza errore): riaprendo una scheda non si richiedono di
+// nuovo al processo principale (le unità, ad esempio, sono quasi 1 MB da trasferire e rielaborare)
+const isFresh = (d) => !!d?.fetchedAt && !d.error && Date.now() - d.fetchedAt < 24 * 60 * 60 * 1000;
+
 function debounce(fn, ms) {
   let t;
   return (...a) => {
@@ -349,7 +376,7 @@ $('bImport').addEventListener('click', async () => {
     const builds = await api.invoke('builds:import');
     if (builds) {
       S.builds = builds;
-      S.selectedId = builds[builds.length - 1].id;
+      S.selectedId = builds[builds.length - 1]?.id ?? null; // file senza build e nessuna build salvata
       renderBuildList();
       renderEditor();
     }
@@ -660,5 +687,6 @@ $('btnOcrTest').addEventListener('click', async () => {
     S.status = s;
     renderStatus();
   });
+  if (all.coach) renderLive(all.coach);
   api.on('coach:state', renderLive);
 })();

@@ -16,9 +16,12 @@ public static class HelperAgeFg {
 }
 "@
 $last = $null
+$lastH = [IntPtr]::Zero
 while ($true) {
   $h = [HelperAgeFg]::GetForegroundWindow()
-  if ($h -ne [IntPtr]::Zero) {
+  # il nome del processo si cerca solo quando cambia la finestra in primo piano (Get-Process costa)
+  if ($h -ne [IntPtr]::Zero -and $h -ne $lastH) {
+    $lastH = $h
     $procId = 0
     [void][HelperAgeFg]::GetWindowThreadProcessId($h, [ref]$procId)
     $name = ''

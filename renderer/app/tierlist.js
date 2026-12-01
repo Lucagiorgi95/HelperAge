@@ -62,7 +62,7 @@ function tlRequest(tab) {
 async function tlLoad(force = false) {
   const { tab, mode, rankLevel } = tlSettings();
   const key = tlKey(tab);
-  if (TL.loading[key]) return;
+  if (TL.loading[key] || (!force && isFresh(TL.data[key]))) return;
   TL.loading[key] = true;
   tlRender();
   const jobs = [api.invoke('tier:data', { ...tlRequest(tab), force }).catch((e) => ({ error: cleanErr(e) }))];

@@ -105,15 +105,19 @@ class Vision {
         rect.height = Math.min(rect.height, H - rect.y);
         crop = shot.crop(rect);
       }
-      const proc = this.preprocess(crop, opts.ocr.threshold, opts.ocr.lightText);
-      // Se l'immagine elaborata è identica all'ultima lettura di questa zona, il numero non è cambiato:
-      // si riusa il risultato senza OCR (risparmia CPU, soprattutto per villager inattivi e risorse ferme).
-      const bitmap = proc.toBitmap();
-      const hash = crypto.createHash('sha1').update(bitmap).digest('hex');
+      // Se il ritaglio (e le impostazioni) sono identici all'ultima lettura di questa zona, il numero non è
+      // cambiato: si riusa il risultato senza ingrandire, binarizzare né fare OCR (la maggior parte delle letture).
+      const hash = crypto
+        .createHash('sha1')
+        .update(crop.toBitmap())
+        .update(`${opts.ocr.threshold}|${opts.ocr.lightText ? 1 : 0}`)
+        .digest('hex');
       const cached = !opts.preview && this.cache.get(key);
       let raw;
+      let proc = null;
       if (cached && cached.hash === hash) raw = cached.raw;
       else {
+        proc = this.preprocess(crop, opts.ocr.threshold, opts.ocr.lightText);
         const { data } = await this.worker.recognize(proc.toPNG());
         raw = (data.text || '').trim();
         this.cache.set(key, { hash, raw });

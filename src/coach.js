@@ -286,10 +286,15 @@ class Coach extends EventEmitter {
   }
 
   emitState(now = Date.now(), t) {
+    this.emit('state', this.state(now, t));
+  }
+
+  // Stato attuale per l'overlay e la finestra principale
+  state(now = Date.now(), t) {
     if (t === undefined) t = this.gameTime(now);
     const readings = {};
     for (const k of ['villagers', 'idle', ...RES]) readings[k] = this.fresh(k, now);
-    this.emit('state', {
+    return {
       active: this.active,
       build: this.build,
       stepIndex: this.stepIndex,
@@ -297,7 +302,7 @@ class Coach extends EventEmitter {
       readings,
       progress: this.progress(now, readings.villagers, t),
       alerts: [...this.alerts.values()].map((a) => ({ id: a.id, text: a.text })),
-    });
+    };
   }
 }
 

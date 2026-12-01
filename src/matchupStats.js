@@ -38,16 +38,20 @@ class MatchupStats {
     if (cached && (age < MIN_REFRESH || (!force && age < MAX_AGE))) return cached;
 
     if (!this.pending.has(rankLevel)) {
+      // la cache si salva una volta sola anche se più richieste aspettano lo stesso download
       this.pending.set(
         rankLevel,
-        this.fetch(rankLevel).finally(() => this.pending.delete(rankLevel))
+        this.fetch(rankLevel)
+          .then((fresh) => {
+            this.cache[rankLevel] = fresh;
+            this.save();
+            return fresh;
+          })
+          .finally(() => this.pending.delete(rankLevel))
       );
     }
     try {
-      const fresh = await this.pending.get(rankLevel);
-      this.cache[rankLevel] = fresh;
-      this.save();
-      return fresh;
+      return await this.pending.get(rankLevel);
     } catch (e) {
       const error = 'Impossibile scaricare i dati da AoE4 World: ' + (e.message || e);
       return cached ? { ...cached, error } : { rankLevel, error };

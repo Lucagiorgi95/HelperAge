@@ -40,6 +40,10 @@ async function mpLoad(force = false) {
   const { mode, rankLevel } = mpSettings();
   const key = mpKey();
   if (MP.loading[key]) return;
+  if (!force && isFresh(MP.data[key])) {
+    mpLoadImages(mode);
+    return;
+  }
   MP.loading[key] = true;
   mpRender();
   MP.data[key] = await api.invoke('tier:data', { kind: 'maps', mode, rankLevel, force }).catch((e) => ({ error: cleanErr(e) }));
@@ -54,7 +58,7 @@ async function mpLoadImages(mode) {
   if (MP.imgLoading[mode] || MP.images[mode]) return;
   MP.imgLoading[mode] = true;
   const res = await api.invoke('tier:data', { kind: 'mapImages', mode }).catch(() => ({ images: {} }));
-  MP.images[mode] = res.images || {};
+  MP.images[mode] = blobAll(res.images);
   MP.imgLoading[mode] = false;
   if (mpSettings().mode === mode) mpRender();
 }
@@ -249,9 +253,22 @@ function mpRender() {
   $('mpStrip').innerHTML = stripHtml();
 
   // non ridisegnare il pannello mentre si scrivono le note (si perderebbe il cursore)
-  if (document.activeElement?.id === 'mpNotes' && $('mpView').dataset.map === String(MP.sel)) return;
-  $('mpView').dataset.map = String(MP.sel ?? '');
-  $('mpView').innerHTML = viewHtml();
+  const view = $('mpView');
+  if (document.activeElement?.id === 'mpNotes' && view.dataset.map === String(MP.sel)) return;
+  // La mappa disegnata (migliaia di elementi SVG con filtri) si rigenera solo quando cambia quello che mostra:
+  // cambiare scheda del pannello o ricevere le civiltà aggiorna solo il pannello laterale.
+  const m = MP.sel ? findMap(MP.sel) : null;
+  const layout = m && layoutOf(m.name);
+  const stage = m && !layout.error ? JSON.stringify([m.name, mpFormat(), s.style, s.visible, MP.images[s.mode]?.[m.name] || '']) : '';
+  const panel = view.querySelector('.mp-panel');
+  if (stage && view.dataset.stage === stage && panel) {
+    view.dataset.map = String(MP.sel);
+    panel.innerHTML = panelHtml(m, layout);
+    return;
+  }
+  view.dataset.map = String(MP.sel ?? '');
+  view.dataset.stage = stage;
+  view.innerHTML = viewHtml();
 }
 
 // ---------------------------------------------------------------------

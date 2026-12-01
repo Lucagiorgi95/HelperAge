@@ -33,6 +33,8 @@ async function loadStats(force = false) {
   const m = mxSettings();
   if (!m.useData) return;
   const rankLevel = m.rankLevel;
+  // dati della stessa lega già in memoria e validi: niente richiesta né secondo ridisegno all'apertura della scheda
+  if (!force && G.stats?.rankLevel === rankLevel && isFresh(G.stats)) return;
   G.loading = true;
   renderSource();
   let res;
@@ -41,7 +43,13 @@ async function loadStats(force = false) {
   } catch (e) {
     res = { rankLevel, error: cleanErr(e) };
   }
-  if (mxSettings().rankLevel !== rankLevel || !mxSettings().useData) return; // risposta superata da un cambio
+  if (!mxSettings().useData) {
+    // dati reali disattivati mentre si scaricavano: niente più "caricamento" in sospeso
+    G.loading = false;
+    renderSource();
+    return;
+  }
+  if (mxSettings().rankLevel !== rankLevel) return; // risposta superata da un cambio di lega
   G.stats = res;
   G.loading = false;
   renderGalaxy();

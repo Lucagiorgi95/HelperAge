@@ -23,7 +23,7 @@ async function ensureIcons(units) {
   urls.forEach((u) => CM.asked.add(u));
   for (let i = 0; i < urls.length; i += 24) {
     const res = await api.invoke('tier:data', { kind: 'unitIcons', urls: urls.slice(i, i + 24) }).catch(() => ({ icons: {} }));
-    Object.assign(CM.icons, res.icons || {});
+    Object.assign(CM.icons, blobAll(res.icons));
     if (Object.keys(res.icons || {}).length) cmRender();
   }
 }
@@ -44,7 +44,7 @@ const civCode = (id) => Matchups.byId[id]?.code || null;
 const civName = (id) => Matchups.byId[id]?.name || 'Tutte le civiltà';
 
 async function cmLoad(force = false) {
-  if (CM.loading) return;
+  if (CM.loading || (!force && isFresh(CM.data))) return;
   CM.loading = true;
   cmRender();
   CM.data = await api.invoke('tier:data', { kind: 'units', force }).catch((e) => ({ error: cleanErr(e) }));
@@ -122,7 +122,7 @@ function why(a, b, d) {
   return parts.join(' · ');
 }
 
-function filtersHtml() {
+function cmFiltersHtml() {
   const s = cmSettings();
   const civOpts = (sel) =>
     `<option value="">Tutte le civiltà</option>` +
@@ -300,7 +300,7 @@ function detailHtml(mine, theirs) {
 
 function cmRender() {
   if (!S.settings) return;
-  $('cmFilters').innerHTML = filtersHtml();
+  $('cmFilters').innerHTML = cmFiltersHtml();
   $('cmSource').innerHTML = `<div class="grow">${sourceHtml()}</div>
     <button class="btn sm" id="cmRefresh" ${CM.loading ? 'disabled' : ''} title="Riscarica le statistiche da AoE4 World (al massimo ogni 10 minuti)">↻ Aggiorna</button>`;
   if (!CM.data?.units) {

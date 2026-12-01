@@ -67,7 +67,8 @@ async function tbLoad(force = false) {
   const jobs = {
     duos: { kind: 'teams' },
     civ2v2: { kind: 'civs', mode: 'rm_2v2' },
-    [`civ:${format}`]: { kind: 'civs', mode: format },
+    // per il 2v2 i win rate del formato sono quelli di civ2v2: niente richiesta doppia
+    ...(format !== 'rm_2v2' && { [`civ:${format}`]: { kind: 'civs', mode: format } }),
     [`maps:${format}`]: { kind: 'maps', mode: format },
   };
   if (id) jobs[`mapciv:${format}:${id}`] = { kind: 'mapCivs', mode: format, mapId: id };
@@ -370,7 +371,7 @@ function duosHtml(m) {
   </section>`;
 }
 
-function filtersHtml() {
+function tbFiltersHtml() {
   const t = tbSettings();
   const id = mapId();
   const maps = mapChoices();
@@ -411,7 +412,7 @@ function tbSource() {
 
 function tbRender() {
   if (!S.settings) return;
-  $('tbFilters').innerHTML = filtersHtml();
+  $('tbFilters').innerHTML = tbFiltersHtml();
   $('tbSource').innerHTML = `<div class="grow">${tbSource()}</div>
     <button class="btn sm" id="tbRefresh" ${Object.values(TB.loading).some(Boolean) ? 'disabled' : ''} title="Riscarica i dati da AoE4 World (al massimo ogni 10 minuti)">↻ Aggiorna</button>`;
   const { general, map } = tbModels();

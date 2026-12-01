@@ -15,6 +15,21 @@ const HISTORY_PATCHES = 6;
 const MODES = ['rm_solo', 'rm_2v2', 'rm_3v3', 'rm_4v4'];
 const RANK_LEVELS = ['', '≤silver', 'gold', 'platinum', '≥diamond', '≥conqueror'];
 
+const SAVE_DELAY = 1500; // più download ravvicinati → una sola scrittura della cache
+const STALE_MS = 7 * MAX_AGE; // dati per mappa più vecchi di una settimana: si eliminano
+const THUMB = 288; // lato massimo delle immagini delle mappe inviate all'interfaccia (le originali arrivano a 720 px)
+// chiavi della cache in uso (le altre sono formati vecchi, es. "units" e "units:v2": si eliminano)
+const KEYS = /^(civs|history|maps|pool|mapcivs|mapimg|teams):|^ages$|^units:v3$/;
+
+// nativeImage di Electron per ridurre le immagini; fuori da Electron (test con node) require('electron') è una stringa
+let nativeImage = null;
+try {
+  const e = require('electron');
+  if (e && typeof e === 'object') nativeImage = e.nativeImage;
+} catch {
+  /* non in Electron */
+}
+
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 
@@ -23,20 +38,68 @@ class Aoe4World {
     this.file = file;
     this.userAgent = userAgent;
     this.pending = new Map();
+    this.files = new Map(); // percorso → dataURL già letti da disco (icone e immagini)
+    this.saveTimer = null;
+    this.dirty = false;
     try {
       this.cache = JSON.parse(fs.readFileSync(file, 'utf8'));
     } catch {
       this.cache = {};
     }
+    if (!this.cache || typeof this.cache !== 'object') this.cache = {};
+    // pulizia: formati vecchi e dati per mappa scaduti da tempo (la cache era arrivata a 2 MB, riscritta a ogni download)
+    let pruned = false;
+    for (const [k, v] of Object.entries(this.cache)) {
+      const old = !(Date.now() - (v?.fetchedAt || 0) < STALE_MS);
+      if (!KEYS.test(k) || (old && k.startsWith('mapcivs:'))) {
+        delete this.cache[k];
+        pruned = true;
+      }
+    }
+    if (pruned) this.save();
   }
 
+  // Scrittura ritardata e asincrona: non blocca il processo principale e raggruppa i download ravvicinati
   save() {
+    this.dirty = true;
+    clearTimeout(this.saveTimer);
+    this.saveTimer = setTimeout(() => this.flush(), SAVE_DELAY);
+    this.saveTimer.unref?.();
+  }
+
+  async flush() {
+    clearTimeout(this.saveTimer);
+    if (!this.dirty) return;
+    this.dirty = false;
+    const tmp = this.file + '.tmp';
+    try {
+      await fs.promises.writeFile(tmp, JSON.stringify(this.cache));
+      await fs.promises.rename(tmp, this.file);
+    } catch {
+      /* la cache è solo un'ottimizzazione */
+    }
+  }
+
+  // All'uscita: scrive subito quello che è ancora in sospeso
+  flushSync() {
+    clearTimeout(this.saveTimer);
+    if (!this.dirty) return;
+    this.dirty = false;
     try {
       fs.writeFileSync(this.file + '.tmp', JSON.stringify(this.cache));
       fs.renameSync(this.file + '.tmp', this.file);
     } catch {
-      /* la cache è solo un'ottimizzazione */
+      /* ignora */
     }
+  }
+
+  // File su disco → dataURL, letto una volta sola
+  async dataUrl(file) {
+    if (this.files.has(file)) return this.files.get(file);
+    const ext = file.endsWith('.jpg') ? 'jpeg' : file.split('.').pop();
+    const url = `data:image/${ext};base64,${(await fs.promises.readFile(file)).toString('base64')}`;
+    this.files.set(file, url);
+    return url;
   }
 
   async request(url, as = 'json') {
@@ -55,16 +118,20 @@ class Aoe4World {
     const age = hit ? Date.now() - hit.fetchedAt : Infinity;
     if (hit && (age < MIN_REFRESH || (!force && age < MAX_AGE))) return hit;
     if (!this.pending.has(key)) {
+      // la cache si aggiorna una volta sola anche se più richieste aspettano lo stesso download
       this.pending.set(
         key,
-        load().finally(() => this.pending.delete(key))
+        load()
+          .then((value) => {
+            this.cache[key] = { ...value, fetchedAt: Date.now() };
+            this.save();
+            return this.cache[key];
+          })
+          .finally(() => this.pending.delete(key))
       );
     }
     try {
-      const value = await this.pending.get(key);
-      this.cache[key] = { ...value, fetchedAt: Date.now() };
-      this.save();
-      return this.cache[key];
+      return await this.pending.get(key);
     } catch (e) {
       const error = 'Impossibile scaricare i dati da AoE4 World: ' + (e.message || e);
       return hit ? { ...hit, error } : { error };
@@ -299,12 +366,12 @@ class Aoe4World {
     const ok = [...new Set((Array.isArray(urls) ? urls : []).map(String))]
       .filter((u) => /^https:\/\/data\.aoe4world\.com\/images\/units\/[a-z0-9-]+\.(png|webp|jpg)$/.test(u))
       .slice(0, 400);
-    fs.mkdirSync(dir, { recursive: true });
+    await fs.promises.mkdir(dir, { recursive: true });
     const icons = {};
     for (const url of ok) {
       const file = `${dir}/${url.split('/').pop()}`;
       try {
-        if (!fs.existsSync(file)) {
+        if (!this.files.has(file) && !fs.existsSync(file)) {
           const res = await fetch(url, { headers: { 'User-Agent': this.userAgent }, signal: AbortSignal.timeout(15000) });
           const type = res.headers.get('content-type') || '';
           if (!res.ok || !type.startsWith('image/')) continue;
@@ -313,8 +380,7 @@ class Aoe4World {
           fs.writeFileSync(file, buf);
           await sleep(60);
         }
-        const ext = file.endsWith('.jpg') ? 'jpeg' : file.split('.').pop();
-        icons[url] = `data:image/${ext};base64,${fs.readFileSync(file).toString('base64')}`;
+        icons[url] = await this.dataUrl(file);
       } catch {
         /* icona mancante: la matrice mostra le iniziali */
       }
@@ -422,11 +488,17 @@ class Aoe4World {
       false
     );
     const images = {};
-    fs.mkdirSync(dir, { recursive: true });
+    await fs.promises.mkdir(dir, { recursive: true });
     for (const [name, url] of Object.entries(index.urls || {})) {
       if (!/^https:\/\/static\.aoe4world\.com\//.test(url)) continue;
-      const file = `${dir}/${name.toLowerCase().replace(/[^a-z0-9]+/g, '_')}${url.match(/\.\w+$/)[0]}`;
+      const base = `${dir}/${name.toLowerCase().replace(/[^a-z0-9]+/g, '_')}`;
+      const file = base + url.match(/\.\w+$/)[0];
+      const small = `${base}.thumb${THUMB}.png`;
       try {
+        if (this.files.has(small)) {
+          images[name] = this.files.get(small);
+          continue;
+        }
         if (!fs.existsSync(file)) {
           const res = await fetch(url, { headers: { 'User-Agent': this.userAgent }, signal: AbortSignal.timeout(20000) });
           const type = res.headers.get('content-type') || '';
@@ -436,8 +508,16 @@ class Aoe4World {
           fs.writeFileSync(file, buf);
           await sleep(150);
         }
-        const ext = file.endsWith('.jpg') ? 'jpeg' : file.split('.').pop();
-        images[name] = `data:image/${ext};base64,${fs.readFileSync(file).toString('base64')}`;
+        // miniatura (una volta sola, poi da disco): l'interfaccia le mostra piccole, le originali pesano fino a 850 KB
+        if (nativeImage && !fs.existsSync(small)) {
+          const img = nativeImage.createFromBuffer(await fs.promises.readFile(file));
+          const { width, height } = img.getSize();
+          if (!img.isEmpty() && Math.max(width, height) > THUMB) {
+            const r = img.resize(width >= height ? { width: THUMB, quality: 'better' } : { height: THUMB, quality: 'better' });
+            await fs.promises.writeFile(small, r.toPNG());
+          }
+        }
+        images[name] = await this.dataUrl(fs.existsSync(small) ? small : file);
       } catch {
         /* immagine mancante: la scheda usa un segnaposto */
       }
