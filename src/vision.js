@@ -1,8 +1,8 @@
 // Lettura dello schermo: screenshot del monitor -> ritaglio delle regioni calibrate -> OCR delle cifre.
 // Nessuna lettura della memoria del gioco, nessuna iniezione: solo pixel, come farebbe un occhio umano.
 const { desktopCapturer, nativeImage } = require('electron');
-const { createWorker, PSM } = require('tesseract.js');
 const crypto = require('crypto');
+// tesseract.js si carica al primo uso dell'OCR (in partita o nel test di lettura), non all'avvio dell'app
 
 const PAD = 12;
 
@@ -29,6 +29,7 @@ class Vision {
   init() {
     if (!this.initPromise) {
       this.initPromise = (async () => {
+        const { createWorker, PSM } = require('tesseract.js');
         const worker = await createWorker('eng', 1, { cachePath: this.cacheDir });
         await worker.setParameters({
           tessedit_char_whitelist: '0123456789:/',

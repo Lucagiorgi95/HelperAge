@@ -11,6 +11,20 @@
   fill: none;
   font-family: var(--sans);
 }
+/* Due strati (vedi MapCanvas.render): sotto il terreno statico in un livello grafico suo, sopra i marker.
+   Il passaggio del mouse ridisegna solo lo strato sopra, senza ricalcolare i filtri del terreno. */
+.mg-stack {
+  position: relative;
+}
+.mg-art {
+  will-change: transform;
+}
+.mg-top {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
 .mg-outside {
   fill: transparent;
 }

@@ -384,12 +384,17 @@
     const woods = items.filter(({ r }) => r.type === 'wood');
     const others = items.filter(({ r }) => r.type !== 'wood');
     // nello stile realistico i boschi si disegnano tutti insieme (chiome che si fondono), i titoli restano per bosco
-    const woodLayer =
-      style === 'real'
-        ? `${forestsReal(woods, b)}${woods.map(({ r, i }) => marker({ ...r }, i, 'none')).join('')}`
-        : woods.map(({ r, i }) => marker(r, i, style)).join('');
+    const forests = style === 'real' ? forestsReal(woods, b) : '';
+    const woodMarkers = woods.map(({ r, i }) => (style === 'real' ? marker({ ...r }, i, 'none') : marker(r, i, style))).join('');
 
-    return `<svg class="mg-svg mg-${style}" viewBox="0 0 ${VIEW} ${VIEW}" role="group" aria-label="${esc(`Mappa di ${data.name}, formato ${data.format}`)}">
+    // Due SVG sovrapposti, nello stesso ordine di disegno di prima:
+    // - sotto (mg-art): il disegno statico con i filtri costosi (rumore frattale, distorsioni, chiome), in un
+    //   livello grafico tutto suo: si disegna una volta sola;
+    // - sopra (mg-top): marker, basi e cornice. Il passaggio del mouse (alone, ingrandimento) ridisegna solo
+    //   questo strato, invece di ricalcolare i filtri del terreno a ogni fotogramma.
+    // I filtri e i gradienti sono definiti nello strato sotto e valgono anche per quello sopra (id del documento).
+    return `<div class="mg-stack">
+    <svg class="mg-svg mg-art" viewBox="0 0 ${VIEW} ${VIEW}" aria-hidden="true">
       ${defs(b, seed, sq)}
       <g ${rot}>
         <rect ${sq} fill="#1d1a12" filter="url(#mgShadow)"/>
@@ -399,7 +404,10 @@
         </g>
       </g>
       ${data.players.map(playerArea).join('')}
-      ${woodLayer}
+      ${forests}
+    </svg>
+    <svg class="mg-svg mg-top mg-${style}" viewBox="0 0 ${VIEW} ${VIEW}" role="group" aria-label="${esc(`Mappa di ${data.name}, formato ${data.format}`)}">
+      ${woodMarkers}
       ${others.map(({ r, i }) => marker(r, i, style)).join('')}
       ${data.players.map((pl, i) => playerBase(pl, i, style)).join('')}
       <g ${rot}>
@@ -415,7 +423,8 @@
           return `<text class="mg-compass" x="${f1(p.x + dx)}" y="${f1(p.y + dy)}">${l}</text>`;
         })
         .join('')}
-    </svg>`;
+    </svg>
+    </div>`;
   }
 
   return { VIEW, SIDE, BIOME, project, render };

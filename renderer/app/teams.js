@@ -37,7 +37,8 @@
   const ROLE_WEIGHT = 0.5;
 
   const shrink = (wins, games) => ((wins + PRIOR / 2) / (games + PRIOR)) * 100;
-  const keyOf = (a, b) => [a, b].sort().join('|');
+  // stesso risultato di [a, b].sort().join('|') (confronto tra stringhe), senza creare array: si chiama molto spesso
+  const keyOf = (a, b) => (b < a ? b + '|' + a : a + '|' + b);
 
   // Win rate per durata 1v1 (ages di AoE4 World) → forza nelle partite brevi e lunghe rispetto alla media
   function phases(buckets) {
@@ -124,29 +125,67 @@
         .slice(0, k);
     }
 
-    // Completa gli slot liberi con la combinazione migliore di civiltà diverse (ricerca esaustiva)
+    // Tabelle numeriche per la ricerca esaustiva di complete(): civiltà per indice, forza e sinergia delle coppie
+    // (preparate una volta per modello, alla prima ricerca)
+    let tables = null;
+    function searchTables() {
+      if (tables) return tables;
+      const n = civs.length;
+      const syn = new Float64Array(n * n);
+      for (let i = 0; i < n; i++)
+        for (let j = i; j < n; j++) syn[i * n + j] = syn[j * n + i] = duo(civs[i].id, civs[j].id).synergy;
+      tables = { n, index: new Map(civs.map((c, i) => [c.id, i])), str: Float64Array.from(civs, (c) => strength[c.id]), syn };
+      return tables;
+    }
+
+    // Completa gli slot liberi con la combinazione migliore di civiltà diverse (ricerca esaustiva).
+    // In 4v4 con quattro posizioni libere le squadre da provare sono centinaia di migliaia: l'indice di ognuna
+    // si calcola sulle tabelle numeriche, senza creare oggetti, con le stesse operazioni e nello stesso ordine
+    // di team() (risultato identico, e a parità vince la prima squadra trovata, come prima).
     function complete(slots) {
       const free = slots.map((s, i) => (s.civ ? -1 : i)).filter((i) => i >= 0);
       if (!free.length) return slots;
+      const { n, index, str, syn } = searchTables();
       const used = new Set(slots.filter((s) => s.civ).map((s) => s.civ));
-      const pool = civs.map((c) => c.id).filter((id) => !used.has(id));
+      const pool = civs.map((c, i) => (used.has(c.id) ? -1 : i)).filter((i) => i >= 0);
+      // membri della squadra in ordine di posizione, come in team(): le civiltà fisse sconosciute non contano
+      const members = slots.map((s, i) => i).filter((i) => !slots[i].civ || byId[slots[i].civ]);
+      const M = members.length;
+      const cur = new Int32Array(slots.length).fill(-1); // civiltà (indice) per posizione
+      for (const i of members) if (slots[i].civ) cur[i] = index.get(slots[i].civ);
+      const fit = slots.map((s) => civs.map((c) => roleFit(c.id, s.role))); // posizione → adattamento per civiltà
+      const taken = new Uint8Array(n);
+      const pairCount = (M * (M - 1)) / 2;
       let best = null;
-      const cur = slots.map((s) => ({ ...s }));
-      const rec = (n, start) => {
-        if (n === free.length) {
-          const t = team(cur);
-          if (!best || t.index > best.index) best = { index: t.index, civs: free.map((i) => cur[i].civ) };
+      let bestIndex = 0;
+      const rec = (k) => {
+        if (k === free.length) {
+          let s = 0;
+          let sy = 0;
+          let r = 0;
+          for (let a = 0; a < M; a++) s += str[cur[members[a]]];
+          for (let a = 0; a < M; a++) for (let b = a + 1; b < M; b++) sy += syn[cur[members[a]] * n + cur[members[b]]];
+          for (let a = 0; a < M; a++) r += fit[members[a]][cur[members[a]]];
+          const value = s / M + (pairCount ? sy / pairCount : 0) + ROLE_WEIGHT * (r / M);
+          if (!best || value > bestIndex) {
+            bestIndex = value;
+            best = free.map((i) => cur[i]);
+          }
           return;
         }
-        for (const id of pool) {
-          if (free.slice(0, n).some((i) => cur[i].civ === id)) continue;
-          cur[free[n]].civ = id;
-          rec(n + 1, start);
+        const slot = free[k];
+        for (const c of pool) {
+          if (taken[c]) continue;
+          taken[c] = 1;
+          cur[slot] = c;
+          rec(k + 1);
+          taken[c] = 0;
         }
-        cur[free[n]].civ = null;
+        cur[slot] = -1;
       };
-      rec(0, 0);
-      return slots.map((s, i) => (free.includes(i) ? { ...s, civ: best.civs[free.indexOf(i)] } : s));
+      rec(0);
+      if (!best) return slots; // meno civiltà disponibili che posizioni libere
+      return slots.map((s, i) => (free.includes(i) ? { ...s, civ: civs[best[free.indexOf(i)]].id } : s));
     }
 
     // Coppie migliori (per sinergia), con un minimo di partite

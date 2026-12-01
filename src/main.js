@@ -432,7 +432,8 @@ app.whenReady().then(() => {
     updateOverlayVisibility();
   });
 
-  detector = new GameDetector(() => settings().processNames);
+  // con il gioco in primo piano è certamente aperto: niente tasklist a ogni controllo (vedi gameDetector.js)
+  detector = new GameDetector(() => settings().processNames, 3000, { skip: () => gameFocused });
   detector.on('change', (running) => {
     gameRunning = running;
     if (IS_WIN) {
