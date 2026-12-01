@@ -82,6 +82,17 @@ git push origin v0.2.0
 
 I tag con un trattino (es. `v0.2.0-beta.1`) vengono pubblicati come pre-release.
 
+## Team Builder
+
+Quali civiltà si abbinano meglio in squadra, con i dati di AoE4 World (2v2, 3v3 e 4v4 classificati):
+
+- **sinergia di duo**: win rate della coppia nella stessa squadra (2v2) meno la media dei win rate 2v2 delle due civiltà; con poche partite conta meno;
+- **ruolo**: Fianco (posizione esterna, la prima a essere attaccata: conta la forza nelle partite brevi) e Tasca (posizione centrale, protetta dai compagni: conta la forza nelle partite lunghe), dal win rate per durata della partita;
+- **indice di squadra**: forza media nella modalità + sinergia media delle coppie + metà del ruolo medio.
+- **mappa** (facoltativa): con una mappa scelta la forza delle civiltà è il loro win rate su quella mappa nella modalità (con poche partite si avvicina alla forza generale); sinergia e ruoli restano generali, perché AoE4 World non li pubblica per mappa. La schermata confronta la squadra migliore per la mappa con quella migliore in generale.
+
+Per 3v3 e 4v4 AoE4 World non pubblica statistiche di squadra: l'indice combina la forza delle civiltà nella modalità con le coppie del 2v2. Motore in `renderer/app/teams.js`, test in `test/teams.test.js`.
+
 ## Counter Matrix
 
 Chi contrasta chi tra le unità terrestri da combattimento (navi, assedio e lavoratori esclusi), con le statistiche attuali di AoE4 World (data.aoe4world.com) e le regole di combattimento del gioco:

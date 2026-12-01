@@ -31,6 +31,9 @@ const defaultSettings = {
   // Tier List: scheda aperta, modalità (rm_solo = 1v1, rm_2v2, rm_3v3, rm_4v4), lega ed età mostrata
   tierlist: { tab: 'civs', mode: 'rm_solo', rankLevel: '', age: 'feudal' },
   // Mappe: modalità e lega, mappe fuori pool visibili, atlas delle risorse { [nome mappa]: { gold: 1..3, …, notes } }
+  // Team Builder: formato (rm_2v2, rm_3v3, rm_4v4), civiltà per posizione { formato: [id | null] },
+  // mappa per formato { formato: id, 0 = tutte }, posizione per i suggerimenti, civiltà per filtrare i migliori duo
+  teams: { format: 'rm_2v2', slots: {}, map: {}, focus: 1, duoCiv: '' },
   // Counter Matrix: età (2 feudale, 3 castelli, 4 imperiale), civiltà tua e nemica ('' = tutte),
   // famiglia di unità, ricerca e composizione nemica [{ id, count }]
   counter: { age: 3, myCiv: '', enemyCiv: '', family: '', q: '', enemy: [] },

@@ -1,0 +1,644 @@
+/* =====================================================================
+   Team Builder
+   1) La tua squadra: formazione a sinistra, indice di squadra a destra
+   2) Scelta della civiltà: griglia e consigliate affiancate
+   3) Confronto mappa / generale  4) Migliori duo
+   (riusa .cm-card/.cm-h da counter.css, .tl-*, .mx-*, .mg-chip da tierlist.css, galaxy.css, mapguide.css)
+   ===================================================================== */
+#tab-teams {
+  --gS: #ef5f52;
+  --gA: #f0913f;
+  --gB: #e6c14a;
+  --gC: #7cc86a;
+  --gD: #5aa9e0;
+  --flank: #f0b27a;
+  --flank-bg: rgba(240, 145, 63, 0.1);
+  --pocket: #8fc8f0;
+  --pocket-bg: rgba(99, 179, 236, 0.1);
+}
+#tab-teams .gS { --tc: var(--gS); }
+#tab-teams .gA { --tc: var(--gA); }
+#tab-teams .gB { --tc: var(--gB); }
+#tab-teams .gC { --tc: var(--gC); }
+#tab-teams .gD { --tc: var(--gD); }
+#tab-teams .pos { color: var(--green); }
+#tab-teams .neg { color: var(--red); }
+#tab-teams .neu { color: var(--muted); }
+#tab-teams .cm-card {
+  max-width: 1320px;
+  margin-bottom: 16px;
+}
+
+/* ---------- Filtri ---------- */
+#tbFilters {
+  flex-direction: column;
+  align-items: flex-start;
+}
+.tb-mapbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.tb-mapbar .mg-chip.out {
+  border-style: dashed;
+}
+
+/* ---------- Ruoli ---------- */
+.tb-pr {
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.tb-pr.flank {
+  color: var(--flank);
+}
+.tb-pr.pocket {
+  color: var(--pocket);
+}
+.tb-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+}
+.tb-leg {
+  font-size: 12px;
+  color: var(--muted);
+  cursor: help;
+}
+.tb-leg b {
+  margin-right: 4px;
+}
+
+/* ---------- 1) La tua squadra ---------- */
+/* nota: "is-empty" e non "empty": .empty è una classe globale di app.css (corsivo, posizione assoluta) */
+.tb-hero-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 20px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.tb-hero-head .cm-h {
+  margin: 0;
+}
+.tb-hero-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr);
+  gap: 18px;
+  align-items: stretch;
+}
+@media (max-width: 1100px) {
+  .tb-hero-body {
+    grid-template-columns: 1fr;
+  }
+}
+.tb-hero-left {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+}
+.tb-lineup {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+.tb-slot {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 190px;
+  border-radius: 14px;
+  border: 1px solid var(--line2);
+  transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s var(--ease);
+}
+.tb-slot.flank {
+  background: linear-gradient(180deg, var(--flank-bg), transparent 70%), var(--bg2);
+}
+.tb-slot.pocket {
+  background: linear-gradient(180deg, var(--pocket-bg), transparent 70%), var(--bg2);
+}
+.tb-slot.is-empty {
+  border-style: dashed;
+}
+.tb-slot:hover {
+  border-color: rgba(217, 180, 95, 0.55);
+  transform: translateY(-2px);
+}
+.tb-slot.focus {
+  border-color: var(--gold2);
+  border-style: solid;
+  box-shadow: 0 0 0 2px var(--gold-dim), 0 8px 22px rgba(0, 0, 0, 0.4);
+}
+/* tutta la scheda è il pulsante che seleziona la posizione */
+.tb-slotbtn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  padding: 12px 8px 10px;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.tb-role {
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  text-align: center;
+}
+.tb-slot.flank .tb-role {
+  color: var(--flank);
+}
+.tb-slot.pocket .tb-role {
+  color: var(--pocket);
+}
+.tb-role em {
+  display: block;
+  margin-top: 1px;
+  font-style: normal;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--muted);
+}
+.tb-flag,
+.tl-flag.tb-flag {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--line2), 0 6px 16px rgba(0, 0, 0, 0.45);
+}
+.tb-free {
+  display: grid;
+  place-items: center;
+  font: 700 24px var(--serif);
+  color: var(--line2);
+  background: var(--card);
+  border: 2px dashed var(--line2);
+  box-shadow: none;
+}
+.tb-slot.focus .tb-free {
+  color: var(--gold2);
+  border-color: var(--gold);
+}
+.tb-slotname {
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  line-height: 1.2;
+  min-height: 2.4em;
+  display: flex;
+  align-items: center;
+}
+.tb-slot.is-empty .tb-slotname {
+  color: var(--muted);
+  font-weight: 500;
+}
+.tb-fit {
+  font-size: 11px;
+  font-weight: 600;
+}
+.tb-clearslot {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid var(--line2);
+  background: var(--card);
+  color: var(--muted);
+  font-size: 11px;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s, color 0.15s, border-color 0.15s;
+}
+.tb-slot:hover .tb-clearslot,
+.tb-slot.focus .tb-clearslot,
+.tb-clearslot:focus-visible {
+  opacity: 1;
+}
+.tb-clearslot:hover {
+  color: #ffb9b3;
+  border-color: var(--red);
+}
+.tb-actions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* --- indice di squadra (colonna destra) --- */
+.tb-score {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--tc, var(--gold)) 12%, transparent), transparent 60%), var(--bg2);
+  border: 1px solid color-mix(in srgb, var(--tc, var(--gold)) 40%, transparent);
+}
+.tb-score.is-empty {
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  border: 1px dashed var(--line2);
+  background: var(--bg2);
+  color: var(--muted);
+  min-height: 180px;
+}
+.tb-score-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.tb-index {
+  display: flex;
+  flex-direction: column;
+}
+.tb-index span {
+  font-size: 10.5px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.tb-index b {
+  font-family: var(--serif);
+  font-size: 40px;
+  line-height: 1.05;
+  color: var(--tc, var(--gold2));
+}
+.tb-index em {
+  font-style: normal;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.tb-index em span {
+  font-size: inherit;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.tb-score-top .tl-badge {
+  min-width: 46px;
+  height: 46px;
+  font-size: 24px;
+  border-radius: 12px;
+}
+.tb-meters {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.tb-meter {
+  display: grid;
+  grid-template-columns: 70px 1fr 46px;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  cursor: help;
+}
+.tb-ml {
+  color: var(--muted);
+}
+.tb-mbar {
+  position: relative;
+  height: 7px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.06);
+}
+.tb-mbar i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 99px;
+}
+.tb-mbar i.pos {
+  background: var(--green);
+}
+.tb-mbar i.neg {
+  background: var(--red);
+}
+.tb-mbar b {
+  position: absolute;
+  left: 50%;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  background: var(--muted);
+  opacity: 0.6;
+}
+.tb-mv {
+  text-align: right;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.tb-pairs-h {
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: 10.5px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.tb-pairs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.tb-pair {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 8px 2px 3px;
+  border-radius: 99px;
+  border: 1px solid var(--line2);
+  background: var(--card);
+  cursor: help;
+}
+.tb-pair .tl-flag {
+  width: 20px;
+  height: 20px;
+}
+.tb-pair .tl-flag + .tl-flag {
+  margin-left: -6px;
+}
+.tb-pair b {
+  margin-left: 3px;
+  font-size: 12px;
+}
+
+/* ---------- 2) Scelta della civiltà ---------- */
+.tb-choose {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr);
+  gap: 16px;
+  align-items: start;
+  max-width: 1320px;
+}
+@media (max-width: 1100px) {
+  .tb-choose {
+    grid-template-columns: 1fr;
+  }
+}
+.tb-choose .cm-h .tb-pr {
+  font-family: var(--sans);
+}
+.tb-pick-hint {
+  margin: -6px 0 10px;
+}
+.tb-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
+  gap: 6px;
+}
+.tb-tile {
+  --bc: var(--line2);
+  position: relative;
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 7px;
+  align-items: center;
+  padding: 6px 8px;
+  border-radius: 10px;
+  border: 1px solid var(--line2);
+  border-left: 3px solid var(--bc);
+  background: var(--bg2);
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s, background 0.15s, transform 0.1s;
+}
+.tb-tile .tl-flag {
+  grid-row: span 2;
+  width: 28px;
+  height: 28px;
+}
+.tb-tname {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tb-tscore {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--bc);
+  font-variant-numeric: tabular-nums;
+}
+.tb-tdup {
+  position: absolute;
+  top: 3px;
+  right: 5px;
+  font-size: 9.5px;
+  font-weight: 800;
+  color: var(--muted);
+}
+/* fascia di classifica dell'indice con quella civiltà: 0 migliori … 4 peggiori */
+.tb-tile.b0 { --bc: #52cf8c; }
+.tb-tile.b1 { --bc: #9fd66a; }
+.tb-tile.b2 { --bc: #e6c14a; }
+.tb-tile.b3 { --bc: #f0913f; }
+.tb-tile.b4 { --bc: #ef5f52; }
+.tb-tile:hover {
+  border-color: var(--bc);
+  background: color-mix(in srgb, var(--bc) 10%, var(--bg2));
+}
+.tb-tile:active {
+  transform: scale(0.97);
+}
+.tb-tile.here {
+  border-color: var(--gold2);
+  box-shadow: 0 0 0 2px var(--gold-dim);
+  background: color-mix(in srgb, var(--gold) 14%, var(--bg2));
+}
+
+/* --- consigliate --- */
+.tb-sug {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 7px 10px;
+  margin-bottom: 5px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.025);
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s, background 0.15s;
+}
+.tb-sug:hover {
+  border-color: rgba(217, 180, 95, 0.5);
+  background: var(--gold-dim);
+}
+.tb-sug.cur {
+  border-color: var(--gold2);
+}
+.tb-sug .tl-flag {
+  width: 30px;
+  height: 30px;
+}
+.tb-sub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  margin-top: 2px;
+  font-size: 11px;
+}
+.tb-sub em {
+  font-style: normal;
+}
+.tb-sugv {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  min-width: 50px;
+}
+.tb-sugv b {
+  font-family: var(--serif);
+  font-size: 17px;
+}
+.tb-sugv span {
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* ---------- 3) Confronto mappa / generale ---------- */
+.tb-cmp-row {
+  display: grid;
+  grid-template-columns: 170px 1fr auto auto;
+  gap: 12px;
+  align-items: center;
+  padding: 9px 10px;
+  margin-bottom: 6px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.025);
+}
+.tb-cmp-l {
+  font-size: 12.5px;
+}
+.tb-cmp-team {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tb-cmp-civ {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px 2px 3px;
+  border-radius: 99px;
+  font-size: 12px;
+  border: 1px solid var(--line2);
+}
+.tb-cmp-civ.flank {
+  border-color: color-mix(in srgb, var(--flank) 55%, transparent);
+}
+.tb-cmp-civ.pocket {
+  border-color: color-mix(in srgb, var(--pocket) 55%, transparent);
+}
+.tb-cmp-civ .tl-flag {
+  width: 20px;
+  height: 20px;
+}
+.tb-cmp-v {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-size: 11.5px;
+}
+.tb-cmp-v b {
+  font-family: var(--serif);
+  font-size: 14px;
+  color: var(--text);
+}
+@media (max-width: 1000px) {
+  .tb-cmp-row {
+    grid-template-columns: 1fr;
+  }
+  .tb-cmp-v {
+    align-items: flex-start;
+  }
+}
+
+/* ---------- 4) Migliori duo ---------- */
+.tb-duos-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.tb-dfilter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+.tb-dgroup {
+  display: inline-flex;
+  gap: 4px;
+  padding: 2px 4px;
+  border-radius: 99px;
+  background: var(--gold-dim);
+}
+.tb-dsep {
+  width: 1px;
+  height: 22px;
+  margin: 0 4px;
+  background: var(--line2);
+}
+.tb-dciv {
+  padding: 2px;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  opacity: 0.7;
+  transition: opacity 0.15s, border-color 0.15s, transform 0.1s;
+}
+.tb-dciv .tl-flag {
+  width: 26px;
+  height: 26px;
+}
+.tb-dciv:hover {
+  opacity: 1;
+  transform: scale(1.1);
+}
+.tb-dciv.on {
+  opacity: 1;
+  border-color: var(--gold2);
+  box-shadow: 0 0 0 2px var(--gold-dim);
+}
+.tb-table td {
+  vertical-align: middle;
+}
+.tb-duo {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.tb-duo .tl-flag {
+  width: 22px;
+  height: 22px;
+}
+.tb-duo .tl-flag + .tl-flag {
+  margin-left: -7px;
+}
+.tb-duo span {
+  margin-left: 8px;
+}

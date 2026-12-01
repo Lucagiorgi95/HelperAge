@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="tierlist.css" />
     <link rel="stylesheet" href="maps.css" />
     <link rel="stylesheet" href="counter.css" />
+    <link rel="stylesheet" href="teambuilder.css" />
     <link rel="stylesheet" href="mapguide/mapguide.css" />
   </head>
   <body>
@@ -43,6 +44,10 @@
           <button data-tab="counter">
             <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><path d="M14 17.5h7M17.5 14v7" /></svg>
             Counter
+          </button>
+          <button data-tab="teams">
+            <svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3" /><circle cx="16" cy="8" r="3" /><path d="M3 19c0-3 2.2-5 5-5s5 2 5 5M11 19c0-3 2.2-5 5-5s5 2 5 5" /></svg>
+            Team Builder
           </button>
           <button data-tab="maps">
             <svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z" /><path d="M9 4v14M15 6v14" /></svg>
@@ -150,6 +155,17 @@
           <div class="tl-top"><div class="tl-filters" id="cmFilters"></div></div>
           <div class="mx-source tl-source" id="cmSource"></div>
           <div id="cmBody"></div>
+        </section>
+
+        <!-- TEAM BUILDER -->
+        <section id="tab-teams" class="tab">
+          <header class="page-head">
+            <h1>Team Builder</h1>
+            <p>Quali civiltà si abbinano meglio in squadra: affinità per duo e per ruolo dai dati di AoE4 World, per costruire il tuo 2v2, 3v3 o 4v4.</p>
+          </header>
+          <div class="tl-top"><div class="tl-filters" id="tbFilters"></div></div>
+          <div class="mx-source tl-source" id="tbSource"></div>
+          <div id="tbBody"></div>
         </section>
 
         <!-- MAPPE -->
@@ -295,5 +311,7 @@
     <script src="maps.js"></script>
     <script src="combat.js"></script>
     <script src="counter.js"></script>
+    <script src="teams.js"></script>
+    <script src="teambuilder.js"></script>
   </body>
 </html>

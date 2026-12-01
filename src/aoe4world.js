@@ -267,6 +267,32 @@ class Aoe4World {
     );
   }
 
+  // ------------------------------------------------------------------
+  // Team Builder: win rate di ogni coppia di civiltà nella stessa squadra (2v2 classificato)
+  // ------------------------------------------------------------------
+
+  teams(force = false) {
+    return this.cached(
+      'teams:rm_2v2',
+      async () => {
+        const json = await this.request(`${SITE}/api/v0/stats/rm_2v2/teams`);
+        if (!Array.isArray(json?.data)) throw new Error('risposta inattesa');
+        const pairs = {};
+        for (const e of json.data) {
+          const civs = Array.isArray(e?.civilization) ? e.civilization.map(String) : [];
+          const games = num(e.games_count);
+          if (civs.length !== 2 || !games) continue;
+          const key = [...civs].sort().join('|');
+          // vittorie dal win rate pubblicato (coerente con le altre statistiche del sito)
+          pairs[key] = { wins: (num(e.win_rate) / 100) * games, games, duration: Math.round(num(e.duration_median)) };
+        }
+        if (!Object.keys(pairs).length) throw new Error('nessuna coppia');
+        return { patch: String(json.patch || ''), pairs };
+      },
+      force
+    );
+  }
+
   // Icone ufficiali delle unità (data.aoe4world.com/images/units/…): si scaricano solo quelle richieste,
   // una volta sola, e restano su disco. Restituisce { icons: { url: dataURL } }.
   async unitIcons(urls, dir) {

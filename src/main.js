@@ -324,6 +324,7 @@ function registerIpc() {
     if (kind === 'units') return aoe4world.units(!!force);
     if (kind === 'maps') return aoe4world.maps(String(mode), String(rankLevel), !!force);
     if (kind === 'mapCivs') return aoe4world.mapCivs(String(mode), String(rankLevel), Number(mapId), !!force);
+    if (kind === 'teams') return aoe4world.teams(!!force);
     if (kind === 'unitIcons') return aoe4world.unitIcons(urls, path.join(app.getPath('userData'), 'unit-icons'));
     if (kind === 'mapImages') return aoe4world.mapImages(String(mode), path.join(app.getPath('userData'), 'map-images'));
     return { error: 'Tipo di dati sconosciuto' };
