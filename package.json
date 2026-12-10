@@ -1,6 +1,6 @@
 {
   "name": "helperage",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "Coach di build order per Age of Empires IV: overlay trasparente che legge solo lo schermo",
   "main": "src/main.js",
   "private": true,
