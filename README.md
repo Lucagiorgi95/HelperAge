@@ -55,7 +55,22 @@ npm run dist         # Windows: HelperAGE-x.y.z-setup.exe
 npm run dist:linux   # Linux:   HelperAGE-x.y.z-linux-x86_64.AppImage
 ```
 
-I pacchetti finiscono in `dist/`. L'eseguibile Windows non è firmato: al primo avvio SmartScreen può mostrare un avviso.
+I pacchetti finiscono in `dist/`.
+
+### Firma del codice (Windows)
+
+Senza firma, al primo avvio SmartScreen mostra un avviso ("Editore sconosciuto"). La firma è già predisposta in
+`packaging/signing.cjs` e si attiva da sola quando ci sono le credenziali; senza credenziali la build resta non firmata.
+`npm run signing:check` mostra quale firma verrà usata.
+
+Su GitHub (Settings → Secrets and variables → Actions), una delle due:
+
+- **Azure Artifact Signing** (ex Trusted Signing). Segreti `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET`;
+  variabili `AZURE_TRUSTED_SIGNING_ENDPOINT`, `AZURE_TRUSTED_SIGNING_ACCOUNT`, `AZURE_TRUSTED_SIGNING_PROFILE`,
+  `AZURE_TRUSTED_SIGNING_PUBLISHER` (il nome dell'editore, esattamente come nel certificato).
+- **Certificato .pfx/.p12**: segreti `WIN_CSC_LINK` (file in base64) e `WIN_CSC_KEY_PASSWORD`.
+
+Con la variabile `HELPERAGE_FORCE_SIGNING=1` la build fallisce se la firma manca, invece di pubblicare un installer non firmato.
 Niente versione portable: l'app installata si aggiorna da sola (Impostazioni → Aggiornamenti) quando esce una nuova Release.
 L'AppImage va compilata su Linux (o in CI): su Windows fallisce per i permessi sui collegamenti simbolici.
 

@@ -9,16 +9,17 @@
   "scripts": {
     "start": "electron .",
     "test": "node --test \"test/**/*.test.js\"",
-    "dist": "electron-builder --win",
-    "dist:linux": "electron-builder --linux"
+    "dist": "electron-builder --win --config packaging/electron-builder.config.cjs",
+    "dist:linux": "electron-builder --linux --config packaging/electron-builder.config.cjs",
+    "signing:check": "node packaging/signing-status.cjs"
   },
   "dependencies": {
     "electron-updater": "^6.8.11",
     "tesseract.js": "^5.1.1"
   },
   "devDependencies": {
-    "electron": "^33.2.1",
-    "electron-builder": "^25.1.8"
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
   },
   "build": {
     "appId": "com.helperage.app",
