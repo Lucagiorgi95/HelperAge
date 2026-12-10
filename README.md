@@ -57,6 +57,8 @@ npm run dist:linux   # Linux:   HelperAGE-x.y.z-linux-x86_64.AppImage
 
 I pacchetti finiscono in `dist/`.
 
+L'icona dell'app nasce da `build/icon.svg`: dopo averla modificata, `npm run icons` rigenera `build/icon.png`, `build/icon.ico` e `renderer/app/icon.png`.
+
 ### Firma del codice (Windows)
 
 Senza firma, al primo avvio SmartScreen mostra un avviso ("Editore sconosciuto"). La firma è già predisposta in

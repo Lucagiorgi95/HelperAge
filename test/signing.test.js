@@ -17,7 +17,8 @@ test('senza credenziali: build non firmata, configurazione base invariata', () =
   const c = creaConfig(base, {});
   assert.strictEqual(statoFirma({}).windows, 'nessuna');
   assert.strictEqual(c.win.azureSignOptions, undefined);
-  assert.strictEqual(c.win.signAndEditExecutable, base.win.signAndEditExecutable);
+  assert.strictEqual(c.win.signAndEditExecutable, true); // icona e versione nel .exe
+  assert.strictEqual(c.win.icon, 'build/icon.ico');
   assert.deepStrictEqual(c.publish, base.publish);
   assert.strictEqual(c.forceCodeSigning, false);
 });
@@ -28,7 +29,7 @@ test('segreti vuoti della CI contano come assenti', () => {
   assert.strictEqual(statoFirma(env).windows, 'nessuna');
 });
 
-test('Azure: opzioni di firma e modifica dell\'eseguibile attive', () => {
+test('Azure: opzioni di firma attive', () => {
   const c = creaConfig(base, azure);
   assert.strictEqual(statoFirma(azure).windows, 'azure');
   assert.strictEqual(c.win.signAndEditExecutable, true);

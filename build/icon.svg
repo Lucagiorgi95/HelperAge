@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- Icona di HelperAGE: lo scudo con la H del logo nella barra laterale, su fondo oro.
+       Sorgente per build/icon.png e build/icon.ico (rigenerali con: npm run icons). -->
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#fbe7ad"/>
+      <stop offset="0.5" stop-color="#d9b45f"/>
+      <stop offset="1" stop-color="#94702b"/>
+    </linearGradient>
+    <linearGradient id="shield" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#262b3a"/>
+      <stop offset="1" stop-color="#0c0f16"/>
+    </linearGradient>
+    <linearGradient id="h" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff6dc"/>
+      <stop offset="1" stop-color="#d9b45f"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <!-- fondo oro -->
+  <rect x="40" y="40" width="944" height="944" rx="210" fill="url(#gold)"/>
+  <rect x="40" y="40" width="944" height="944" rx="210" fill="none" stroke="#6e521d" stroke-opacity="0.55" stroke-width="12"/>
+  <path d="M250 52h524a198 198 0 0 1 198 198v40C780 230 244 230 52 290v-40A198 198 0 0 1 250 52z" fill="url(#shine)"/>
+  <!-- scudo: stessa forma del logo (M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z) scalata -->
+  <g transform="translate(512 512) scale(33) translate(-12 -12)">
+    <path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z" fill="url(#shield)" stroke="#1d1708" stroke-width="0.9" stroke-linejoin="round"/>
+    <path d="M12 3.3l6.8 2.55V11c0 4.3-3 7.8-6.8 9.6-3.8-1.8-6.8-5.3-6.8-9.6V5.85z" fill="none" stroke="#d9b45f" stroke-opacity="0.85" stroke-width="0.45" stroke-linejoin="round"/>
+    <path d="M9 7.6v8.6M15 7.6v8.6M9 11.9h6" fill="none" stroke="url(#h)" stroke-width="1.9" stroke-linecap="round"/>
+  </g>
+</svg>

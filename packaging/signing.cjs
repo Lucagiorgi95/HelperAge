@@ -64,11 +64,8 @@ function statoFirma(env) {
  */
 function creaConfig(base, env) {
   const firma = statoFirma(env);
+  // la firma richiede win.signAndEditExecutable = true (già in package.json: serve anche per l'icona del .exe)
   const win = { ...base.win, signtoolOptions: { signingHashAlgorithms: ['sha256'] } };
-  if (firma.windows !== 'nessuna') {
-    // per firmare electron-builder deve poter modificare l'eseguibile
-    win.signAndEditExecutable = true;
-  }
   if (firma.windows === 'azure') {
     win.azureSignOptions = {
       endpoint: env.AZURE_TRUSTED_SIGNING_ENDPOINT,

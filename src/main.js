@@ -26,6 +26,8 @@ const status = { gameRunning: false, gameFocused: false, overlayVisible: false, 
 
 const settings = () => store.get('settings');
 const preload = path.join(__dirname, 'preload.js');
+// icona della finestra (barra delle applicazioni, Alt+Tab); sorgente in build/icon.svg, si rigenera con npm run icons
+const appIcon = path.join(__dirname, '..', 'renderer', 'app', 'icon.png');
 
 function getDisplay() {
   const id = settings().displayId;
@@ -71,6 +73,7 @@ function createMainWindow() {
     minWidth: 960,
     minHeight: 620,
     title: 'HelperAGE',
+    icon: appIcon,
     backgroundColor: '#0a0c11',
     autoHideMenuBar: true,
     titleBarStyle: 'hidden',

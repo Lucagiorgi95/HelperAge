@@ -11,7 +11,8 @@
     "test": "node --test \"test/**/*.test.js\"",
     "dist": "electron-builder --win --config packaging/electron-builder.config.cjs",
     "dist:linux": "electron-builder --linux --config packaging/electron-builder.config.cjs",
-    "signing:check": "node packaging/signing-status.cjs"
+    "signing:check": "node packaging/signing-status.cjs",
+    "icons": "electron scripts/make-icons.js"
   },
   "dependencies": {
     "electron-updater": "^6.8.11",
@@ -32,7 +33,8 @@
       }
     ],
     "directories": {
-      "output": "dist"
+      "output": "dist",
+      "buildResources": "build"
     },
     "files": [
       "src/**/*",
@@ -52,12 +54,16 @@
           ]
         }
       ],
-      "signAndEditExecutable": false
+      "signAndEditExecutable": true,
+      "icon": "build/icon.ico"
     },
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
-      "artifactName": "${productName}-${version}-setup.${ext}"
+      "artifactName": "${productName}-${version}-setup.${ext}",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "shortcutName": "HelperAGE"
     },
     "linux": {
       "target": [
@@ -70,7 +76,8 @@
       ],
       "category": "Game",
       "executableName": "helperage",
-      "synopsis": "Coach di build order con overlay"
+      "synopsis": "Coach di build order con overlay",
+      "icon": "build/icon.png"
     },
     "artifactName": "${productName}-${version}-${os}-${arch}.${ext}"
   }
