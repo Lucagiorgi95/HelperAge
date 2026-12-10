@@ -34,12 +34,15 @@ jobs:
             target: --win
             files: |
               dist/*.exe
+              dist/*.exe.blockmap
+              dist/latest.yml
           - name: Linux
             os: ubuntu-latest
             target: --linux
             files: |
               dist/*.AppImage
               dist/*.tar.gz
+              dist/latest-linux.yml
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -92,7 +95,8 @@ jobs:
         run: |
           set -euo pipefail
           shopt -s nullglob
-          files=(dist/*.exe dist/*.AppImage dist/*.tar.gz)
+          # latest*.yml e .blockmap servono all'aggiornamento automatico dell'app (src/updater.js)
+          files=(dist/*.exe dist/*.AppImage dist/*.tar.gz dist/*.blockmap dist/latest*.yml)
           if [ ${#files[@]} -eq 0 ]; then
             echo "::error::Nessun pacchetto da pubblicare in dist/"
             exit 1

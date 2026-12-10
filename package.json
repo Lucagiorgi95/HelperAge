@@ -13,6 +13,7 @@
     "dist:linux": "electron-builder --linux"
   },
   "dependencies": {
+    "electron-updater": "^6.8.11",
     "tesseract.js": "^5.1.1"
   },
   "devDependencies": {
@@ -22,6 +23,13 @@
   "build": {
     "appId": "com.helperage.app",
     "productName": "HelperAGE",
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "Lucagiorgi95",
+        "repo": "HelperAge"
+      }
+    ],
     "directories": {
       "output": "dist"
     },

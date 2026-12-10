@@ -11,6 +11,7 @@ const Coach = require('./coach');
 const { MatchupStats } = require('./matchupStats');
 const { Aoe4World } = require('./aoe4world');
 const { defaultSettings, defaultBuilds } = require('./defaults');
+const { startAutoUpdate } = require('./updater');
 
 let matchupStats, aoe4world;
 let store, mainWin, overlayWin, detector, foreground, vision, coach, screenStream;
@@ -455,6 +456,7 @@ app.whenReady().then(() => {
 
   screen.on('display-metrics-changed', applyOverlaySettings);
   tick();
+  startAutoUpdate(() => mainWin);
 });
 
 app.on('will-quit', () => {
