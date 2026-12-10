@@ -51,11 +51,12 @@ I tempi degli step a villager sono stimati (~20 s per villager a partire da 6).
 ## Creare l'eseguibile
 
 ```powershell
-npm run dist         # Windows: HelperAGE-x.y.z-setup.exe e HelperAGE-x.y.z-portable.exe
-npm run dist:linux   # Linux:   HelperAGE-x.y.z-linux-x86_64.AppImage e HelperAGE-x.y.z-linux-x64.tar.gz
+npm run dist         # Windows: HelperAGE-x.y.z-setup.exe
+npm run dist:linux   # Linux:   HelperAGE-x.y.z-linux-x86_64.AppImage
 ```
 
 I pacchetti finiscono in `dist/`. L'eseguibile Windows non è firmato: al primo avvio SmartScreen può mostrare un avviso.
+Niente versione portable: l'app installata si aggiorna da sola (Impostazioni → Aggiornamenti) quando esce una nuova Release.
 L'AppImage va compilata su Linux (o in CI): su Windows fallisce per i permessi sui collegamenti simbolici.
 
 ### Linux
@@ -73,7 +74,7 @@ AppImage: `chmod +x HelperAGE-*.AppImage` e avviala.
 Il workflow `.github/workflows/build.yml` compila in parallelo per Windows e Linux:
 
 - a ogni push su `main` e su ogni pull request i pacchetti sono scaricabili come **artifact** del run (tab *Actions*, conservati 14 giorni);
-- pubblicando un tag `v*` viene creata una **GitHub Release** con installer, portable, AppImage e tar.gz allegati. La versione dell'app viene presa dal tag:
+- pubblicando un tag `v*` viene creata una **GitHub Release** con installer e AppImage allegati (più `latest.yml`, `latest-linux.yml` e i `.blockmap`, che servono all'aggiornamento automatico). La versione dell'app viene presa dal tag:
 
 ```powershell
 git tag v0.2.0

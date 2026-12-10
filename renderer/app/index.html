@@ -29,46 +29,61 @@
         </div>
 
         <nav class="nav">
-          <button data-tab="builds" class="active">
-            <svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11" /><circle cx="4.5" cy="6" r="1.2" /><circle cx="4.5" cy="12" r="1.2" /><circle cx="4.5" cy="18" r="1.2" /></svg>
-            Build
-          </button>
-          <button data-tab="matchup">
-            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5" /><ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(-25 12 12)" /><circle cx="20" cy="8.2" r="1.3" /></svg>
-            Matchup
-          </button>
-          <button data-tab="tiers">
-            <svg viewBox="0 0 24 24"><path d="M4 5h4M4 12h4M4 19h4" /><path d="M11 5h9M11 12h6M11 19h3" /></svg>
-            Tier List
-          </button>
-          <button data-tab="counter">
-            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><path d="M14 17.5h7M17.5 14v7" /></svg>
-            Counter
-          </button>
-          <button data-tab="teams">
-            <svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3" /><circle cx="16" cy="8" r="3" /><path d="M3 19c0-3 2.2-5 5-5s5 2 5 5M11 19c0-3 2.2-5 5-5s5 2 5 5" /></svg>
-            Team Builder
-          </button>
-          <button data-tab="maps">
-            <svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z" /><path d="M9 4v14M15 6v14" /></svg>
-            Mappe <span class="beta-tag" title="Funzione in beta">Beta</span>
-          </button>
-          <button data-tab="alerts">
-            <svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>
-            Avvisi
-          </button>
-          <button data-tab="calib">
-            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="2" /><path d="M12 2v4M12 18v4M2 12h4M18 12h4" /></svg>
-            Lettura schermo
-          </button>
-          <button data-tab="settings">
-            <svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></svg>
-            Impostazioni
-          </button>
-          <button data-tab="info">
-            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 16v-4M12 8h.01" /></svg>
-            Info e regole
-          </button>
+          <div class="nav-group" data-group="partita">
+            <button type="button" class="nav-head" aria-expanded="true">In partita<svg class="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg></button>
+            <div class="nav-items">
+              <button data-tab="builds" class="active">
+                <svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11" /><circle cx="4.5" cy="6" r="1.2" /><circle cx="4.5" cy="12" r="1.2" /><circle cx="4.5" cy="18" r="1.2" /></svg>
+                Build
+              </button>
+              <button data-tab="alerts">
+                <svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>
+                Avvisi
+              </button>
+              <button data-tab="calib">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="2" /><path d="M12 2v4M12 18v4M2 12h4M18 12h4" /></svg>
+                Lettura schermo
+              </button>
+            </div>
+          </div>
+          <div class="nav-group" data-group="analisi">
+            <button type="button" class="nav-head" aria-expanded="true">Analisi e strategia<svg class="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg></button>
+            <div class="nav-items">
+              <button data-tab="matchup">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5" /><ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(-25 12 12)" /><circle cx="20" cy="8.2" r="1.3" /></svg>
+                Matchup
+              </button>
+              <button data-tab="tiers">
+                <svg viewBox="0 0 24 24"><path d="M4 5h4M4 12h4M4 19h4" /><path d="M11 5h9M11 12h6M11 19h3" /></svg>
+                Tier List
+              </button>
+              <button data-tab="counter">
+                <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><path d="M14 17.5h7M17.5 14v7" /></svg>
+                Counter
+              </button>
+              <button data-tab="teams">
+                <svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3" /><circle cx="16" cy="8" r="3" /><path d="M3 19c0-3 2.2-5 5-5s5 2 5 5M11 19c0-3 2.2-5 5-5s5 2 5 5" /></svg>
+                Team Builder
+              </button>
+              <button data-tab="maps">
+                <svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z" /><path d="M9 4v14M15 6v14" /></svg>
+                Mappe <span class="beta-tag" title="Funzione in beta">Beta</span>
+              </button>
+            </div>
+          </div>
+          <div class="nav-group" data-group="app">
+            <button type="button" class="nav-head" aria-expanded="true">App<svg class="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg></button>
+            <div class="nav-items">
+              <button data-tab="settings">
+                <svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></svg>
+                Impostazioni
+              </button>
+              <button data-tab="info">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 16v-4M12 8h.01" /></svg>
+                Info e regole
+              </button>
+            </div>
+          </div>
         </nav>
 
         <div class="side-status">
@@ -79,6 +94,7 @@
           <div class="live" id="live">
             <div class="live-empty">In attesa della partita…</div>
           </div>
+          <button id="btnUpdateReady" class="btn block upd-ready" hidden title="Riavvia HelperAGE per installare l'aggiornamento"></button>
           <button id="btnNewMatch" class="btn block" title="Riporta la build allo step 1 e azzera timer e avvisi">🔄 Nuova partita</button>
           <button id="btnOverlay" class="btn primary block">Mostra overlay</button>
         </div>
@@ -250,6 +266,18 @@
             <h1>Impostazioni</h1>
             <p>Rilevamento del gioco, aspetto dell'overlay e scorciatoie.</p>
           </header>
+          <div class="cards">
+            <div class="card" id="updateCard">
+              <div class="card-head"><div class="card-icon">⬆️</div><h2>Aggiornamenti</h2></div>
+              <p class="upd-version">Versione installata: <b id="updVersion">–</b></p>
+              <p class="upd-msg" id="updMsg">L'app controlla da sola all'avvio e ogni 4 ore.</p>
+              <div class="upd-bar" id="updBar" hidden><span></span></div>
+              <div class="upd-actions">
+                <button id="btnUpdCheck" class="btn">Controlla aggiornamenti</button>
+                <button id="btnUpdInstall" class="btn primary" hidden>Aggiorna ora</button>
+              </div>
+            </div>
+          </div>
           <div class="cards" id="settingsForm"></div>
         </section>
 
@@ -276,7 +304,7 @@
                 <li>Nessun input automatico: l'app non clicca e non preme tasti nel gioco.</li>
                 <li>Gratuita, senza pubblicità e senza raccolta di dati.</li>
                 <li>Nessun logo del gioco. Le bandiere delle civiltà in Matchup sono contenuti di Age of Empires IV usati secondo le Game Content Usage Rules.</li>
-                <li>Unica connessione di rete: le statistiche pubbliche di AoE4 World per Matchup, Tier List e Mappe (con le immagini delle mappe), salvate per 24 ore e aggiornabili con il tasto “Aggiorna”.</li>
+                <li>Connessioni di rete: le statistiche pubbliche di AoE4 World per Matchup, Tier List e Mappe (con le immagini delle mappe), salvate per 24 ore e aggiornabili con il tasto “Aggiorna”; il controllo degli aggiornamenti dell'app sulle Release di GitHub.</li>
               </ul>
             </div>
             <div class="card">

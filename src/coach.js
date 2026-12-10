@@ -2,6 +2,7 @@
 const EventEmitter = require('events');
 
 const FRESH_MS = 6000; // un valore letto è considerato valido per 6s
+const VILLAGER_TRAIN_S = 20; // tempo di produzione di un villager in AoE4
 const RES = ['food', 'wood', 'gold', 'stone'];
 const RES_IT = { food: 'cibo', wood: 'legno', gold: 'oro', stone: 'pietra' };
 
@@ -237,7 +238,10 @@ class Coach extends EventEmitter {
       vill < goal &&
       this.lastVillIncrease !== null &&
       stalled >= c.villagerProduction.seconds;
-    this.setAlert('villagers', prodOn, `Produci villager! Fermo da ${stalled}s`, 'Fai villager', now);
+    // Il conteggio sale solo quando il villager esce dal centro città (~20 s dopo averlo messo in coda):
+    // l'avviso non si ripete prima che il villager appena accodato abbia avuto il tempo di uscire.
+    const villRepeat = Math.max(c.repeatSeconds || 12, VILLAGER_TRAIN_S + 5) * 1000;
+    this.setAlert('villagers', prodOn, `Produci villager! Fermo da ${stalled}s`, 'Fai villager', now, villRepeat);
 
     // 2) Villager inattivi
     const idle = this.fresh('idle', now);
@@ -265,14 +269,14 @@ class Coach extends EventEmitter {
     }
   }
 
-  setAlert(id, on, text, speech, now) {
+  setAlert(id, on, text, speech, now, repeatMs) {
     const a = this.alerts.get(id);
     if (!on) {
       if (a) this.alerts.delete(id);
       return;
     }
     const kind = id.split('-')[0];
-    const repeat = (this.cfg.repeatSeconds || 12) * 1000;
+    const repeat = repeatMs || (this.cfg.repeatSeconds || 12) * 1000;
     if (!a) {
       this.alerts.set(id, { id, text, last: now });
       this.emit('alert', { id, kind, text, speech });

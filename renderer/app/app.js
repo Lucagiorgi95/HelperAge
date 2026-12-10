@@ -85,13 +85,41 @@ function fmtTime(sec) {
 
 // ---------- Navigazione ----------
 
-document.querySelectorAll('.nav button').forEach((b) =>
+function markActiveGroup() {
+  document.querySelectorAll('.nav-group').forEach((g) => g.classList.toggle('has-active', !!g.querySelector('button[data-tab].active')));
+}
+
+document.querySelectorAll('.nav button[data-tab]').forEach((b) =>
   b.addEventListener('click', () => {
-    document.querySelectorAll('.nav button').forEach((x) => x.classList.toggle('active', x === b));
+    document.querySelectorAll('.nav button[data-tab]').forEach((x) => x.classList.toggle('active', x === b));
     document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t.id === 'tab-' + b.dataset.tab));
+    markActiveGroup();
     if (b.dataset.tab === 'calib') drawCanvas();
   })
 );
+
+// Categorie del menu: si aprono e chiudono cliccando il titolo, lo stato resta tra un avvio e l'altro.
+const NAV_KEY = 'helperage.navCollapsed';
+let navCollapsed = [];
+try {
+  navCollapsed = JSON.parse(localStorage.getItem(NAV_KEY)) || [];
+} catch {}
+document.querySelectorAll('.nav-group').forEach((g) => {
+  const head = g.querySelector('.nav-head');
+  const apply = () => {
+    const closed = navCollapsed.includes(g.dataset.group);
+    g.classList.toggle('collapsed', closed);
+    head.setAttribute('aria-expanded', String(!closed));
+  };
+  apply();
+  head.addEventListener('click', () => {
+    const id = g.dataset.group;
+    navCollapsed = navCollapsed.includes(id) ? navCollapsed.filter((x) => x !== id) : [...navCollapsed, id];
+    localStorage.setItem(NAV_KEY, JSON.stringify(navCollapsed));
+    apply();
+  });
+});
+markActiveGroup();
 
 // ---------- Stato (barra laterale) ----------
 
@@ -667,6 +695,45 @@ $('btnOcrTest').addEventListener('click', async () => {
   }
 });
 
+// ---------- Aggiornamenti ----------
+
+function renderUpdate(u) {
+  if (!u) return;
+  $('updVersion').textContent = u.version;
+  const msg = $('updMsg');
+  msg.classList.toggle('err', u.status === 'error');
+  const texts = {
+    disabled: u.reason,
+    idle: "L'app controlla da sola all'avvio e ogni 4 ore.",
+    checking: 'Controllo in corso…',
+    latest: 'Hai già la versione più recente.',
+    downloading: `Download della versione ${u.newVersion || ''}… ${u.percent || 0}%`,
+    ready: `La versione ${u.newVersion} è pronta: premi “Riavvia e aggiorna” (oppure si installa alla chiusura).`,
+    error: 'Controllo non riuscito: ' + (u.error || 'errore sconosciuto'),
+  };
+  msg.textContent = texts[u.status] || '';
+  $('updBar').hidden = u.status !== 'downloading';
+  $('updBar').firstElementChild.style.width = (u.percent || 0) + '%';
+  const check = $('btnUpdCheck');
+  check.disabled = u.status === 'checking' || u.status === 'downloading';
+  check.textContent = u.status === 'checking' ? 'Controllo…' : u.status === 'downloading' ? 'Download…' : 'Controlla aggiornamenti';
+  const ready = u.status === 'ready';
+  const install = $('btnUpdInstall');
+  install.hidden = !ready;
+  install.textContent = `⬆️ Riavvia e aggiorna alla ${u.newVersion}`;
+  const side = $('btnUpdateReady');
+  side.hidden = !ready;
+  side.textContent = `⬆️ Aggiorna alla ${u.newVersion}`;
+}
+
+$('btnUpdCheck').addEventListener('click', async () => {
+  const cur = await api.invoke('update:get');
+  if (cur.status !== 'disabled') renderUpdate({ ...cur, status: 'checking' });
+  renderUpdate(await api.invoke('update:check'));
+});
+$('btnUpdInstall').addEventListener('click', () => api.invoke('update:install'));
+$('btnUpdateReady').addEventListener('click', () => api.invoke('update:install'));
+
 // ---------- Avvio ----------
 
 (async function init() {
@@ -689,4 +756,6 @@ $('btnOcrTest').addEventListener('click', async () => {
   });
   if (all.coach) renderLive(all.coach);
   api.on('coach:state', renderLive);
+  api.on('update:state', renderUpdate);
+  renderUpdate(await api.invoke('update:get'));
 })();

@@ -5,6 +5,8 @@
 // Formati riconosciuti:
 //  - HelperAGE:            { name, civ, steps: [{ trigger, value, text, food, wood, gold, stone, build }] }
 //  - aoe4guides.com / RTS Overlay: { name, civilization, author, build_order: [{ time, villager_count, resources, notes }] }
+//  - aoe4guide.it:         { title, description, author_nickname, steps: [{ time, action, note }] }
+//                          (anche la riga di una civiltà: { name, build_orders: [...] })
 // In entrambi i casi è accettato anche un array di build.
 (function (root, factory) {
   const api = factory();
@@ -137,6 +139,65 @@
     };
   }
 
+  // ---------------- aoe4guide.it ----------------
+  // { id, title, difficulty, description, map, author_nickname, source, steps: [{ time: "mm:ss", action, note }] }
+  // Nessun conteggio dei villager: gli step avanzano con l'orologio di gioco.
+
+  function isAoe4GuideIt(o) {
+    return !!o && typeof o === 'object' && typeof o.title === 'string' && Array.isArray(o.steps) &&
+      o.steps.some((s) => s && typeof s === 'object' && ('action' in s || 'note' in s));
+  }
+
+  function normTime(t) {
+    const m = String(t ?? '').trim().match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
+    if (!m) return '';
+    // "hh:mm:ss" → "mm:ss" con i minuti totali
+    if (m[3] !== undefined) return `${Number(m[1]) * 60 + Number(m[2])}:${m[3]}`;
+    return `${Number(m[1])}:${m[2]}`;
+  }
+
+  function fromAoe4GuideIt(o, civName) {
+    const steps = [];
+    let lastTime = '';
+    for (const s of o.steps) {
+      const action = cleanNote(s?.action);
+      const note = cleanNote(s?.note);
+      const text = [action, note].filter(Boolean).join(' — ');
+      if (!text) continue;
+      const time = normTime(s?.time);
+      // il primo step parte subito; poi tempo se c'è (e non è uguale al precedente), altrimenti manuale
+      let trigger = 'manual';
+      let value = '';
+      if (!steps.length) {
+        trigger = 'time';
+        value = time || '0:00';
+      } else if (time && time !== lastTime) {
+        trigger = 'time';
+        value = time;
+      }
+      if (time) lastTime = time;
+      steps.push({ trigger, value, text });
+    }
+    const diff = ['', 'Facile', 'Media', 'Difficile'][Number(o.difficulty)] || '';
+    const notes = [
+      o.description,
+      [diff && 'Difficoltà: ' + diff, o.map].filter(Boolean).join(' · '),
+      o.source ? 'Fonte: ' + o.source : '',
+      o.id ? 'Da aoe4guide.it' : '',
+    ]
+      .map((x) => cleanNote(x))
+      .filter(Boolean)
+      .join('\n');
+    return {
+      name: o.title,
+      civ: civName || o.civ || o.civilization || '',
+      author: o.author_nickname || o.author,
+      villagerGoal: 100,
+      notes,
+      steps,
+    };
+  }
+
   // Accetta un oggetto (o una stringa JSON) in uno dei formati noti e restituisce un array di build valide.
   function parseBuilds(input) {
     let data = input;
@@ -151,11 +212,15 @@
     const out = [];
     for (const item of list) {
       if (isAoe4Guides(item)) out.push(sanitizeBuild(fromAoe4Guides(item)));
-      else if (item && Array.isArray(item.steps)) out.push(sanitizeBuild(item));
+      else if (isAoe4GuideIt(item)) out.push(sanitizeBuild(fromAoe4GuideIt(item)));
+      else if (item && Array.isArray(item.build_orders)) {
+        // riga di una civiltà di aoe4guide.it con tutte le sue build
+        for (const bo of item.build_orders) if (isAoe4GuideIt(bo)) out.push(sanitizeBuild(fromAoe4GuideIt(bo, item.name)));
+      } else if (item && Array.isArray(item.steps)) out.push(sanitizeBuild(item));
     }
-    if (!out.length) throw new Error('Formato non riconosciuto: servono una build HelperAGE o una build di aoe4guides.com.');
+    if (!out.length) throw new Error('Formato non riconosciuto: servono una build HelperAGE, aoe4guides.com o aoe4guide.it.');
     return out;
   }
 
-  return { TRIGGER_KEYS, RES_KEYS, clip, num, sanitizeBuild, fromAoe4Guides, cleanNote, parseBuilds };
+  return { TRIGGER_KEYS, RES_KEYS, clip, num, sanitizeBuild, fromAoe4Guides, fromAoe4GuideIt, cleanNote, parseBuilds };
 });

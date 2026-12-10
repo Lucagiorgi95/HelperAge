@@ -1401,3 +1401,88 @@ input[type='range']::-webkit-slider-thumb:hover {
     transition: none !important;
   }
 }
+
+/* ---------- Menu a categorie ---------- */
+.nav {
+  gap: 10px;
+}
+.nav-items {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.nav-group.collapsed .nav-items {
+  display: none;
+}
+.nav .nav-head {
+  width: 100%;
+  justify-content: space-between;
+  padding: 4px 12px 6px;
+  font-size: 10.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--gold3);
+  border: 0;
+  border-radius: 6px;
+}
+.nav .nav-head:hover {
+  background: transparent;
+  color: var(--gold);
+  transform: none;
+}
+.nav .nav-head .chev {
+  width: 14px;
+  height: 14px;
+  transition: transform 0.2s var(--ease);
+}
+.nav .nav-head:hover .chev {
+  transform: none;
+}
+.nav-group.collapsed .nav-head .chev {
+  transform: rotate(-90deg);
+}
+/* gruppo chiuso che contiene la pagina aperta: il titolo resta evidenziato */
+.nav-group.collapsed.has-active .nav-head {
+  color: var(--gold2);
+}
+
+/* ---------- Aggiornamenti ---------- */
+#updateCard p {
+  margin: 6px 0;
+}
+.upd-msg {
+  color: var(--muted);
+  font-size: 13px;
+}
+.upd-msg.err {
+  color: #e08a7a;
+}
+.upd-bar {
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+  margin: 8px 0;
+}
+.upd-bar span {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, var(--gold3), var(--gold2));
+  transition: width 0.3s;
+}
+.upd-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+.btn.upd-ready {
+  border-color: var(--gold);
+  color: var(--gold2);
+  box-shadow: 0 0 0 3px var(--gold-dim);
+}
+#settingsForm {
+  margin-top: 18px;
+}

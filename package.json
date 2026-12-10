@@ -49,12 +49,6 @@
           "arch": [
             "x64"
           ]
-        },
-        {
-          "target": "portable",
-          "arch": [
-            "x64"
-          ]
         }
       ],
       "signAndEditExecutable": false
@@ -71,21 +65,12 @@
           "arch": [
             "x64"
           ]
-        },
-        {
-          "target": "tar.gz",
-          "arch": [
-            "x64"
-          ]
         }
       ],
       "category": "Game",
       "executableName": "helperage",
       "synopsis": "Coach di build order con overlay"
     },
-    "artifactName": "${productName}-${version}-${os}-${arch}.${ext}",
-    "portable": {
-      "artifactName": "${productName}-${version}-portable.${ext}"
-    }
+    "artifactName": "${productName}-${version}-${os}-${arch}.${ext}"
   }
 }
