@@ -1,6 +1,6 @@
 # Compila HelperAGE per Windows e Linux.
 # - push su main / pull request / avvio manuale: pacchetti disponibili come artifact del run
-# - push di un tag v*  (es. v0.2.0) o release pubblicata dal sito: versione presa dal tag
+# - push di un tag v*  (es. v0.2.3) o release pubblicata dal sito: il tag deve coincidere con la versione di package.json
 #   e pacchetti allegati alla GitHub Release (creata se non esiste)
 name: Build
 
@@ -55,10 +55,17 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Versione dal tag
+      # La versione vive in package.json: il tag deve coincidere, altrimenti la Release si ferma
+      # (si crea tutto insieme con `npm version patch|minor|major` e `git push --follow-tags`).
+      - name: Controlla che il tag corrisponda alla versione in package.json
         if: startsWith(github.ref, 'refs/tags/v')
         shell: bash
-        run: npm version "${GITHUB_REF_NAME#v}" --no-git-tag-version --allow-same-version
+        run: |
+          v=$(node -p "require('./package.json').version")
+          if [ "v$v" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Il tag $GITHUB_REF_NAME non corrisponde alla versione di package.json ($v). Usa: npm version ${GITHUB_REF_NAME#v}"
+            exit 1
+          fi
 
       - name: Firma del codice
         if: matrix.name == 'Windows'

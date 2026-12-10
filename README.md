@@ -89,11 +89,11 @@ AppImage: `chmod +x HelperAGE-*.AppImage` e avviala.
 Il workflow `.github/workflows/build.yml` compila in parallelo per Windows e Linux:
 
 - a ogni push su `main` e su ogni pull request i pacchetti sono scaricabili come **artifact** del run (tab *Actions*, conservati 14 giorni);
-- pubblicando un tag `v*` viene creata una **GitHub Release** con installer e AppImage allegati (più `latest.yml`, `latest-linux.yml` e i `.blockmap`, che servono all'aggiornamento automatico). La versione dell'app viene presa dal tag:
+- pubblicando un tag `v*` viene creata una **GitHub Release** con installer e AppImage allegati (più `latest.yml`, `latest-linux.yml` e i `.blockmap`, che servono all'aggiornamento automatico). La versione sta in `package.json` e il tag deve coincidere (altrimenti la build si ferma). Un solo comando aggiorna `package.json` e `package-lock.json`, crea il commit e il tag:
 
 ```powershell
-git tag v0.2.0
-git push origin v0.2.0
+npm version patch        # 0.2.2 -> 0.2.3 (minor: 0.3.0, major: 1.0.0)
+git push --follow-tags   # pubblica il commit e il tag: parte la Release
 ```
 
 I tag con un trattino (es. `v0.2.0-beta.1`) vengono pubblicati come pre-release.
@@ -151,7 +151,7 @@ Test (totali, validazione, generatore su ogni mappa e formato): `npm test`.
 | `src/main.js` | Finestre, overlay click-through sempre in primo piano, IPC, scorciatoie |
 | `renderer/app` | Editor delle build, impostazioni avvisi, calibrazione |
 | `renderer/app/extras.js` | Condivisione delle build tramite codice e ripasso pre-partita |
-| `renderer/app/buildFormat.js` | Validazione delle build e conversione dal formato aoe4guides.com (usato da finestra e processo principale) |
+| `renderer/app/buildFormat.js` | Validazione delle build e conversione dai formati aoe4guides.com e aoe4guide.it (usato da finestra e processo principale) |
 | `renderer/overlay` | Pannello in gioco, suoni (Web Audio) e voce (sintesi vocale di Windows) |
 
 Dati salvati in `%APPDATA%\helperage\helperage.json`. Le build si importano ed esportano come JSON o come codice di condivisione.
