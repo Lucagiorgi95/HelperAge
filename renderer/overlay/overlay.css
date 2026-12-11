@@ -223,6 +223,27 @@ body {
   justify-content: space-between;
   gap: 8px;
 }
+.pace {
+  margin-left: 6px;
+  padding: 0 5px;
+  border-radius: 5px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+/* pieni e contrastati: si leggono sopra il gioco e sul fondo dorato dello step */
+.pace.ok {
+  color: #f1ead8;
+  background: rgba(0, 0, 0, 0.45);
+}
+.pace.early {
+  color: #0d2a17;
+  background: #7fdc9a;
+}
+.pace.late {
+  color: #fff;
+  background: #d8503f;
+}
 .current .step-label span:last-child {
   color: #1d1708;
   text-shadow: none;

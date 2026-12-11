@@ -3,7 +3,9 @@
 // e il processo principale (require), così importazione da file e "Incolla" capiscono gli stessi formati.
 //
 // Formati riconosciuti:
-//  - HelperAGE:            { name, civ, steps: [{ trigger, value, text, food, wood, gold, stone, build }] }
+//  - HelperAGE:            { name, civ, steps: [{ trigger, value, at, text, food, wood, gold, stone, build }] }
+//                          at = tempo previsto dello step ("m:ss", facoltativo): l'orario della build originale,
+//                          anche quando lo step scatta a villager; serve per anticipo/ritardo e per il ripasso.
 //  - aoe4guides.com / RTS Overlay: { name, civilization, author, build_order: [{ time, villager_count, resources, notes }] }
 //  - aoe4guide.it:         { title, description, author_nickname, steps: [{ time, action, note }] }
 //                          (anche la riga di una civiltà: { name, build_orders: [...] })
@@ -18,13 +20,20 @@
 
   const clip = (v, n) => String(v ?? '').slice(0, n);
   const num = (v, max = 999) => Math.max(0, Math.min(max, Math.floor(Number(v) || 0)));
+  // Tempo "m:ss" (anche "mm:ss" o "h:mm:ss" → minuti totali); altrimenti stringa vuota
+  function clock(v) {
+    const m = String(v ?? '').trim().match(/^(\d{1,3}):([0-5]\d)(?::([0-5]\d))?$/);
+    if (!m) return '';
+    if (m[3] !== undefined) return `${Number(m[1]) * 60 + Number(m[2])}:${m[3]}`;
+    return `${Number(m[1])}:${m[2]}`;
+  }
 
   // Normalizza una build arrivata dall'esterno: solo campi noti, lunghezze limitate.
   function sanitizeBuild(raw) {
     if (!raw || typeof raw !== 'object' || !Array.isArray(raw.steps)) throw new Error('Non contiene una build valida.');
     const steps = raw.steps.slice(0, 200).map((s) => {
       const trigger = TRIGGER_KEYS.includes(s?.trigger) ? s.trigger : 'manual';
-      const out = { trigger, value: trigger === 'manual' ? '' : clip(s.value, 10), text: clip(s.text, 600) };
+      const out = { trigger, value: trigger === 'manual' ? '' : clip(s.value, 10), at: clock(s?.at), text: clip(s.text, 600) };
       for (const k of RES_KEYS) out[k] = num(s[k]);
       return out;
     });
@@ -110,6 +119,7 @@
       steps.push({
         trigger,
         value,
+        at: time, // l'orario della guida resta anche quando lo step scatta a villager
         text: notes.join(' · '),
         food: r.food,
         wood: r.wood,
@@ -148,14 +158,6 @@
       o.steps.some((s) => s && typeof s === 'object' && ('action' in s || 'note' in s));
   }
 
-  function normTime(t) {
-    const m = String(t ?? '').trim().match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
-    if (!m) return '';
-    // "hh:mm:ss" → "mm:ss" con i minuti totali
-    if (m[3] !== undefined) return `${Number(m[1]) * 60 + Number(m[2])}:${m[3]}`;
-    return `${Number(m[1])}:${m[2]}`;
-  }
-
   function fromAoe4GuideIt(o, civName) {
     const steps = [];
     let lastTime = '';
@@ -164,7 +166,7 @@
       const note = cleanNote(s?.note);
       const text = [action, note].filter(Boolean).join(' — ');
       if (!text) continue;
-      const time = normTime(s?.time);
+      const time = clock(s?.time);
       // il primo step parte subito; poi tempo se c'è (e non è uguale al precedente), altrimenti manuale
       let trigger = 'manual';
       let value = '';
@@ -176,7 +178,7 @@
         value = time;
       }
       if (time) lastTime = time;
-      steps.push({ trigger, value, text });
+      steps.push({ trigger, value, at: time, text });
     }
     const diff = ['', 'Facile', 'Media', 'Difficile'][Number(o.difficulty)] || '';
     const notes = [
@@ -222,5 +224,5 @@
     return out;
   }
 
-  return { TRIGGER_KEYS, RES_KEYS, clip, num, sanitizeBuild, fromAoe4Guides, fromAoe4GuideIt, cleanNote, parseBuilds };
+  return { TRIGGER_KEYS, RES_KEYS, clip, num, clock, sanitizeBuild, fromAoe4Guides, fromAoe4GuideIt, cleanNote, parseBuilds };
 });

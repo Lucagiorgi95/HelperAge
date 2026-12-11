@@ -176,6 +176,7 @@ function newStep(prev) {
   return {
     trigger: prev?.trigger && prev.trigger !== 'manual' ? prev.trigger : 'villagers',
     value: prev && prev.trigger === 'villagers' ? String(Number(prev.value || 0) + 2) : '',
+    at: '',
     text: '',
     food: prev?.food ?? 0,
     wood: prev?.wood ?? 0,
@@ -235,6 +236,11 @@ function stepHtml(s, i) {
           <select data-s="trigger">${TRIGGERS.map((t) => `<option value="${t.v}" ${t.v === s.trigger ? 'selected' : ''}>${t.l}</option>`).join('')}</select>
           <input data-s="value" value="${esc(s.value)}" placeholder="${trig.ph}" ${s.trigger === 'manual' ? 'disabled' : ''}>
         </div>
+        ${
+          s.trigger === 'time'
+            ? ''
+            : `<label class="step-at ${s.at && !BuildFormat.clock(s.at) ? 'bad' : ''}" title="Tempo previsto dalla build (m:ss), facoltativo: in partita l’overlay mostra se sei in anticipo o in ritardo, e il ripasso usa questo tempo">⏱<input data-s="at" value="${esc(s.at || '')}" placeholder="m:ss"></label>`
+        }
         <div class="step-actions">
           <button class="icon-btn" data-a="up" title="Sposta su">▲</button>
           <button class="icon-btn" data-a="down" title="Sposta giù">▼</button>
@@ -308,6 +314,8 @@ function renderEditor() {
         if (f === 'trigger') {
           if (s.trigger === 'manual') s.value = '';
           renderEditor();
+        } else if (f === 'at') {
+          el.parentElement.classList.toggle('bad', !!s.at && !BuildFormat.clock(s.at));
         } else if (el.type === 'number') {
           el.parentElement.classList.toggle('zero', !Number(el.value));
           row.querySelector('.tot').textContent = RES.reduce((a, [k]) => a + (Number(s[k]) || 0), 0) + ' villager';

@@ -23,6 +23,14 @@ function trigLabel(step) {
   return 'manuale';
 }
 
+// Anticipo/ritardo sui tempi previsti della build (entro 5 s: in tempo)
+function paceHtml(p) {
+  if (!p) return '';
+  const d = p.delta;
+  if (Math.abs(d) <= 5) return ' <b class="pace ok">⏱ in tempo</b>';
+  return ` <b class="pace ${d > 0 ? 'late' : 'early'}">⏱ ${d > 0 ? '+' : '−'}${fmtTime(Math.abs(d))}</b>`;
+}
+
 function progressHtml(p) {
   if (!p) return '<div class="prog done">Ultimo step della build</div>';
   if (p.trigger === 'manual') return '<div class="prog"><span class="muted">Prossimo step: manuale (scorciatoia)</span></div>';
@@ -147,7 +155,7 @@ function render(s) {
   if (cur) {
     curEl.hidden = false;
     setHtml(curEl, `
-      <div class="step-label"><span>Step ${s.stepIndex + 1}/${steps.length}</span><span>${esc(trigLabel(cur))}</span></div>
+      <div class="step-label"><span>Step ${s.stepIndex + 1}/${steps.length}${paceHtml(s.pace)}</span><span>${esc(trigLabel(cur))}</span></div>
       <div class="step-text">${esc(cur.text)}</div>
       <div class="dist">${distHtml(cur)}</div>
       ${progressHtml(s.progress)}`);

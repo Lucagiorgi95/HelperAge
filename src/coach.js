@@ -6,6 +6,8 @@ const FRESH_MS = 6000; // un valore letto è considerato valido per 6s
 // (fine partita, menu, HUD coperto)
 const HOLD_MS = 15000;
 const VILLAGER_TRAIN_S = 20; // tempo di produzione di un villager in AoE4
+// Ritardo sullo step successivo: si segnala solo dopo 10 s oltre il tempo previsto (niente allarmi per pochi secondi)
+const PACE_GRACE_S = 10;
 const RES = ['food', 'wood', 'gold', 'stone'];
 // Risorse: due letture di fila sono coerenti se differiscono al massimo di 120 + 5% (i depositi dei villager
 // fanno salire il numero a ogni lettura; un errore dell'OCR su una cifra delle centinaia o una cifra persa no)
@@ -44,6 +46,7 @@ class Coach extends EventEmitter {
 
   resetMatch() {
     this.stepIndex = 0;
+    this.reached = {}; // indice dello step → secondo di gioco in cui è stato raggiunto
     this.startTs = null;
     this.vals = {};
     this.raw = {};
@@ -112,6 +115,7 @@ class Coach extends EventEmitter {
     const steps = this.build?.steps || [];
     if (this.stepIndex < steps.length - 1) {
       this.stepIndex++;
+      this.markReached(this.gameTime(Date.now()));
       this.announceStep();
     }
     this.holdAutoUntil = 0;
@@ -119,7 +123,10 @@ class Coach extends EventEmitter {
   }
 
   prev() {
-    if (this.stepIndex > 0) this.stepIndex--;
+    if (this.stepIndex > 0) {
+      delete this.reached[this.stepIndex];
+      this.stepIndex--;
+    }
     this.holdAutoUntil = Date.now() + 20000; // evita che l'auto-avanzamento annulli subito il passo indietro
     this.emitState();
   }
@@ -186,6 +193,7 @@ class Coach extends EventEmitter {
       let moved = false;
       while (this.stepIndex < steps.length - 1 && this.triggerMet(steps[this.stepIndex + 1], now, vill, t)) {
         this.stepIndex++;
+        this.markReached(t);
         moved = true;
       }
       if (moved) this.announceStep();
@@ -229,6 +237,26 @@ class Coach extends EventEmitter {
     let pct = null;
     if (current !== null && target !== null) pct = target > base ? Math.max(0, Math.min(1, (current - base) / (target - base))) : 1;
     return { trigger: next.trigger, current, target, pct };
+  }
+
+  markReached(t) {
+    if (t !== null && t !== undefined && this.reached[this.stepIndex] === undefined) this.reached[this.stepIndex] = t;
+  }
+
+  // Anticipo/ritardo rispetto ai tempi previsti della build (campo "at"), in secondi: positivo = in ritardo.
+  // Se il tempo previsto dello step successivo è passato da più di PACE_GRACE_S, il ritardo cresce in diretta;
+  // altrimenti vale lo scarto con cui è stato raggiunto lo step attuale. Gli step a tempo non contano:
+  // scattano con l'orologio, quindi sono sempre puntuali.
+  pace(t) {
+    if (t === null || t === undefined) return null;
+    const steps = this.build?.steps || [];
+    const planned = (s) => (s && s.trigger !== 'time' ? parseTime(s.at || null) : null);
+    const nextAt = planned(steps[this.stepIndex + 1]);
+    if (nextAt !== null && t > nextAt + PACE_GRACE_S) return { delta: Math.round(t - nextAt), live: true };
+    const at = planned(steps[this.stepIndex]);
+    const r = this.reached[this.stepIndex];
+    if (at !== null && r !== undefined) return { delta: Math.round(r - at), live: false };
+    return null;
   }
 
   announceStep() {
@@ -326,6 +354,7 @@ class Coach extends EventEmitter {
       gameTime: t,
       readings,
       progress: this.progress(now, readings.villagers, t),
+      pace: this.pace(t),
       alerts: [...this.alerts.values()].map((a) => ({ id: a.id, text: a.text })),
     };
   }

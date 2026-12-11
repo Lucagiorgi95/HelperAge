@@ -143,3 +143,54 @@ test("nuova partita: l'orologio che torna a 0 riporta la build allo step 1", () 
   assert.strictEqual(c.stepIndex, 0);
   assert.ok(fired.some((a) => a.id === 'match'));
 });
+
+test('anticipo/ritardo: scarto con cui si raggiunge lo step rispetto al tempo previsto', () => {
+  const { c } = coachWith([
+    { trigger: 'time', value: '0:00', text: 'inizio' },
+    { trigger: 'villagers', value: '8', at: '0:40', text: 'a 8 villager' },
+    { trigger: 'villagers', value: '10', at: '1:20', text: 'a 10 villager' },
+  ]);
+  c.update({ villagers: 6, clock: 0 }, 0);
+  assert.strictEqual(c.state(0).pace, null); // niente da confrontare ancora
+  // 8 villager a 0:55 (conferma alla seconda lettura): 15 s di ritardo
+  c.update({ villagers: 8, clock: 54 }, 54000);
+  c.update({ villagers: 8, clock: 55 }, 55000);
+  assert.strictEqual(c.stepIndex, 1);
+  assert.deepStrictEqual(c.state(55000).pace, { delta: 15, live: false });
+  // 1:20 + 10 s di tolleranza superati senza il 10° villager: il ritardo cresce in diretta
+  c.update({ villagers: 9, clock: 95 }, 95000);
+  assert.deepStrictEqual(c.state(95000).pace, { delta: 15, live: true });
+  // 10 villager a 1:10: 10 s di anticipo
+  const { c: c2 } = coachWith([
+    { trigger: 'time', value: '0:00', text: 'inizio' },
+    { trigger: 'villagers', value: '10', at: '1:20', text: 'a 10 villager' },
+  ]);
+  c2.update({ villagers: 10, clock: 69 }, 69000);
+  c2.update({ villagers: 10, clock: 70 }, 70000);
+  assert.deepStrictEqual(c2.state(70000).pace, { delta: -10, live: false });
+});
+
+test('anticipo/ritardo: gli step a tempo e quelli senza tempo previsto non contano', () => {
+  const { c } = coachWith([
+    { trigger: 'time', value: '0:00', text: 'inizio' },
+    { trigger: 'time', value: '1:00', at: '1:00', text: 'a un minuto' },
+    { trigger: 'villagers', value: '12', text: 'senza tempo previsto' },
+  ]);
+  c.update({ villagers: 6, clock: 61 }, 61000);
+  assert.strictEqual(c.stepIndex, 1);
+  c.update({ villagers: 7, clock: 400 }, 400000);
+  assert.strictEqual(c.state(400000).pace, null);
+});
+
+test('anticipo/ritardo: una nuova partita azzera gli step raggiunti', () => {
+  const { c } = coachWith([
+    { trigger: 'time', value: '0:00', text: 'inizio' },
+    { trigger: 'villagers', value: '8', at: '0:40', text: 'a 8 villager' },
+  ]);
+  c.update({ villagers: 8, clock: 50 }, 50000);
+  c.update({ villagers: 8, clock: 51 }, 51000);
+  assert.ok(c.state(51000).pace);
+  c.resetMatch();
+  assert.deepStrictEqual(c.reached, {});
+  assert.strictEqual(c.stepIndex, 0);
+});

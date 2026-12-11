@@ -58,7 +58,8 @@ function packBuild(b) {
     a: b.author || '',
     g: b.villagerGoal ?? 100,
     o: b.notes || '',
-    s: b.steps.map((s) => [s.trigger, s.value ?? '', s.text ?? '', ...RES_KEYS.map((k) => Number(s[k]) || 0)]),
+    // il tempo previsto va in fondo: i codici creati prima restano validi
+    s: b.steps.map((s) => [s.trigger, s.value ?? '', s.text ?? '', ...RES_KEYS.map((k) => Number(s[k]) || 0), s.at || '']),
   };
 }
 function unpackBuild(p) {
@@ -72,6 +73,7 @@ function unpackBuild(p) {
     steps: p.s.map((a) => {
       const s = { trigger: a?.[0], value: a?.[1], text: a?.[2] };
       RES_KEYS.forEach((k, i) => (s[k] = a?.[3 + i]));
+      s.at = a?.[3 + RES_KEYS.length];
       return s;
     }),
   };
@@ -266,16 +268,19 @@ function trigText(s) {
 }
 
 function parseClock(v) {
-  const m = String(v || '').match(/^(\d{1,2}):(\d{2})$/);
+  const m = String(v || '').match(/^(\d{1,3}):(\d{2})$/);
   return m ? +m[1] * 60 + +m[2] : null;
 }
 
-// Tempo stimato di ogni step: esatto per gli step a tempo, ~20 s per villager (si parte da 6) per gli altri.
+// Tempo di ogni step: l'orario degli step a tempo, altrimenti il tempo previsto della build (at);
+// solo se manca è stimato (~20 s per villager a partire da 6, oppure 25 s dopo lo step precedente).
+const hasPlannedTime = (s) => s.trigger === 'time' || !!BuildFormat.clock(s.at);
 function estimateTimes(steps) {
   let prev = 0;
   return steps.map((s, i) => {
     let t;
     if (s.trigger === 'time') t = parseClock(s.value);
+    else if (BuildFormat.clock(s.at)) t = parseClock(BuildFormat.clock(s.at));
     else if (s.trigger === 'villagers' && Number(s.value)) t = (Number(s.value) - 6) * 20;
     if (t === null || t === undefined || Number.isNaN(t)) t = i === 0 ? 0 : prev + 25;
     t = Math.max(prev, t);
@@ -306,6 +311,7 @@ function openReview(b) {
   const steps = b.steps;
   const times = estimateTimes(steps);
   const total = Math.max(times[times.length - 1] + 30, 60);
+  const guessed = steps.filter((s) => !hasPlannedTime(s)).length;
 
   const R = {
     mode: 'play',
@@ -428,7 +434,7 @@ function openReview(b) {
       <div class="rv-stage">
         <div class="rv-clockbox">
           <div class="rv-clock" id="rvClock">${fmtTime(R.clock)}</div>
-          <div class="rv-sub">tempo stimato</div>
+          <div class="rv-sub">${guessed ? 'tempo stimato' : 'tempo previsto'}</div>
           <div class="rv-count"><b>${R.i + 1}</b> / ${steps.length}</div>
         </div>
         <div class="rv-card ${animate ? 'enter' : ''}">
@@ -457,7 +463,11 @@ function openReview(b) {
         </label>
         <label class="switch rv-opt"><span>Voce</span><input type="checkbox" id="rvVoice" ${R.voice ? 'checked' : ''}></label>
       </div>
-      <p class="rv-hint">I tempi degli step a villager sono stimati (~20 s per villager). Tasti: ← → per gli step, Spazio per avviare.</p>`;
+      <p class="rv-hint">${
+        guessed
+          ? `Tempi dalla build; ${guessed === steps.length ? 'nessuno step ha' : `${guessed} step su ${steps.length} non ${guessed === 1 ? 'ha' : 'hanno'}`} un tempo previsto: per questi è stimato (~20 s per villager).`
+          : 'Tempi previsti dalla build.'
+      } Tasti: ← → per gli step, Spazio per avviare.</p>`;
     updateRail();
     m.querySelector('#rvPrev').addEventListener('click', () => goTo(R.i - 1));
     m.querySelector('#rvNext').addEventListener('click', () => goTo(R.i + 1));

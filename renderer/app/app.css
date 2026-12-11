@@ -1081,6 +1081,36 @@ input[type='range']::-webkit-slider-thumb:hover {
   border-color: var(--gold);
   box-shadow: 0 0 0 3px var(--gold-dim);
 }
+/* tempo previsto dello step (facoltativo) */
+.step-at {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-left: 8px;
+  border: 1px solid var(--line2);
+  border-radius: 9px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.step-at input {
+  width: 58px;
+  color: var(--text);
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  padding: 5px 8px 5px 2px;
+  font-variant-numeric: tabular-nums;
+}
+.step-at input:focus {
+  box-shadow: none;
+  background: transparent;
+}
+.step-at:focus-within {
+  border-color: var(--gold);
+}
+.step-at.bad {
+  border-color: var(--red);
+}
 .trigger select:focus,
 .trigger input:focus {
   box-shadow: none;

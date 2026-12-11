@@ -46,7 +46,7 @@ Il pulsante **🎓 Ripassa** apre due modalità:
 - **Scorrimento**: la build avanza su un orologio simulato (1×–20×), con timeline cliccabile e voce facoltativa. Tasti: `←` `→`, `Spazio`.
 - **Quiz**: vedi solo la condizione dello step, scopri la risposta (`Spazio`) e segna `1` lo sapevo / `2` da ripassare. Alla fine ottieni un punteggio e puoi ripetere solo gli errori.
 
-I tempi degli step a villager sono stimati (~20 s per villager a partire da 6).
+Ogni step può avere un **tempo previsto** (⏱ m:ss, l'orario della guida: le build importate da aoe4guides.com e aoe4guide.it lo tengono anche sugli step a villager). In partita l'overlay mostra accanto allo step se sei in anticipo o in ritardo; il ripasso usa questi tempi e stima solo quelli mancanti (~20 s per villager a partire da 6).
 
 ## Creare l'eseguibile
 
