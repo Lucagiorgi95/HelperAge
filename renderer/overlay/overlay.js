@@ -79,6 +79,7 @@ const patterns = {
   villagers: () => { tone(880, 0, 0.16, 'square'); tone(660, 0.2, 0.22, 'square'); },
   idle: () => { tone(520, 0, 0.1, 'triangle'); tone(520, 0.15, 0.1, 'triangle'); tone(520, 0.3, 0.1, 'triangle'); },
   float: () => { tone(420, 0, 0.35, 'sawtooth'); },
+  house: () => { tone(392, 0, 0.14, 'triangle'); tone(523, 0.16, 0.14, 'triangle'); tone(392, 0.32, 0.2, 'triangle'); },
   step: () => { tone(660, 0, 0.12); tone(990, 0.13, 0.25); },
 };
 
@@ -132,6 +133,10 @@ function render(s) {
   const stats = [];
   if (r.villagers !== null && r.villagers !== undefined) stats.push(`<span class="stat">👷 ${r.villagers}${b?.villagerGoal ? ' / ' + b.villagerGoal : ''}</span>`);
   if (r.idle !== null && r.idle !== undefined) stats.push(`<span class="stat ${r.idle > 0 ? 'bad' : ''}">💤 ${r.idle}</span>`);
+  if (r.pop !== null && r.pop !== undefined && r.popCap) {
+    const tight = r.popCap < 200 && r.popCap - r.pop <= Number(cfg.alerts?.housing?.margin ?? 4);
+    stats.push(`<span class="stat ${tight ? 'bad' : ''}">🏠 ${r.pop}/${r.popCap}</span>`);
+  }
   for (const [k, i] of [['food', '🍖'], ['wood', '🌲'], ['gold', '💰'], ['stone', '🧱']]) {
     if (r[k] !== null && r[k] !== undefined) stats.push(`<span class="stat">${i} ${r[k]}</span>`);
   }

@@ -4,8 +4,9 @@ const $ = (id) => document.getElementById(id);
 const S = { settings: null, builds: [], displays: [], status: {}, selectedId: null, shot: null, selRegion: 'villagers', search: '' };
 
 const REGIONS = [
-  { key: 'villagers', label: 'Numero villager', hint: 'Contatore villager o popolazione', color: '#4fbf83' },
+  { key: 'villagers', label: 'Numero villager', hint: 'Solo il contatore dei villager, non la popolazione', color: '#4fbf83' },
   { key: 'idle', label: 'Villager inattivi', hint: "Numero sull'icona dei villager inattivi", color: '#e0625b' },
+  { key: 'pop', label: 'Popolazione', hint: 'Facoltativo: “46/50”, per l’avviso delle case', color: '#c58be0' },
   { key: 'clock', label: 'Orologio partita', hint: 'Facoltativo: timer mm:ss', color: '#5aa9e0' },
   { key: 'food', label: 'Cibo', hint: 'Facoltativo: condizioni e avvisi risorse', color: '#e8a65a' },
   { key: 'wood', label: 'Legno', hint: 'Facoltativo', color: '#b07e4c' },
@@ -494,8 +495,15 @@ function renderAlertsForm() {
       '💰',
       'Risorse accumulate',
       `<div class="grid2">${field('Soglia', 'alerts.floatingResources.threshold', 'number', 'min="100" step="50"')}${field('Da almeno (s)', 'alerts.floatingResources.graceSeconds', 'number', 'min="0"')}</div>`,
-      'Servono le zone delle risorse.',
+      'Servono le zone delle risorse. Nessun avviso per la risorsa che lo step successivo della build ti fa accumulare (per esempio “Cibo ≥ 800” per l’età).',
       headSwitch('alerts.floatingResources.enabled')
+    ) +
+    card(
+      '🏠',
+      'Case',
+      field('Avvisa quando mancano (posti liberi)', 'alerts.housing.margin', 'number', 'min="0" max="20"'),
+      'Serve la zona “Popolazione”. Si ripete ogni 30 s al massimo, il tempo di costruire una casa; con la popolazione al limite sostituisce l’avviso dei villager.',
+      headSwitch('alerts.housing.enabled')
     ) +
     card(
       '📜',
@@ -513,7 +521,7 @@ function renderAlertsForm() {
         field('Lingua della voce', 'sound.voiceLang', 'text') +
         `<div class="test-row"><span class="muted" style="width:100%;font-size:12.5px">Prova gli avvisi (l'audio esce dall'overlay):</span>
         <button class="btn sm" data-test="villagers">👷 Villager</button><button class="btn sm" data-test="idle">💤 Inattivi</button>
-        <button class="btn sm" data-test="float">💰 Risorse</button><button class="btn sm" data-test="step">📜 Step</button></div>`
+        <button class="btn sm" data-test="float">💰 Risorse</button><button class="btn sm" data-test="house">🏠 Case</button><button class="btn sm" data-test="step">📜 Step</button></div>`
     );
   bindForm($('alertsForm'));
   $('alertsForm').querySelectorAll('[data-test]').forEach((b) => b.addEventListener('click', () => api.invoke('overlay:testAlert', b.dataset.test)));
@@ -593,7 +601,7 @@ function renderOcrForm() {
     'Lettura',
     field('Soglia di luminosità', 'ocr.threshold', 'range', 'min="40" max="240" step="5"') +
       field('Testo chiaro su sfondo scuro', 'ocr.lightText', 'checkbox'),
-    "Se la lettura sbaglia, regola la soglia e rifai il test: nell'immagine elaborata le cifre devono risultare nere e pulite su fondo bianco."
+    "Se la lettura sbaglia, regola la soglia e rifai il test: nell'immagine elaborata le cifre devono risultare nere e pulite su fondo bianco. Se una sola zona sbaglia, regola la sua soglia nel risultato del test."
   );
   bindForm($('ocrForm'));
 }
@@ -697,24 +705,70 @@ $('btnCapture').addEventListener('click', async () => {
   }
 });
 
-$('btnOcrTest').addEventListener('click', async () => {
+// Valore letto da mostrare nel test, con gli errori di zona più comuni spiegati
+function ocrValueText(key, x) {
+  if (x.value === null) {
+    if (key === 'villagers' && /\d+\/\d+/.test(x.raw)) return 'è la popolazione';
+    return 'non letto';
+  }
+  if (key === 'clock') return fmtTime(x.value);
+  if (key === 'pop') return `${x.value[0]}/${x.value[1]}`;
+  return x.value;
+}
+
+// Risultato del test di lettura: ritaglio, immagine elaborata, valore e soglia di ogni zona
+function ocrResultsHtml(res) {
+  const zones = S.settings.ocr.zones || {};
+  return (
+    REGIONS.filter((r) => res[r.key])
+      .map((r) => {
+        const x = res[r.key];
+        const own = zones[r.key] !== undefined;
+        const pop = r.key === 'villagers' && x.value === null && /\d+\/\d+/.test(x.raw);
+        return `<div class="ocr-card ${x.value === null ? 'fail' : ''}"><b>${r.label}</b>
+          <div class="imgs"><img src="${x.crop}" alt="ritaglio"><img src="${x.processed}" alt="elaborato"></div>
+          <div><span class="v">${esc(ocrValueText(r.key, x))}</span> <span class="muted">testo “${esc(x.raw)}”</span></div>
+          ${pop ? '<p class="ocr-warn">Questa zona contiene la popolazione, che conta anche i soldati: seleziona solo il contatore dei villager (la popolazione ha la sua zona).</p>' : ''}
+          <label class="ocr-th" title="Soglia di luminosità solo per questa zona">Soglia
+            <input type="range" min="40" max="240" step="5" data-zone="${r.key}" value="${x.threshold}">
+            <b>${x.threshold}</b>${own ? `<button class="btn sm ghost" data-zone-reset="${r.key}" title="Usa la soglia generale (${S.settings.ocr.threshold})">generale</button>` : '<span class="muted">generale</span>'}
+          </label></div>`;
+      })
+      .join('') || '<p class="muted">Nessuna zona impostata.</p>'
+  );
+}
+
+async function runOcrTest() {
   $('calibMsg').textContent = 'Lettura in corso (la prima volta scarica il modello OCR)…';
   try {
     const res = await api.invoke('ocr:test', { regions: S.settings.regions, ocr: S.settings.ocr });
-    $('ocrResults').innerHTML =
-      REGIONS.filter((r) => res[r.key])
-        .map((r) => {
-          const x = res[r.key];
-          const val = x.value === null ? 'non letto' : r.key === 'clock' ? fmtTime(x.value) : x.value;
-          return `<div class="ocr-card ${x.value === null ? 'fail' : ''}"><b>${r.label}</b>
-            <div class="imgs"><img src="${x.crop}" alt="ritaglio"><img src="${x.processed}" alt="elaborato"></div>
-            <div><span class="v">${esc(val)}</span> <span class="muted">testo “${esc(x.raw)}”</span></div></div>`;
-        })
-        .join('') || '<p class="muted">Nessuna zona impostata.</p>';
+    $('ocrResults').innerHTML = ocrResultsHtml(res);
     $('calibMsg').textContent = '';
   } catch (e) {
     $('calibMsg').textContent = 'Errore: ' + e.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, '');
   }
+}
+$('btnOcrTest').addEventListener('click', runOcrTest);
+
+// Soglia per singola zona: si salva al rilascio del cursore e la lettura si ripete subito
+$('ocrResults').addEventListener('input', (e) => {
+  if (e.target.dataset.zone) e.target.nextElementSibling.textContent = e.target.value;
+});
+$('ocrResults').addEventListener('change', (e) => {
+  const k = e.target.dataset.zone;
+  if (!k) return;
+  S.settings.ocr.zones ||= {};
+  S.settings.ocr.zones[k] = Number(e.target.value);
+  saveSettings();
+  runOcrTest();
+});
+$('ocrResults').addEventListener('click', (e) => {
+  const k = e.target.closest('[data-zone-reset]')?.dataset.zoneReset;
+  if (!k) return;
+  e.preventDefault();
+  delete S.settings.ocr.zones?.[k];
+  saveSettings();
+  runOcrTest();
 });
 
 // ---------- Aggiornamenti ----------

@@ -6,8 +6,13 @@ const crypto = require('crypto');
 
 const PAD = 12;
 
+// Testo letto → valore. Popolazione: [usata, limite]; villager: un numero solo (un "46/50" nella zona dei villager
+// è la popolazione, che conta anche i soldati: si scarta invece di scambiarla per i villager).
 function parseValue(key, text) {
   const t = (text || '').replace(/\s+/g, '');
+  const ratio = t.match(/(\d+)\/(\d+)/);
+  if (key === 'pop') return ratio ? [parseInt(ratio[1], 10), parseInt(ratio[2], 10)] : null;
+  if (key === 'villagers' && ratio) return null;
   if (key === 'clock') {
     const m = t.match(/(\d{1,2}):(\d{2})(?::(\d{2}))?/);
     if (!m) return null;
@@ -17,6 +22,24 @@ function parseValue(key, text) {
   if (!m) return key === 'idle' ? 0 : null; // l'icona villager inattivi non mostra numeri quando sono 0
   return parseInt(m[0], 10);
 }
+
+// Risultati dell'OCR → letture numeriche per il coach (la popolazione diventa pop e popCap)
+function readingValues(res) {
+  const out = {};
+  for (const [k, r] of Object.entries(res)) {
+    if (k === 'pop') {
+      out.pop = r.value ? r.value[0] : null;
+      out.popCap = r.value ? r.value[1] : null;
+    } else out[k] = r.value;
+  }
+  return out;
+}
+
+// Soglia di luminosità della zona: la sua, se impostata, altrimenti quella generale
+const zoneThreshold = (ocr, key) => {
+  const z = Number(ocr?.zones?.[key]);
+  return z >= 1 && z <= 254 ? z : ocr.threshold;
+};
 
 class Vision {
   constructor(cacheDir) {
@@ -108,22 +131,23 @@ class Vision {
       }
       // Se il ritaglio (e le impostazioni) sono identici all'ultima lettura di questa zona, il numero non è
       // cambiato: si riusa il risultato senza ingrandire, binarizzare né fare OCR (la maggior parte delle letture).
+      const threshold = zoneThreshold(opts.ocr, key);
       const hash = crypto
         .createHash('sha1')
         .update(crop.toBitmap())
-        .update(`${opts.ocr.threshold}|${opts.ocr.lightText ? 1 : 0}`)
+        .update(`${threshold}|${opts.ocr.lightText ? 1 : 0}`)
         .digest('hex');
       const cached = !opts.preview && this.cache.get(key);
       let raw;
       let proc = null;
       if (cached && cached.hash === hash) raw = cached.raw;
       else {
-        proc = this.preprocess(crop, opts.ocr.threshold, opts.ocr.lightText);
+        proc = this.preprocess(crop, threshold, opts.ocr.lightText);
         const { data } = await this.worker.recognize(proc.toPNG());
         raw = (data.text || '').trim();
         this.cache.set(key, { hash, raw });
       }
-      result[key] = { raw, value: parseValue(key, raw) };
+      result[key] = { raw, value: parseValue(key, raw), threshold };
       if (opts.preview) {
         result[key].crop = crop.toDataURL();
         result[key].processed = proc.toDataURL();
@@ -140,3 +164,6 @@ class Vision {
 }
 
 module.exports = Vision;
+module.exports.parseValue = parseValue;
+module.exports.readingValues = readingValues;
+module.exports.zoneThreshold = zoneThreshold;

@@ -5,7 +5,8 @@ della tua build e ti avvisa con **suoni e voce** quando:
 
 - smetti di produrre villager (il numero non sale da N secondi);
 - hai villager inattivi;
-- (facoltativo) accumuli risorse senza spenderle;
+- (facoltativo) accumuli risorse senza spenderle, tranne quella che la build ti fa accumulare per lo step successivo;
+- stai per raggiungere il limite di popolazione e serve una casa (con la zona “Popolazione”);
 - cambia lo step della build.
 
 ## Avvio
@@ -19,7 +20,7 @@ Primo utilizzo:
 
 1. **AoE4 → Impostazioni → Grafica → Modalità finestra: Finestra senza bordi.** Con lo schermo intero esclusivo nessun overlay è visibile.
 2. Avvia una partita contro l'IA, poi in HelperAGE apri **Lettura schermo** → *Cattura schermo* e passa al gioco entro 5 s.
-3. Disegna i rettangoli su: numero villager, villager inattivi e, se vuoi, orologio e risorse. Premi **Testa lettura** e regola la soglia finché i valori sono corretti.
+3. Disegna i rettangoli su: numero villager (solo il contatore dei villager, non la popolazione), villager inattivi e, se vuoi, popolazione (per l'avviso delle case), orologio e risorse. Premi **Testa lettura** e regola la soglia finché i valori sono corretti; se sbaglia una sola zona, regola la sua soglia nel risultato del test.
 4. Nella scheda **Build** scegli o crea una build e premi *Usa in partita*.
 
 La prima lettura scarica il modello OCR inglese (circa 10 MB); dopo viene messo in cache in `%APPDATA%\helperage\ocr-cache`.

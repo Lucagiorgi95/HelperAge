@@ -194,3 +194,38 @@ test('anticipo/ritardo: una nuova partita azzera gli step raggiunti', () => {
   assert.deepStrictEqual(c.reached, {});
   assert.strictEqual(c.stepIndex, 0);
 });
+
+test('case: avviso quando mancano pochi posti, mai con il limite al massimo', () => {
+  const { c, fired } = coachWith();
+  for (let t = 0; t < 4; t++) c.update({ pop: 44, popCap: 50 }, t * 1000);
+  assert.equal(c.alerts.has('house'), false); // 6 posti liberi, margine 4
+  for (let t = 4; t < 8; t++) c.update({ pop: 47, popCap: 50 }, t * 1000);
+  assert.equal(c.alerts.has('house'), true);
+  assert.match(c.alerts.get('house').text, /47\/50/);
+  // casa costruita: il limite sale e l'avviso si spegne
+  for (let t = 8; t < 12; t++) c.update({ pop: 47, popCap: 60 }, t * 1000);
+  assert.equal(c.alerts.has('house'), false);
+  for (let t = 12; t < 16; t++) c.update({ pop: 198, popCap: 200 }, t * 1000);
+  assert.equal(c.alerts.has('house'), false);
+  assert.ok(fired.some((a) => a.id === 'house'));
+});
+
+test('case: con la popolazione al limite l’avviso villager lascia parlare quello delle case', () => {
+  const { c } = coachWith();
+  for (let t = 0; t <= 60; t++) c.update({ villagers: 20, pop: 30, popCap: 30 }, t * 1000);
+  assert.equal(c.alerts.has('villagers'), false);
+  assert.match(c.alerts.get('house').text, /al limite \(30\/30\)/);
+});
+
+test('risorse accumulate: nessun avviso per la risorsa che lo step successivo fa accumulare', () => {
+  const { c } = coachWith(
+    [
+      { trigger: 'manual', value: '', text: 'Raccogli per la feudale' },
+      { trigger: 'food', value: '900', text: 'Età II' },
+    ],
+    { floating: { enabled: true, threshold: 600, graceSeconds: 5 } }
+  );
+  for (let t = 0; t <= 20; t++) c.update({ food: 700 + t * 5, wood: 650 }, t * 1000);
+  assert.equal(c.alerts.has('float-food'), false); // accumulo voluto
+  assert.equal(c.alerts.has('float-wood'), true); // il legno invece andrebbe speso
+});

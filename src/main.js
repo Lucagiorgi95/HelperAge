@@ -133,6 +133,7 @@ function applyOverlaySettings() {
     overlay: o,
     sound: s.sound,
     hotkeys: s.hotkeys,
+    alerts: { housing: s.alerts.housing }, // per evidenziare la popolazione vicina al limite
     regionsSet: Object.keys(s.regions).filter((k) => s.regions[k]),
   });
 }
@@ -251,7 +252,7 @@ async function tick() {
         }
       }
       const res = await vision.readRegions(regions, { display, ocr: settings().ocr, crops });
-      for (const [k, r] of Object.entries(res)) values[k] = r.value;
+      Object.assign(values, Vision.readingValues(res));
       status.ocrError = null;
     }
     // gioco non in primo piano: il flusso video si chiude e non consuma nulla
@@ -387,6 +388,7 @@ function registerIpc() {
       villagers: { text: 'Produci villager! (test)', speech: 'Fai villager' },
       idle: { text: '2 villager inattivi! (test)', speech: '2 villager fermi' },
       float: { text: 'Troppo cibo non speso (test)', speech: 'Spendi cibo' },
+      house: { text: 'Costruisci una casa: popolazione 47/50 (test)', speech: 'Costruisci una casa' },
       step: { text: 'Nuovo step della build (test)', speech: 'Nuovo step della build' },
     };
     send(overlayWin, 'coach:alert', { id: 'test', kind, ...samples[kind] });

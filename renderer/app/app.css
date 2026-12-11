@@ -1418,6 +1418,28 @@ input[type='range']::-webkit-slider-thumb:hover {
 .ocr-card.fail {
   border-color: rgba(236, 106, 95, 0.45);
 }
+.ocr-th {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.ocr-th input {
+  flex: 1;
+  min-width: 0;
+}
+.ocr-th b {
+  min-width: 26px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.ocr-warn {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--red);
+}
 .ocr-card.fail .v {
   color: var(--red);
   text-shadow: 0 0 14px rgba(236, 106, 95, 0.4);

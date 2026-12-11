@@ -13,6 +13,8 @@ const RES = ['food', 'wood', 'gold', 'stone'];
 // fanno salire il numero a ogni lettura; un errore dell'OCR su una cifra delle centinaia o una cifra persa no)
 const RES_TOLERANCE = (a, b) => Math.abs(a - b) <= 120 + 0.05 * Math.max(a, b);
 const RES_IT = { food: 'cibo', wood: 'legno', gold: 'oro', stone: 'pietra' };
+const POP_MAX = 200; // limite massimo di popolazione: oltre non servono case
+const HOUSE_BUILD_S = 30; // circa il tempo per costruire una casa: prima l'avviso delle case non si ripete
 
 function parseTime(v) {
   if (v === null || v === undefined || v === '') return null;
@@ -275,10 +277,15 @@ class Coach extends EventEmitter {
     }
     const goal = Number(this.build?.villagerGoal) || 100;
     const stalled = this.lastVillIncrease ? Math.round((now - this.lastVillIncrease) / 1000) : 0;
+    // popolazione al limite: produrre è impossibile, parla l'avviso delle case
+    const pop = this.fresh('pop', now);
+    const cap = this.fresh('popCap', now);
+    const capped = pop !== null && cap !== null && cap < POP_MAX && pop >= cap;
     const prodOn =
       c.villagerProduction.enabled &&
       vill !== null &&
       vill < goal &&
+      !capped &&
       this.lastVillIncrease !== null &&
       stalled >= c.villagerProduction.seconds;
     // Il conteggio sale solo quando il villager esce dal centro città (~20 s dopo averlo messo in coda):
@@ -302,19 +309,32 @@ class Coach extends EventEmitter {
       this.setAlert('idle', idleOn, `${idle} villager inattivi!`, `${idle} villager fermi`, now);
     }
 
-    // 3) Risorse accumulate e non spese
+    // 3) Risorse accumulate e non spese. Non per la risorsa che la build ti fa accumulare: se lo step
+    // successivo scatta a "cibo ≥ 800" (per esempio per l'età), il cibo che sale è voluto.
     const fr = c.floatingResources;
+    const next = this.build?.steps?.[this.stepIndex + 1];
+    const saving = next && RES.includes(next.trigger) ? next.trigger : null;
     for (const r of RES) {
       const v = this.fresh(r, now);
       if (v === null && this.recent(r, now)) continue; // lettura mancata per un attimo: l'attesa non riparte da 0
       let on = false;
-      if (fr.enabled && v !== null && v >= fr.threshold) {
+      if (fr.enabled && v !== null && v >= fr.threshold && r !== saving) {
         this.floatSince[r] ??= now;
         on = now - this.floatSince[r] >= fr.graceSeconds * 1000;
       } else {
         this.floatSince[r] = null;
       }
       this.setAlert('float-' + r, on, `Troppo ${RES_IT[r]} non speso (${v})`, `Spendi ${RES_IT[r]}`, now);
+    }
+
+    // 4) Case: pochi posti liberi prima del limite di popolazione (se il limite non è già il massimo)
+    const hs = c.housing;
+    if ((pop !== null && cap !== null) || !this.recent('pop', now)) {
+      const left = cap - pop;
+      const on = !!hs?.enabled && pop !== null && cap !== null && cap < POP_MAX && left <= (Number(hs.margin) || 0);
+      const text = left <= 0 ? `Popolazione al limite (${pop}/${cap}): costruisci una casa!` : `Costruisci una casa: popolazione ${pop}/${cap}`;
+      const repeat = Math.max(c.repeatSeconds || 12, HOUSE_BUILD_S) * 1000;
+      this.setAlert('house', on, text, left <= 0 ? 'Bloccato: costruisci una casa' : 'Costruisci una casa', now, repeat);
     }
   }
 
@@ -346,7 +366,7 @@ class Coach extends EventEmitter {
   state(now = Date.now(), t) {
     if (t === undefined) t = this.gameTime(now);
     const readings = {};
-    for (const k of ['villagers', 'idle', ...RES]) readings[k] = this.fresh(k, now);
+    for (const k of ['villagers', 'idle', 'pop', 'popCap', ...RES]) readings[k] = this.fresh(k, now);
     return {
       active: this.active,
       build: this.build,

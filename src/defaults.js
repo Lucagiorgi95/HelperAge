@@ -22,6 +22,8 @@ const defaultSettings = {
     villagerProduction: { enabled: true, seconds: 28 },
     idleVillagers: { enabled: true, graceSeconds: 3 },
     floatingResources: { enabled: false, threshold: 600, graceSeconds: 25 },
+    // case: avviso quando mancano `margin` posti o meno al limite di popolazione (serve la zona "Popolazione")
+    housing: { enabled: true, margin: 4 },
     stepChange: { enabled: true, speak: true },
   },
   sound: { volume: 0.7, voice: true, voiceLang: 'it-IT' },
@@ -41,11 +43,13 @@ const defaultSettings = {
   // famiglia di unità, ricerca e composizione nemica [{ id, count }]
   counter: { age: 3, enemyCiv: '', family: '', q: '', enemy: [] },
   maps: { mode: 'rm_solo', showAll: false, sort: 'delta', atlas: {} },
-  ocr: { threshold: 150, lightText: true },
+  // zones: soglia di luminosità per singola zona { villagers: 170, … } (le altre usano threshold)
+  ocr: { threshold: 150, lightText: true, zones: {} },
   // Regioni dello schermo in frazioni (0..1) di larghezza/altezza: {x, y, w, h}
   regions: {
     villagers: null,
     idle: null,
+    pop: null,
     clock: null,
     food: null,
     wood: null,
