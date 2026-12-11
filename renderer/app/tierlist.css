@@ -165,16 +165,6 @@
   border-radius: 12px;
   box-shadow: 0 0 0 2px var(--line2), 0 4px 12px rgba(0, 0, 0, 0.4);
 }
-.tl-flags {
-  display: inline-flex;
-}
-.tl-flags .tl-flag + .tl-flag {
-  margin-left: -8px;
-}
-.tl-flags.lg .tl-flag + .tl-flag {
-  margin-left: -14px;
-}
-
 .tl-trend {
   font-size: 11px;
   font-weight: 700;
@@ -216,19 +206,6 @@
 .tl-mini .tl-flag {
   width: 20px;
   height: 20px;
-}
-
-.tl-support {
-  margin-top: 12px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--card);
-}
-.tl-support summary {
-  cursor: pointer;
-  padding: 11px 14px;
-  color: var(--muted);
-  font-size: 12.5px;
 }
 
 .tl-empty {
@@ -395,27 +372,6 @@
   border-bottom: 1px solid rgba(255, 255, 255, 0.04);
 }
 
-.tl-ustats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 14px;
-  margin: 10px 0 4px;
-  font-size: 12.5px;
-  color: var(--muted);
-}
-.tl-ustats b {
-  color: var(--text);
-}
-.tl-desc {
-  margin: 0;
-  font-size: 13px;
-  color: var(--text);
-}
-.tl-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
 
 /* ---------- Filtri comuni: modalità + lega ---------- */
 .tl-filters {

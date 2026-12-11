@@ -21,7 +21,6 @@
   const shrink = (wins, games) => ((wins + PRIOR / 2) / (games + PRIOR)) * 100;
 
   const byApi = (civs) => Object.fromEntries(civs.map((c) => [c.api, c]));
-  const byCode = (civs) => Object.fromEntries(civs.map((c) => [c.code, c]));
 
   // ------------------------------------------------------------------
   // Civiltà (1v1 e squadre)
@@ -104,144 +103,8 @@
     return { patches: patches.map(({ civs: _c, ...p }) => p), rows };
   }
 
-  // ------------------------------------------------------------------
-  // Unità uniche: efficienza = vita × danno al secondo ÷ costo, confrontata con la mediana
-  // delle unità standard (non uniche) della stessa età e dello stesso gruppo.
-  // ------------------------------------------------------------------
-
-  // rapporto con l'unità standard di riferimento (1 = alla pari): S ≥1,35 · A ≥1,12 · B ≥0,92 · C ≥0,75 · D sotto
-  const UNIT_CUTS = [1.35, 1.12, 0.92, 0.75];
-  const gradeRatio = (r) => {
-    const i = UNIT_CUTS.findIndex((c) => r >= c);
-    return GRADES[i < 0 ? 4 : i];
-  };
-
-  const isNaval = (u) => u.classes.some((x) => x === 'ship' || x === 'naval_unit' || x.startsWith('naval_'));
-  const isSiege = (u) => u.classes.includes('siege');
-  // Unità kamikaze (navi incendiarie/demolizione): il "danno al secondo" non ha senso
-  const isSuicide = (u) => u.classes.some((x) => /fireship|demolition|incendiary_ship/.test(x));
-  // Unità economiche (pescherecci, villager…): niente grado di combattimento
-  const isEconomic = (u) =>
-    u.display.some((d) => /worker|villager|gatherer|economic|fishing|trade/i.test(d)) ||
-    u.classes.some((x) => /^(worker|villager|fishing_boat|trade_cart|trade_ship)$/.test(x));
-
-  // Arma principale: la prima di mischia o a distanza (la torcia "fire" serve contro gli edifici, le cariche
-  // sono armi secondarie); per le armi d'assedio vale anche il colpo d'assedio.
-  function mainWeapon(u, v) {
-    const ok = (w) => w.type === 'melee' || w.type === 'ranged' || (w.type === 'siege' && isSiege(u));
-    return (v.weapons || []).find(ok) || null;
-  }
-
-  function unitGroup(u, v) {
-    if (isNaval(u)) return 'naval';
-    if (isSiege(u)) return 'siege';
-    return mainWeapon(u, v)?.type === 'ranged' ? 'ranged' : 'melee';
-  }
-  const GROUP_LABEL = { melee: 'Mischia', ranged: 'Distanza', siege: 'Assedio', naval: 'Navale' };
-
-  function eff(u, v) {
-    if (isSuicide(u) || isEconomic(u)) return 0;
-    const w = mainWeapon(u, v);
-    // √(vita × danno al secondo) ÷ costo: cresce in modo lineare con la forza dell'unità
-    return w && v.cost > 0 && v.hp > 0 ? Math.sqrt(v.hp * w.dps) / v.cost : 0;
-  }
-  const median = (a) => {
-    const s = [...a].sort((x, y) => x - y);
-    const m = s.length >> 1;
-    return s.length ? (s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2) : 0;
-  };
-
-  // "- Countered by Horsemen and Springald" → ["Horsemen", "Springald"]
-  function describe(text) {
-    const lines = String(text || '').split('\n').map((l) => l.trim());
-    const plus = lines.filter((l) => l.startsWith('+')).map((l) => l.slice(1).trim());
-    const minus = [];
-    const counteredBy = [];
-    for (const l of lines.filter((x) => x.startsWith('-')).map((x) => x.slice(1).trim())) {
-      const m = l.match(/^countered by\s+(.+)$/i);
-      if (m) counteredBy.push(...m[1].split(/,|\band\b|\bor\b/i).map((s) => s.trim()).filter(Boolean));
-      else minus.push(l);
-    }
-    const summary = lines.find((l) => l && !/^[+-]/.test(l)) || '';
-    return { summary, plus, minus, counteredBy };
-  }
-
-  // Classe di confronto: classe visualizzata + tipo d'arma (un ariete che colpisce edifici non si confronta
-  // con un mangano che colpisce unità, anche se entrambi sono "Siege")
-  const classKey = (u, v) => (u.classes.includes('ram') ? 'c:ram' : `c:${u.display[0]}|${mainWeapon(u, v)?.type || ''}`);
-
-  // Un'unità è unica se lo è almeno una sua variante (l'API marca "unique" sull'unità solo se nessuna
-  // civiltà la può avere come mercenaria). Le civiltà proprietarie sono quelle delle varianti uniche.
-  const uniqueVariants = (u) => u.variations.filter((v) => v.unique);
-  const isUniqueUnit = (u) => u.unique || uniqueVariants(u).length > 0;
-
-  function unitTier(data, civs) {
-    const codeMap = byCode(civs);
-    const units = data?.units || [];
-    // Riferimento = mediana delle unità standard (non uniche) della stessa classe (es. "Heavy Melee Cavalry"
-    // → Cavaliere) e della stessa età; se in quell'età la classe non c'è si usa l'età più vicina,
-    // e se la classe non esiste tra le standard si usa il gruppo largo (mischia, distanza, assedio, navale).
-    // Ogni unità standard conta una volta sola, anche se ha una variante per ogni civiltà.
-    const pool = {};
-    for (const u of units) {
-      if (isUniqueUnit(u)) continue;
-      for (const v of u.variations) {
-        const e = eff(u, v);
-        if (!e) continue;
-        for (const k of [classKey(u, v), `g:${unitGroup(u, v)}`]) {
-          const byAge = (pool[k] ||= {});
-          ((byAge[v.age] ||= {})[u.id] ||= []).push(e);
-        }
-      }
-    }
-    const ref = (key, age) => {
-      const byAge = pool[key];
-      if (!byAge) return 0;
-      const ages = Object.keys(byAge).map(Number).sort((a, b) => Math.abs(a - age) - Math.abs(b - age) || b - a);
-      if (!ages.length) return 0;
-      return median(Object.values(byAge[ages[0]]).map(median));
-    };
-    const base = (u, v) => ref(classKey(u, v), v.age) || ref(`g:${unitGroup(u, v)}`, v.age);
-
-    const graded = [];
-    const support = [];
-    for (const u of units) {
-      if (!isUniqueUnit(u)) continue;
-      const variants = uniqueVariants(u).length ? uniqueVariants(u) : u.variations;
-      const codes = [...new Set(variants.flatMap((v) => (v.civs.length ? v.civs : u.civs)))];
-      const owners = codes.map((c) => codeMap[c]).filter(Boolean);
-      if (!owners.length) continue;
-      const ratios = [];
-      let group = null;
-      let best = null;
-      for (const v of variants) {
-        const e = eff(u, v);
-        const b = e ? base(u, v) : 0;
-        if (!e || !b) continue;
-        ratios.push(e / b);
-        group = unitGroup(u, v);
-        if (!best || v.age > best.age) {
-          const w = mainWeapon(u, v);
-          best = { age: v.age, cost: v.cost, hp: v.hp, speed: v.speed, dps: w.dps, range: w.range, weapon: w.type };
-        }
-      }
-      const desc = describe(u.description);
-      const item = { id: u.id, name: u.name, civs: owners, minAge: u.minAge, display: u.display, ...desc };
-      if (!ratios.length) {
-        support.push(item);
-        continue;
-      }
-      // media geometrica: un'età anomala non domina il risultato
-      const ratio = Math.exp(ratios.reduce((a, r) => a + Math.log(r), 0) / ratios.length);
-      graded.push({ ...item, ratio, grade: gradeRatio(ratio), group, groupLabel: GROUP_LABEL[group], stats: best });
-    }
-    graded.sort((a, b) => b.ratio - a.ratio);
-    support.sort((a, b) => a.name.localeCompare(b.name));
-    return { graded, support };
-  }
-
   // Raggruppa per grado: { S: [...], A: [...], ... }
   const byGrade = (list) => Object.fromEntries(GRADES.map((g) => [g, list.filter((x) => x.grade === g)]));
 
-  return { GRADES, WR_CUTS, UNIT_CUTS, AGES, FEW, gradeWr, gradeRatio, shrink, civTier, ageTier, historyTier, unitTier, describe, byGrade };
+  return { GRADES, WR_CUTS, AGES, FEW, gradeWr, shrink, civTier, ageTier, historyTier, byGrade };
 });

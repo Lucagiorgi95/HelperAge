@@ -145,3 +145,23 @@ test('counter: la risposta migliore a una composizione pesa le unità per risors
   // il nemico ha 240 risorse in cavalieri e 240 in lance: pesi uguali
   assert.ok(Math.abs(mixed[0].vs[0].weight - 0.5) < 1e-9);
 });
+
+test('profilo: media degli scontri contro tutta l\'altra parte, scontri vinti e persi', () => {
+  const pool = P([spear, knight, archer]);
+  const p = C.profile(get(pool, 'spear'), [get(pool, 'knight'), get(pool, 'archer')]);
+  const dk = C.duel(get(pool, 'spear'), get(pool, 'knight'));
+  const da = C.duel(get(pool, 'spear'), get(pool, 'archer'));
+  assert.ok(Math.abs(p.score - (dk.score + da.score) / 2) < 1e-9);
+  assert.equal(p.vs[0].unit.id, 'knight'); // dal migliore al peggiore
+  assert.deepEqual(p.best.map((x) => x.unit.id), ['knight']);
+  assert.deepEqual(p.worst.map((x) => x.unit.id), ['archer']);
+  assert.equal(C.profile(get(pool, 'spear'), []), null);
+});
+
+test('descrizione di AoE4 World: riassunto, pregi, difetti e counter', () => {
+  const d = C.describe('Fast raider.\n+ High damage\n- Fragile\n- Countered by Spearmen, Horsemen and Springald');
+  assert.equal(d.summary, 'Fast raider.');
+  assert.deepEqual(d.plus, ['High damage']);
+  assert.deepEqual(d.minus, ['Fragile']);
+  assert.deepEqual(d.counteredBy, ['Spearmen', 'Horsemen', 'Springald']);
+});

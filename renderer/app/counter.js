@@ -1,11 +1,12 @@
 // Counter Matrix: chi contrasta chi tra le unità terrestri, con le statistiche attuali di AoE4 World
 // e le regole di combattimento di AoE4 (combat.js). Filtri per età, civiltà, famiglia e nome;
-// composizione nemica → migliori risposte; matrice a colori → dettaglio dello scontro.
+// composizione nemica → migliori risposte; unità uniche delle due civiltà; matrice a colori → dettaglio dello scontro.
 // Usa le globali di app.js (S, $, esc, api, saveSettings, debounce), extras.js (cleanErr), matchups.js (Matchups),
 // galaxy.js (ago, myCiv, fmtInt), tierlist.js (flagImg) e combat.js (Combat).
 
 // icons: url → dataURL delle icone ufficiali già scaricate; asked: url già richiesti (niente richieste doppie)
-const CM = { data: null, loading: false, cell: null, icons: {}, asked: new Set() };
+// cell: scontro aperto [tua, nemica]; focus: unità unica aperta ('m:id' tua, 't:id' nemica)
+const CM = { data: null, loading: false, cell: null, focus: null, icons: {}, asked: new Set() };
 
 // Icona ufficiale dell'unità (dell'età giusta); finché non è arrivata, le iniziali
 function unitIcon(u, cls = '') {
@@ -205,6 +206,81 @@ function compHtml(mine, theirs) {
     </section>`;
 }
 
+// --- unità uniche: come rendono contro tutte le unità dell'altra parte (stesso motore della matrice) ---
+// Etichette per la media di molti scontri (quelle di Combat.VERDICTS descrivono un solo scontro)
+const AVG_LABEL = { strong: 'Molto forte', good: 'Forte', even: 'Nella media', bad: 'Debole', awful: 'Molto debole' };
+// medie con due decimali: vicino alle soglie una cifra sola darebbe "1,4× Nella media"
+const avgTxt = (r) => r.toFixed(2).replace('.', ',') + '×';
+const unitNames = (list) => list.map((x) => x.unit.name).join(', ');
+
+function uniqueRow(u, p, side) {
+  // per le unità nemiche il punto di vista è il tuo: con cosa rispondere e cosa non mandare
+  const lines =
+    side === 'm'
+      ? [p.best.length && `<span class="pos">Forte contro</span> ${esc(unitNames(p.best))}`, p.worst.length && `<span class="neg">Soffre</span> ${esc(unitNames(p.worst))}`]
+      : [p.worst.length && `<span class="pos">Rispondi con</span> ${esc(unitNames(p.worst))}`, p.best.length && `<span class="neg">Non mandare</span> ${esc(unitNames(p.best))}`];
+  const key = `${side}:${u.id}`;
+  return `<button class="cm-uq ${VCLASS[p.verdict.key]} ${CM.focus === key ? 'sel' : ''}" data-focus="${key}">
+      ${unitIcon(u, 'md')}
+      <span class="grow"><b>${esc(u.name)}</b><span class="cm-cost">${fmtInt(u.cost)} ris.</span>
+        <span class="cm-uq-lines">${lines.filter(Boolean).join(' · ') || 'Nessuno scontro netto'}</span></span>
+      <span class="cm-ratio"><b>${avgTxt(p.ratio)}</b><span>${AVG_LABEL[p.verdict.key]}</span></span>
+    </button>`;
+}
+
+function uniqueSide(units, opponents, side, civId) {
+  const who = side === 'm' ? 'Tue' : 'Nemiche';
+  if (!civId) return `<div class="cm-uq-col"><h4>${who}</h4><p class="muted tl-small">Scegli la civiltà ${side === 'm' ? 'tua' : 'nemica'} in alto.</p></div>`;
+  const rows = units
+    .filter((u) => u.unique)
+    .map((u) => ({ u, p: Combat.profile(u, opponents) }))
+    .filter((x) => x.p)
+    .sort((a, b) => b.p.score - a.p.score);
+  return `<div class="cm-uq-col"><h4>${who} · ${esc(civName(civId))}</h4>${
+    rows.map((x) => uniqueRow(x.u, x.p, side)).join('') || `<p class="muted tl-small">Nessuna unità unica da combattimento in ${Combat.AGE_NAME[cmSettings().age]}.</p>`
+  }</div>`;
+}
+
+function uniqueHtml(mine, theirs) {
+  const s = cmSettings();
+  return `<section class="cm-card cm-unique">
+      <h3 class="cm-h">Unità uniche <span class="muted tl-small">${Combat.AGE_NAME[s.age]} · in media contro tutte le unità dell’altra parte, a parità di risorse</span></h3>
+      <div class="cm-uq-cols">${uniqueSide(mine, theirs, 'm', s.myCiv)}${uniqueSide(theirs, mine, 't', s.enemyCiv)}</div>
+    </section>`;
+}
+
+// Dettaglio di un'unità unica: profilo dal motore, descrizione di AoE4 World, tutti gli scontri (clic → scontro)
+function uniqueDetail(mine, theirs) {
+  const [side, id] = String(CM.focus).split(':');
+  const u = (side === 'm' ? mine : theirs).find((x) => x.id === id && x.unique);
+  if (!u) return null;
+  const p = Combat.profile(u, side === 'm' ? theirs : mine);
+  if (!p) return null;
+  const desc = Combat.describe((CM.data.units || []).find((x) => x.id === u.id)?.description);
+  const owners = Matchups.CIVS.filter((c) => u.civs.includes(c.code));
+  const li = (a) => a.map((x) => `<li>${esc(x)}</li>`).join('');
+  // scontri dal tuo punto di vista: la tua unità unica contro ogni nemica, oppure ogni tua unità contro quella nemica
+  const rows = side === 'm' ? p.vs.map((x) => ({ other: x.unit, d: x.d, cell: `${u.id}|${x.unit.id}` })) : p.vs.map((x) => ({ other: x.unit, d: Combat.duel(x.unit, u), cell: `${x.unit.id}|${u.id}` })).reverse();
+  return `<div class="cm-dhead ${VCLASS[p.verdict.key]}">
+      <div class="cm-vs">${unitIcon(u, 'lg')}</div>
+      <div class="cm-vs-names"><b>${esc(u.name)}</b> · unità unica ${owners.length ? `di ${owners.map((c) => `${flagImg(c)} ${esc(c.name)}`).join(', ')}` : ''}</div>
+      <div class="cm-big">${avgTxt(p.ratio)}</div>
+      <div class="cm-verdict">${AVG_LABEL[p.verdict.key]} · in media contro ${p.vs.length} unità ${side === 'm' ? 'nemiche' : 'tue'}</div>
+    </div>
+    ${unitCard(u)}
+    ${desc.summary ? `<p class="cm-desc">${esc(desc.summary)}</p>` : ''}
+    ${desc.plus.length ? `<div class="mx-sec do"><h3><span>+</span>Punti di forza</h3><ul>${li(desc.plus)}</ul></div>` : ''}
+    ${desc.minus.length ? `<div class="mx-sec avoid"><h3><span>−</span>Punti deboli</h3><ul>${li(desc.minus)}</ul></div>` : ''}
+    ${desc.counteredBy.length ? `<div class="mx-sec counters"><h3><span>⚔</span>Counter indicati da AoE4 World</h3><div class="cm-tags">${desc.counteredBy.map((c) => `<span class="mx-tag">${esc(c)}</span>`).join('')}</div></div>` : ''}
+    <h4 class="cm-uq-h">${side === 'm' ? `${esc(u.name)} contro le unità nemiche` : `Le tue unità contro ${esc(u.name)}`}</h4>
+    <div class="cm-uq-vs">${rows
+      .map(
+        (r) => `<button class="${VCLASS[r.d.verdict.key]}" data-cell="${r.cell}" title="Apri lo scontro">${unitIcon(r.other, 'sm')}<span class="grow">${esc(r.other.name)}</span><b>${SYMBOL[r.d.verdict.key]}</b><em>${ratioTxt(r.d.ratio)}</em></button>`
+      )
+      .join('')}</div>
+    <p class="muted tl-small">Descrizione e counter da AoE4 World (in inglese). Il valore è la media degli scontri a parità di risorse della matrice, con le statistiche base dell’età scelta.</p>`;
+}
+
 // --- matrice ---
 // Simboli delle celle: ++ contrasta nettamente, + in vantaggio, = alla pari, − in svantaggio, −− contrastato
 const SYMBOL = { strong: '++', good: '+', even: '=', bad: '−', awful: '−−' };
@@ -274,6 +350,8 @@ function unitCard(u) {
 }
 
 function detailHtml(mine, theirs) {
+  const uq = CM.focus && uniqueDetail(mine, theirs);
+  if (uq) return uq;
   const a = CM.cell && mine.find((u) => u.id === CM.cell[0]);
   const b = CM.cell && theirs.find((u) => u.id === CM.cell[1]);
   if (!a || !b)
@@ -313,13 +391,14 @@ function cmRender() {
   // con tante colonne il dettaglio va sotto la matrice, così la matrice usa tutta la larghezza
   const wide = theirsF.length > 14;
   $('cmBody').innerHTML = `<div class="cm-top">${compHtml(mine, theirs)}</div>
+    ${uniqueHtml(mine, theirs)}
     <div class="cm-tools">${familyBar()}<span class="muted tl-small">${mineF.length} tue unità · ${theirsF.length} nemiche</span></div>
     <div class="cm-grid ${wide ? 'stack' : ''}">
       <div class="cm-card cm-mcard">${matrixHtml(mineF, theirsF)}</div>
       <aside class="mx-plan cm-detail">${detailHtml(mine, theirs)}</aside>
     </div>`;
   fitMatrix();
-  ensureIcons([...mineF, ...theirsF, ...enemyComp(theirs).map((e) => e.unit), ...mine]);
+  ensureIcons([...mineF, ...theirsF, ...enemyComp(theirs).map((e) => e.unit), ...theirs.filter((u) => u.unique), ...mine, ...theirs]);
   if (searchFocused) {
     const el = $('cmSearch');
     el.focus();
@@ -337,7 +416,13 @@ $('tab-counter').addEventListener('click', (e) => {
   const find = (id) => enemy.find((x) => x.id === id);
   if (b.dataset.age) s.age = Number(b.dataset.age);
   else if (b.dataset.family !== undefined) s.family = b.dataset.family;
-  else if (b.dataset.cell) CM.cell = b.dataset.cell.split('|');
+  else if (b.dataset.cell) {
+    CM.cell = b.dataset.cell.split('|');
+    CM.focus = null;
+  } else if (b.dataset.focus) {
+    CM.focus = CM.focus === b.dataset.focus ? null : b.dataset.focus;
+    CM.cell = null;
+  }
   else if (b.dataset.colenemy) {
     const x = find(b.dataset.colenemy);
     if (x) x.count++;

@@ -214,5 +214,38 @@
       .sort((a, b) => b.score - a.score);
   }
 
-  return { AGES, AGE_NAME, FAMILIES, VERDICTS, ARMY, tags, standaloneClasses, approach, isCombatUnit, mainWeapon, variantAt, pool, bonusVs, attack, duel, verdict, counters };
+  // Come rende un'unità contro tutte le unità dell'altra parte, a parità di risorse (stessa scala della matrice):
+  // media dei log-rapporti, scontri dal migliore al peggiore, quelli che vince (best) e quelli che perde (worst)
+  function profile(unit, opponents, k = 3) {
+    if (!opponents.length) return null;
+    const vs = opponents.map((o) => ({ unit: o, d: duel(unit, o) })).sort((a, b) => b.d.score - a.d.score);
+    const score = vs.reduce((s, x) => s + x.d.score, 0) / vs.length;
+    const wins = (x) => x.d.verdict.key === 'strong' || x.d.verdict.key === 'good';
+    const losses = (x) => x.d.verdict.key === 'bad' || x.d.verdict.key === 'awful';
+    return {
+      score,
+      ratio: 2 ** score,
+      verdict: verdict(2 ** score),
+      vs,
+      best: vs.filter(wins).slice(0, k),
+      worst: vs.filter(losses).reverse().slice(0, k),
+    };
+  }
+
+  // Descrizione di AoE4 World (in inglese): "+ pregio", "- difetto", "- Countered by Horsemen and Springald"
+  function describe(text) {
+    const lines = String(text || '').split('\n').map((l) => l.trim());
+    const plus = lines.filter((l) => l.startsWith('+')).map((l) => l.slice(1).trim());
+    const minus = [];
+    const counteredBy = [];
+    for (const l of lines.filter((x) => x.startsWith('-')).map((x) => x.slice(1).trim())) {
+      const m = l.match(/^countered by\s+(.+)$/i);
+      if (m) counteredBy.push(...m[1].split(/,|\band\b|\bor\b/i).map((s) => s.trim()).filter(Boolean));
+      else minus.push(l);
+    }
+    const summary = lines.find((l) => l && !/^[+-]/.test(l)) || '';
+    return { summary, plus, minus, counteredBy };
+  }
+
+  return { AGES, AGE_NAME, FAMILIES, VERDICTS, ARMY, tags, standaloneClasses, approach, isCombatUnit, mainWeapon, variantAt, pool, bonusVs, attack, duel, verdict, counters, profile, describe };
 });

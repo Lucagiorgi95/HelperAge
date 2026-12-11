@@ -1,4 +1,5 @@
-// Tier List: civiltà (1v1 e squadre), unità uniche, età e storia, con dati di AoE4 World.
+// Tier List: civiltà (1v1 e squadre), età e storia, con dati di AoE4 World.
+// Le unità uniche sono nella Counter Matrix, valutate con lo stesso motore degli scontri.
 // Filtri comuni: Modalità (1v1, 2v2, 3v3, 4v4) e Lega, per Civiltà e Storia.
 // Usa le globali di app.js (S, $, esc, api, saveSettings), extras.js (cleanErr), matchups.js (Matchups),
 // tiers.js (Tiers) e galaxy.js (pct, fmtInt, fmtMin, ago, mxSettings, RANK_LEVELS).
@@ -7,7 +8,6 @@ const TL = { data: {}, loading: {}, sel: null };
 
 const TL_TABS = [
   ['civs', 'Civiltà', 'Win rate classificato in 1v1 o a squadre: chi domina la meta.'],
-  ['units', 'Unità uniche', 'Efficienza delle unità uniche rispetto alle unità standard della stessa classe.'],
   ['ages', 'Età', 'Forza di ogni civiltà per fase di gioco, dal win rate per durata della partita.'],
   ['history', 'Storia', 'Come è cambiato il win rate nelle ultime patch: chi sale e chi scende.'],
 ];
@@ -41,6 +41,7 @@ function tlSettings() {
     t.mode = t.team || 'rm_2v2';
   }
   delete t.team;
+  if (t.tab === 'units') t.tab = 'civs'; // le unità uniche sono passate nella Counter Matrix
   if (!TL_MODES.some(([v]) => v === t.mode)) t.mode = 'rm_solo';
   return t;
 }
@@ -236,32 +237,6 @@ function viewHistory() {
   };
 }
 
-function viewUnits() {
-  const data = TL.data[tlKey()];
-  const { graded, support } = Tiers.unitTier(data, Matchups.CIVS);
-  const chip = (u) => `<button class="tl-chip unit ${TL.sel === 'u:' + u.id ? 'sel' : ''}" data-sel="u:${esc(u.id)}" title="${esc(u.name)} · ${esc(u.civs.map((c) => c.name).join(', '))}">
-      <span class="tl-flags">${u.civs.slice(0, 3).map((c) => flagImg(c)).join('')}</span>
-      <span class="tl-name">${esc(u.name)}</span><span class="tl-metric">${u.ratio.toFixed(2).replace('.', ',')}×</span>
-    </button>`;
-  return {
-    filters: '<span class="muted tl-small">Le statistiche delle unità non dipendono da modalità e lega.</span>',
-    tools: '',
-    source: sourceLine(data, 'statistiche delle unità (data.aoe4world.com)'),
-    body: graded.length
-      ? board(graded, chip) +
-        `<details class="tl-support"><summary>Unità uniche di supporto o economiche (${support.length}): senza grado di combattimento</summary>
-          <div class="tl-chips">${support.map((u) => `<button class="tl-chip unit ${TL.sel === 'u:' + u.id ? 'sel' : ''}" data-sel="u:${esc(u.id)}"><span class="tl-flags">${u.civs.slice(0, 3).map((c) => flagImg(c)).join('')}</span><span class="tl-name">${esc(u.name)}</span></button>`).join('')}</div>
-        </details>`
-      : '',
-    detail: () => {
-      const id = String(TL.sel || '').replace(/^u:/, '');
-      const u = graded.find((x) => x.id === id) || support.find((x) => x.id === id);
-      return u ? unitDetail(u) : null;
-    },
-    rows: graded,
-  };
-}
-
 // ---------------------------------------------------------------------
 // Pannelli di dettaglio
 // ---------------------------------------------------------------------
@@ -291,49 +266,11 @@ function civDetail(r, { note = '' } = {}) {
     ${galaxyButton(r.civ)}`;
 }
 
-const AGE_NAME = { 1: 'Età buia', 2: 'Feudale', 3: 'Castelli', 4: 'Imperiale' };
-
-function unitDetail(u) {
-  const s = u.stats;
-  const li = (a) => a.map((x) => `<li>${esc(x)}</li>`).join('');
-  return `<div class="tl-dhead">
-      <span class="tl-flags lg">${u.civs.map((c) => flagImg(c, 'lg')).join('')}</span>
-      <div class="grow"><h2 class="mx-name">${esc(u.name)}</h2>
-        <div class="muted">${esc(u.civs.map((c) => c.name).join(' · '))}</div></div>
-      ${u.grade ? gradeBadge(u.grade) : '<span class="mx-tag">Supporto</span>'}
-    </div>
-    ${
-      u.grade
-        ? `<div class="mx-stats">
-        <div class="mx-wr"><div class="mx-wr-num g${u.grade}">${u.ratio.toFixed(2).replace('.', ',')}×</div>
-          <div class="mx-wr-lbl">efficienza rispetto alle unità standard<br><span class="muted">${esc(u.display[0] || u.groupLabel)} · ${esc(u.groupLabel)}</span></div></div>
-        <div class="tl-ustats">
-          <span>Età <b>${AGE_NAME[u.minAge] || u.minAge}</b></span>
-          <span>Costo <b>${fmtInt(Math.round(s.cost))}</b></span>
-          <span>Vita <b>${fmtInt(Math.round(s.hp))}</b></span>
-          <span>Danno/s <b>${s.dps.toFixed(1).replace('.', ',')}</b></span>
-          ${s.range > 1 ? `<span>Gittata <b>${s.range.toFixed(1).replace('.', ',')}</b></span>` : ''}
-        </div>
-        <div class="muted tl-small">Valori della variante dell'età ${AGE_NAME[s.age] || s.age}.</div>
-      </div>`
-        : `<div class="mx-stats none">Unità di supporto o economica: non ha un grado di combattimento.</div>`
-    }
-    ${u.summary ? `<p class="tl-desc">${esc(u.summary)}</p>` : ''}
-    ${u.plus.length ? `<div class="mx-sec do"><h3><span>+</span>Punti di forza</h3><ul>${li(u.plus)}</ul></div>` : ''}
-    ${u.minus.length ? `<div class="mx-sec avoid"><h3><span>−</span>Punti deboli</h3><ul>${li(u.minus)}</ul></div>` : ''}
-    ${
-      u.counteredBy.length
-        ? `<div class="mx-sec counters"><h3><span>⚔</span>Counter</h3><div class="tl-tags">${u.counteredBy.map((c) => `<span class="mx-tag">${esc(c)}</span>`).join('')}</div></div>`
-        : ''
-    }
-    <p class="muted tl-small">Descrizioni e counter da AoE4 World (in inglese). Il grado confronta √(vita × danno al secondo) ÷ costo con le unità standard della stessa classe ed età: non considera bonus contro classi, armature, abilità o danno ad area.</p>`;
-}
-
 // ---------------------------------------------------------------------
 // Render
 // ---------------------------------------------------------------------
 
-const VIEWS = { civs: viewCivs, units: viewUnits, ages: viewAges, history: viewHistory };
+const VIEWS = { civs: viewCivs, ages: viewAges, history: viewHistory };
 
 function tlRender() {
   if (!S.settings) return;
@@ -356,13 +293,9 @@ function tlRender() {
   $('tlDetail').innerHTML =
     d ||
     `<div class="mx-empty"><div class="mx-empty-ico">✦</div><h3>${esc(tab[1])}</h3>
-      <p class="muted">Clicca su ${t.tab === 'units' ? 'un’unità' : 'una civiltà'} per vedere grado${t.tab === 'civs' ? ', counter' : ''} e dettagli.</p>
+      <p class="muted">Clicca su una civiltà per vedere grado e dettagli.</p>
       <div class="tl-legend">${Tiers.GRADES.map((g) => `<div>${gradeBadge(g)} ${GRADE_HINT[g]}</div>`).join('')}</div>
-      <p class="muted tl-small">${
-        t.tab === 'units'
-          ? 'Grado dall’efficienza rispetto alle unità standard: S ≥1,35× · A ≥1,12× · B ≥0,92× · C ≥0,75× · D sotto.'
-          : 'Grado dal win rate: S ≥53% · A ≥51% · B ≥49% · C ≥47% · D sotto. Con poche partite il valore è avvicinato al 50%.'
-      }</p></div>`;
+      <p class="muted tl-small">Grado dal win rate: S ≥53% · A ≥51% · B ≥49% · C ≥47% · D sotto. Con poche partite il valore è avvicinato al 50%.</p></div>`;
 }
 
 // Eventi delegati: la pagina si ridisegna spesso, gli ascoltatori restano sul contenitore

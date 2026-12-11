@@ -124,6 +124,112 @@
   background: rgba(255, 255, 255, 0.025);
   border-left: 3px solid var(--vc);
 }
+/* ---------- Unità uniche ---------- */
+.cm-unique {
+  max-width: 1320px;
+  margin-bottom: 16px;
+}
+.cm-uq-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+@media (max-width: 1100px) {
+  .cm-uq-cols {
+    grid-template-columns: 1fr;
+  }
+}
+.cm-uq-col h4,
+.cm-uq-h {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.cm-uq-h {
+  margin-top: 14px;
+}
+.cm-uq {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  margin-bottom: 5px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  border-left: 3px solid var(--vc);
+  background: rgba(255, 255, 255, 0.025);
+  color: var(--text);
+  text-align: left;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+.cm-uq:hover {
+  border-color: var(--line2);
+  border-left-color: var(--vc);
+}
+.cm-uq.sel {
+  border-color: var(--gold);
+  border-left-color: var(--vc);
+  background: var(--gold-dim);
+}
+.cm-uq-lines {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.cm-uq-lines .pos {
+  color: var(--green);
+}
+.cm-uq-lines .neg {
+  color: var(--red);
+}
+.cm-uq-vs {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.cm-uq-vs button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.025);
+  color: var(--text);
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+}
+.cm-uq-vs button:hover {
+  border-color: var(--line2);
+}
+.cm-uq-vs b {
+  width: 22px;
+  text-align: center;
+  color: var(--vc);
+}
+.cm-uq-vs em {
+  min-width: 40px;
+  text-align: right;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.cm-desc {
+  margin: 10px 0 0;
+  font-size: 13px;
+}
+.cm-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
 .cm-rank {
   width: 18px;
   color: var(--muted);

@@ -123,7 +123,7 @@ Chi contrasta chi tra le unità terrestri da combattimento (navi, assedio e lavo
 - danno per colpo = max(1, danno base + bonus contro le classi del bersaglio − armatura dello stesso tipo); DPS = danno × colpi per attacco ÷ intervallo;
 - scontro a parità di risorse: chi ha più gittata tira mentre il nemico si avvicina, poi lo scambio segue la legge quadratica di Lanchester.
 
-Non considera tecnologie del fabbro, abilità, kiting o unità di supporto. Filtri per età, civiltà tua e nemica, famiglia e nome; la composizione nemica restituisce le risposte migliori. Il motore è in `renderer/app/combat.js`, i test in `test/combat.test.js`.
+Non considera tecnologie del fabbro, abilità, kiting o unità di supporto. Filtri per età, civiltà tua e nemica, famiglia e nome; la composizione nemica restituisce le risposte migliori. Le **unità uniche** delle due civiltà sono valutate con lo stesso motore: la media degli scontri contro tutte le unità dell'altra parte, contro chi rendono e da cosa soffrono (per quelle nemiche: con cosa rispondere), con la descrizione di AoE4 World; dal dettaglio si apre ogni scontro. Il motore è in `renderer/app/combat.js`, i test in `test/combat.test.js`.
 
 ## Mappe
 
