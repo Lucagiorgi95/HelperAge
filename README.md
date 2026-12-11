@@ -103,6 +103,8 @@ I tag con un trattino (es. `v0.2.0-beta.1`) vengono pubblicati come pre-release.
 ## Matchup Galaxy
 
 La tua civiltà al centro e le altre in orbita per durezza del duello, dal win rate reale ranked 1v1 di AoE4 World (con poche partite il valore si avvicina al 50%). Il piano di ogni matchup usa solo dati: la fase in cui ciascuna civiltà vince di più (win rate per durata della partita, lo stesso della scheda Età della Tier List) e la durata tipica del matchup; ogni frase cita il numero da cui nasce. Per le unità c'è il collegamento alla Counter Matrix con le due civiltà già scelte. La fascia si può correggere con la propria valutazione e ogni matchup ha le sue note.
+
+**La tua civiltà e la tua lega** sono una scelta sola per tutta l'app (Matchup, Mappe, Tier List e Counter): cambiandole in una pagina cambiano ovunque. Con “Usa in partita” su una build, la civiltà della build diventa la tua.
 Motore in `renderer/app/matchups.js`, test in `test/matchups.test.js`.
 
 ## Team Builder
@@ -129,7 +131,7 @@ Non considera tecnologie del fabbro, abilità, kiting o unità di supporto. Filt
 
 La scheda **Mappe** mostra il pool classificato di ogni modalità (1v1, 2v2, 3v3, 4v4) con i soli dati reali di AoE4 World:
 
-- **la tua civiltà sul pool**: win rate su ogni mappa e differenza dalla sua media nella modalità, con le mappe dove rende di più e quelle dove rende di meno (utile per scegliere quali escludere in classificata). La civiltà è la stessa di Matchup Galaxy;
+- **la tua civiltà sul pool**: win rate su ogni mappa e differenza dalla sua media nella modalità, con le mappe dove rende di più e quelle dove rende di meno (utile per scegliere quali escludere in classificata);
 - **civiltà sulla mappa scelta**: win rate, differenza dalla propria media ("vs media") e quota delle partite, ordinabili per *Favorite qui*, *Più forti* e *Più giocate*; la tua civiltà è la riga evidenziata;
 - **scheda della mappa**: immagine, partite, durata mediana confrontata con le altre mappe del pool;
 - **note personali** per ogni mappa, salvate sul computer.
@@ -190,7 +192,7 @@ Valori di `trigger`: `villagers`, `time` (`m:ss`), `food`, `wood`, `gold`, `ston
 - **Solo lettura dei pixel dello schermo.** Nessun accesso alla memoria del gioco, nessuna modifica dei file, nessuna DLL iniettata: niente reverse engineering.
 - **Nessun input automatico.** L'app non clicca e non preme tasti nel gioco; le scorciatoie globali sono registrate solo per HelperAGE.
 - Gratuita, senza pubblicità, senza telemetria. Non usa loghi del gioco; le bandiere delle civiltà in Matchup Galaxy sono contenuti di Age of Empires IV usati secondo le Game Content Usage Rules di Microsoft.
-- Unica connessione di rete: le statistiche pubbliche di [AoE4 World](https://aoe4world.com) per Matchup Galaxy, Tier List e Mappe (salvate per 24 ore; le immagini delle mappe restano su disco, “Aggiorna” al massimo ogni 10 minuti). Non invia dati su di te.
+- Connessioni di rete: le statistiche pubbliche di [AoE4 World](https://aoe4world.com) per Matchup Galaxy, Tier List, Counter Matrix, Team Builder e Mappe (una sola cache, salvata per 24 ore; icone delle unità e immagini delle mappe restano su disco, “Aggiorna” al massimo ogni 10 minuti) e il controllo degli aggiornamenti su GitHub. Non invia dati su di te.
 - Gli strumenti di overlay per le build sono molto diffusi nella community, ma le politiche di Relic e Microsoft possono cambiare: controllale prima di usare l'app nelle partite classificate.
 
 ### Attribuzione (richiesta dalle regole se distribuisci l'app)

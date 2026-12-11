@@ -20,11 +20,26 @@ const ORBIT_R = [108, 164, 220, 276];
 const ORBIT_SPEED = [240, 300, 360, 420]; // secondi per un giro completo
 const TIER_ORDER = [3, 2, 1, 0]; // indice orbita → indice fascia in Matchups.TIERS
 
+// La tua civiltà e la tua lega: una scelta sola per tutta l'app (Matchup, Mappe, Tier List, Counter).
+// null = non ancora scelte: si riprendono quelle fatte prima nelle singole pagine. civ '' = dalla build attiva.
+function meSettings() {
+  const s = S.settings;
+  s.me ||= { civ: null, rankLevel: null };
+  const me = s.me;
+  if (me.civ === null || me.civ === undefined) me.civ = s.matchup?.civ || s.counter?.myCiv || '';
+  if (me.rankLevel === null || me.rankLevel === undefined)
+    me.rankLevel = [s.matchup?.rankLevel, s.tierlist?.rankLevel, s.maps?.rankLevel].find((v) => v) || '';
+  if (me.civ && !Matchups.byId[me.civ]) me.civ = '';
+  if (!RANK_LEVELS.some(([v]) => v === me.rankLevel)) me.rankLevel = '';
+  return me;
+}
+
 function mxSettings() {
-  S.settings.matchup ||= { civ: '', personal: {} };
+  meSettings(); // prima riprende civiltà e lega salvate qui
+  S.settings.matchup ||= { personal: {} };
   S.settings.matchup.personal ||= {};
-  S.settings.matchup.rankLevel ??= '';
-  delete S.settings.matchup.useData; // non c'è più la stima senza dati
+  // useData: non c'è più la stima senza dati; civ e rankLevel: ora in S.settings.me
+  for (const k of ['useData', 'civ', 'rankLevel']) delete S.settings.matchup[k];
   return S.settings.matchup;
 }
 
@@ -47,19 +62,18 @@ function phasesOf(me, them) {
 }
 
 async function loadStats(force = false) {
-  const m = mxSettings();
-  const rankLevel = m.rankLevel;
+  const { rankLevel } = meSettings();
   // dati della stessa lega già in memoria e validi: niente richiesta né secondo ridisegno all'apertura della scheda
   if (!force && G.stats?.rankLevel === rankLevel && isFresh(G.stats)) return;
   G.loading = true;
   renderSource();
   let res;
   try {
-    res = await api.invoke('matchups:stats', { rankLevel, force });
+    res = await api.invoke('tier:data', { kind: 'matchups', rankLevel, force });
   } catch (e) {
     res = { rankLevel, error: cleanErr(e) };
   }
-  if (mxSettings().rankLevel !== rankLevel) return; // risposta superata da un cambio di lega
+  if (meSettings().rankLevel !== rankLevel) return; // risposta superata da un cambio di lega
   G.stats = res;
   G.loading = false;
   renderGalaxy();
@@ -99,8 +113,8 @@ function renderSource() {
 }
 
 function myCiv() {
-  const m = mxSettings();
-  if (Matchups.byId[m.civ]) return Matchups.byId[m.civ];
+  const { civ } = meSettings();
+  if (Matchups.byId[civ]) return Matchups.byId[civ];
   const active = S.builds.find((b) => b.id === S.settings.activeBuildId);
   return Matchups.findCiv(active?.civ) || Matchups.findCiv(active?.name) || Matchups.CIVS[0];
 }
@@ -337,9 +351,7 @@ function renderPlan(me, list) {
     </div>`;
 
   box.querySelector('#mxCounter')?.addEventListener('click', () => {
-    const c = cmSettings();
-    c.myCiv = me.id;
-    c.enemyCiv = them.id;
+    cmSettings().enemyCiv = them.id; // la tua civiltà è già quella di tutta l'app
     saveSettings();
     document.querySelector('.nav button[data-tab="counter"]').click();
   });
@@ -398,7 +410,7 @@ function renderGalaxy() {
     G.built = true;
   }
   sel.value = me.id;
-  $('mxRank').value = m.rankLevel;
+  $('mxRank').value = meSettings().rankLevel;
   const { list } = renderGalaxyOnly();
   renderPlan(me, list);
   renderSource();
@@ -410,13 +422,13 @@ function selectRival(id) {
 }
 
 $('mxCiv').addEventListener('change', (e) => {
-  mxSettings().civ = e.target.value;
+  meSettings().civ = e.target.value;
   saveSettings();
   renderGalaxy();
 });
 
 $('mxRank').addEventListener('change', (e) => {
-  mxSettings().rankLevel = e.target.value;
+  meSettings().rankLevel = e.target.value;
   saveSettings();
   G.stats = null; // la lega precedente non vale più
   renderGalaxy();

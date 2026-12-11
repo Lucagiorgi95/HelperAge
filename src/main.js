@@ -8,12 +8,11 @@ const { parseBuilds } = require('../renderer/app/buildFormat');
 const Vision = require('./vision');
 const ScreenStream = require('./screenStream');
 const Coach = require('./coach');
-const { MatchupStats } = require('./matchupStats');
 const { Aoe4World } = require('./aoe4world');
 const { defaultSettings, defaultBuilds } = require('./defaults');
 const { startAutoUpdate } = require('./updater');
 
-let matchupStats, aoe4world;
+let aoe4world;
 let store, mainWin, overlayWin, detector, foreground, vision, coach, screenStream;
 let streamFailedAt = 0; // se il flusso video non funziona si usa lo screenshot completo e si riprova più tardi
 let gameRunning = false;
@@ -322,9 +321,9 @@ function registerIpc() {
     return builds;
   });
 
-  ipcMain.handle('matchups:stats', (_e, { rankLevel = '', force = false } = {}) => matchupStats.get(String(rankLevel), !!force));
-  // Tier List: kind = civs | history | ages | units
+  // Dati di AoE4 World per Matchup, Tier List, Counter, Team Builder e Mappe
   ipcMain.handle('tier:data', (_e, { kind, mode = 'rm_solo', rankLevel = '', mapId = 0, ids = [], names = [], urls = [], force = false } = {}) => {
+    if (kind === 'matchups') return aoe4world.matchups(String(rankLevel), !!force);
     if (kind === 'civs') return aoe4world.civs(String(mode), String(rankLevel), !!force);
     if (kind === 'history') return aoe4world.history(String(mode), String(rankLevel), !!force);
     if (kind === 'ages') return aoe4world.ages(!!force);
@@ -404,10 +403,8 @@ app.whenReady().then(() => {
   vision = new Vision(path.join(app.getPath('userData'), 'ocr-cache'));
   const userAgent = `HelperAGE/${app.getVersion()} (AoE4 desktop build coach; Electron)`;
   aoe4world = new Aoe4World(path.join(app.getPath('userData'), 'aoe4world-cache.json'), userAgent);
-  matchupStats = new MatchupStats(
-    path.join(app.getPath('userData'), 'aoe4world-matchups.json'),
-    userAgent
-  );
+  // la cache dei matchup aveva un file suo: ora è nella cache comune
+  fs.promises.rm(path.join(app.getPath('userData'), 'aoe4world-matchups.json'), { force: true }).catch(() => {});
   screenStream = new ScreenStream(preload);
   coach = new Coach();
   coach.configure(settings());

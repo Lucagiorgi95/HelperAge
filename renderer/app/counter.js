@@ -2,7 +2,7 @@
 // e le regole di combattimento di AoE4 (combat.js). Filtri per età, civiltà, famiglia e nome;
 // composizione nemica → migliori risposte; unità uniche delle due civiltà; matrice a colori → dettaglio dello scontro.
 // Usa le globali di app.js (S, $, esc, api, saveSettings, debounce), extras.js (cleanErr), matchups.js (Matchups),
-// galaxy.js (ago, myCiv, fmtInt), tierlist.js (flagImg) e combat.js (Combat).
+// galaxy.js (ago, myCiv, meSettings, fmtInt), tierlist.js (flagImg) e combat.js (Combat).
 
 // icons: url → dataURL delle icone ufficiali già scaricate; asked: url già richiesti (niente richieste doppie)
 // cell: scontro aperto [tua, nemica]; focus: unità unica aperta ('m:id' tua, 't:id' nemica)
@@ -33,7 +33,9 @@ function cmSettings() {
   S.settings.counter ||= {};
   const c = S.settings.counter;
   c.age ??= 3;
-  c.myCiv ??= '';
+  meSettings(); // la tua civiltà è quella di tutta l'app (prima si riprende quella scelta qui)
+  delete c.myCiv;
+  delete c._init;
   c.enemyCiv ??= '';
   c.family ??= '';
   c.q ??= '';
@@ -60,7 +62,7 @@ async function cmLoad(force = false) {
 function pools() {
   const s = cmSettings();
   const units = CM.data?.units || [];
-  const mine = Combat.pool(units, { age: s.age, civ: civCode(s.myCiv) });
+  const mine = Combat.pool(units, { age: s.age, civ: myCiv().code });
   const theirs = Combat.pool(units, { age: s.age, civ: civCode(s.enemyCiv) });
   const q = s.q.trim().toLowerCase();
   const pass = (u) => (!s.family || u.families.includes(s.family)) && (!q || u.name.toLowerCase().includes(q));
@@ -125,16 +127,16 @@ function why(a, b, d) {
 
 function cmFiltersHtml() {
   const s = cmSettings();
-  const civOpts = (sel) =>
-    `<option value="">Tutte le civiltà</option>` +
+  const civOpts = (sel, any) =>
+    (any ? `<option value="">Tutte le civiltà</option>` : '') +
     [...Matchups.CIVS]
       .sort((a, b) => a.name.localeCompare(b.name, 'it'))
       .map((c) => `<option value="${c.id}" ${c.id === sel ? 'selected' : ''}>${esc(c.name)}</option>`)
       .join('');
   return `<div class="tl-filter"><span class="tl-flabel">Età</span>
       <div class="mx-seg tl-seg">${Combat.AGES.map(([a, l]) => `<button data-age="${a}" class="${a === s.age ? 'on' : ''}" aria-pressed="${a === s.age}">${l}</button>`).join('')}</div></div>
-    <label class="inline tl-filter">Tu <select id="cmMyCiv">${civOpts(s.myCiv)}</select></label>
-    <label class="inline tl-filter">Nemico <select id="cmEnemyCiv">${civOpts(s.enemyCiv)}</select></label>`;
+    <label class="inline tl-filter" title="La stessa in tutta l’app">Tu <select id="cmMyCiv">${civOpts(myCiv().id, false)}</select></label>
+    <label class="inline tl-filter">Nemico <select id="cmEnemyCiv">${civOpts(s.enemyCiv, true)}</select></label>`;
 }
 
 function familyBar() {
@@ -182,7 +184,7 @@ function compHtml(mine, theirs) {
       </div>
     </section>
     <section class="cm-card cm-answers">
-      <h3 class="cm-h">Le tue risposte migliori <span class="muted tl-small">${esc(civName(s.myCiv))} · a parità di risorse</span></h3>
+      <h3 class="cm-h">Le tue risposte migliori <span class="muted tl-small">${esc(myCiv().name)} · a parità di risorse</span></h3>
       ${
         res.length
           ? res
@@ -245,7 +247,7 @@ function uniqueHtml(mine, theirs) {
   const s = cmSettings();
   return `<section class="cm-card cm-unique">
       <h3 class="cm-h">Unità uniche <span class="muted tl-small">${Combat.AGE_NAME[s.age]} · in media contro tutte le unità dell’altra parte, a parità di risorse</span></h3>
-      <div class="cm-uq-cols">${uniqueSide(mine, theirs, 'm', s.myCiv)}${uniqueSide(theirs, mine, 't', s.enemyCiv)}</div>
+      <div class="cm-uq-cols">${uniqueSide(mine, theirs, 'm', myCiv().id)}${uniqueSide(theirs, mine, 't', s.enemyCiv)}</div>
     </section>`;
 }
 
@@ -442,7 +444,7 @@ $('tab-counter').addEventListener('click', (e) => {
 
 $('tab-counter').addEventListener('change', (e) => {
   const s = cmSettings();
-  if (e.target.id === 'cmMyCiv') s.myCiv = e.target.value;
+  if (e.target.id === 'cmMyCiv') meSettings().civ = e.target.value;
   else if (e.target.id === 'cmEnemyCiv') s.enemyCiv = e.target.value;
   else if (e.target.id === 'cmAddSel' && e.target.value) s.enemy.push({ id: e.target.value, count: 5 });
   else return;
@@ -461,13 +463,6 @@ $('tab-counter').addEventListener(
 );
 
 document.querySelector('.nav button[data-tab="counter"]').addEventListener('click', () => {
-  const s = cmSettings();
-  // al primo uso: la tua civiltà è quella scelta in Matchup Galaxy
-  if (!s.myCiv && !s._init) {
-    s.myCiv = myCiv()?.id || '';
-    s._init = true;
-    saveSettings();
-  }
   cmRender();
   cmLoad(); // dalla cache se i dati hanno meno di 24 ore
   requestAnimationFrame(fitMatrix); // la scheda è appena diventata visibile: misure corrette

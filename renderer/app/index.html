@@ -297,14 +297,14 @@
                 <li>Nessuna lettura della memoria, nessuna modifica dei file, nessuna iniezione: niente reverse engineering.</li>
                 <li>Nessun input automatico: l'app non clicca e non preme tasti nel gioco.</li>
                 <li>Gratuita, senza pubblicità e senza raccolta di dati.</li>
-                <li>Nessun logo del gioco. Le bandiere delle civiltà in Matchup sono contenuti di Age of Empires IV usati secondo le Game Content Usage Rules.</li>
-                <li>Connessioni di rete: le statistiche pubbliche di AoE4 World per Matchup, Tier List e Mappe (con le immagini delle mappe), salvate per 24 ore e aggiornabili con il tasto “Aggiorna”; il controllo degli aggiornamenti dell'app sulle Release di GitHub.</li>
+                <li>Nessun logo del gioco. Le bandiere delle civiltà, le icone delle unità e le immagini delle mappe sono contenuti di Age of Empires IV usati secondo le Game Content Usage Rules.</li>
+                <li>Connessioni di rete: le statistiche pubbliche di AoE4 World per Matchup, Tier List, Counter, Team Builder e Mappe (con icone delle unità e immagini delle mappe), salvate per 24 ore e aggiornabili con il tasto “Aggiorna”; il controllo degli aggiornamenti dell'app sulle Release di GitHub.</li>
               </ul>
             </div>
             <div class="card">
               <h2>Attribuzione</h2>
               <p class="muted">
-                Statistiche dei matchup: <b>AoE4 World</b> (aoe4world.com), progetto fan non affiliato a Microsoft.
+                Statistiche di civiltà, matchup, mappe e unità: <b>AoE4 World</b> (aoe4world.com e data.aoe4world.com), progetto fan non affiliato a Microsoft.
                 Age of Empires IV © Microsoft Corporation. HelperAGE è stato creato secondo le Game Content Usage Rules di Microsoft
                 e non è approvato da Microsoft né affiliato a Microsoft. Regole: https://www.xbox.com/en-US/developers/rules
               </p>
@@ -314,10 +314,11 @@
       </main>
     </div>
     <script src="buildFormat.js"></script>
+    <!-- prima di app.js: l'editor delle build usa l'elenco delle civiltà già al primo disegno -->
+    <script src="matchups.js"></script>
     <script src="app.js"></script>
     <script src="extras.js"></script>
     <script src="flags.js"></script>
-    <script src="matchups.js"></script>
     <script src="galaxy.js"></script>
     <script src="tiers.js"></script>
     <script src="tierlist.js"></script>

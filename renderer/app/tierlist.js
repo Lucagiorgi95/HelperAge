@@ -32,7 +32,8 @@ function tlSettings() {
   S.settings.tierlist ||= {};
   const t = S.settings.tierlist;
   t.tab ??= 'civs';
-  t.rankLevel ??= '';
+  meSettings(); // la lega è quella di tutta l'app (prima si riprende quella salvata qui)
+  delete t.rankLevel;
   t.mode ??= 'rm_solo';
   t.age ??= 'feudal';
   // la vecchia lista "Squadre" è ora Civiltà con la modalità a squadre
@@ -49,14 +50,14 @@ function tlSettings() {
 // Chiave del dataset mostrato ora (cambia con lega/modalità)
 function tlKey(tab = tlSettings().tab) {
   const t = tlSettings();
-  if (tab === 'civs') return `civs:${t.mode}:${t.rankLevel}`;
-  if (tab === 'history') return `history:${t.mode}:${t.rankLevel}`;
+  if (tab === 'civs') return `civs:${t.mode}:${meSettings().rankLevel}`;
+  if (tab === 'history') return `history:${t.mode}:${meSettings().rankLevel}`;
   return tab;
 }
 
 function tlRequest(tab) {
   const t = tlSettings();
-  if (tab === 'civs' || tab === 'history') return { kind: tab, mode: t.mode, rankLevel: t.rankLevel };
+  if (tab === 'civs' || tab === 'history') return { kind: tab, mode: t.mode, rankLevel: meSettings().rankLevel };
   return { kind: tab };
 }
 
@@ -117,7 +118,7 @@ function filterBar({ only1v1 = false } = {}) {
       <div class="mx-seg tl-seg">${TL_MODES.map(([v, l]) => `<button data-mode="${v}" class="${v === mode ? 'on' : ''}" ${only1v1 ? 'disabled' : ''}>${l}</button>`).join('')}</div>
     </div>
     <label class="inline tl-filter ${only1v1 ? 'locked' : ''}">Lega
-      <select id="tlRank" ${only1v1 ? 'disabled' : ''}>${RANK_LEVELS.map(([v, l]) => `<option value="${esc(v)}" ${!only1v1 && v === t.rankLevel ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>
+      <select id="tlRank" ${only1v1 ? 'disabled' : ''}>${RANK_LEVELS.map(([v, l]) => `<option value="${esc(v)}" ${!only1v1 && v === meSettings().rankLevel ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>
     </label>`;
 }
 
@@ -135,7 +136,7 @@ function viewCivs() {
   return {
     filters: filterBar(),
     tools: '',
-    source: sourceLine(data, `win rate classificato ${modeLong(t.mode)}, ${leagueName(t.rankLevel)}, patch attuali`),
+    source: sourceLine(data, `win rate classificato ${modeLong(t.mode)}, ${leagueName(meSettings().rankLevel)}, patch attuali`),
     body: rows.length ? board(rows, (r) => civChip(r, pct(r.wr))) : '',
     detail: () => {
       const r = rows.find((x) => x.civ.id === TL.sel);
@@ -215,7 +216,7 @@ function viewHistory() {
       ? `<div class="tl-movers"><span>In salita:</span>${movers.slice(0, 3).map((r) => `<button class="tl-mini" data-sel="${r.civ.id}">${flagImg(r.civ)}${trend(r.delta)}</button>`).join('')}
          <span>In calo:</span>${movers.slice(-3).reverse().map((r) => `<button class="tl-mini" data-sel="${r.civ.id}">${flagImg(r.civ)}${trend(r.delta)}</button>`).join('')}</div>`
       : '',
-    source: sourceLine(data, `win rate classificato ${modeLong(t.mode)}, ${leagueName(t.rankLevel)}, ${span}`),
+    source: sourceLine(data, `win rate classificato ${modeLong(t.mode)}, ${leagueName(meSettings().rankLevel)}, ${span}`),
     body: h.rows.length ? board(h.rows, (r) => civChip(r, `${pct(r.wr)} ${trend(r.delta)}`)) : '',
     detail: () => {
       const r = h.rows.find((x) => x.civ.id === TL.sel);
@@ -321,7 +322,7 @@ $('tab-tiers').addEventListener('click', (e) => {
     saveSettings();
     tlRender();
   } else if (b.dataset.galaxy) {
-    mxSettings().civ = b.dataset.galaxy;
+    meSettings().civ = b.dataset.galaxy;
     saveSettings();
     document.querySelector('.nav button[data-tab="matchup"]').click();
   } else if (b.dataset.sel) {
@@ -332,7 +333,7 @@ $('tab-tiers').addEventListener('click', (e) => {
 
 $('tab-tiers').addEventListener('change', (e) => {
   if (e.target.id !== 'tlRank') return;
-  tlSettings().rankLevel = e.target.value;
+  meSettings().rankLevel = e.target.value;
   saveSettings();
   tlRender();
   if (!TL.data[tlKey()]) tlLoad();

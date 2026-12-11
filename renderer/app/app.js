@@ -225,6 +225,17 @@ $('bSearch').addEventListener('input', (e) => {
   renderBuildList();
 });
 
+// Civiltà della build: elenco delle civiltà (i nomi importati, es. "English", si riconoscono);
+// un nome che non corrisponde a nessuna civiltà resta com'è finché non se ne sceglie una
+function civSelectHtml(value) {
+  const c = Matchups.findCiv(value);
+  const civs = [...Matchups.CIVS].sort((a, b) => a.name.localeCompare(b.name, 'it'));
+  const unknown = value && !c ? `<option value="${esc(value)}" selected>${esc(value)}</option>` : '';
+  return `<select data-f="civ"><option value="">Qualsiasi civiltà</option>${unknown}${civs
+    .map((x) => `<option value="${esc(x.name)}" ${c?.id === x.id ? 'selected' : ''}>${esc(x.name)}</option>`)
+    .join('')}</select>`;
+}
+
 function stepHtml(s, i) {
   const trig = TRIGGERS.find((t) => t.v === s.trigger) || TRIGGERS[0];
   const tot = RES.reduce((a, [k]) => a + (Number(s[k]) || 0), 0);
@@ -279,7 +290,7 @@ function renderEditor() {
         </div>
       </div>
       <div class="ed-meta">
-        <label class="field">Civiltà<input data-f="civ" value="${esc(b.civ)}" placeholder="es. Inglesi"></label>
+        <label class="field">Civiltà${civSelectHtml(b.civ)}</label>
         <label class="field">Obiettivo villager<input data-f="villagerGoal" type="number" min="1" value="${esc(b.villagerGoal ?? 100)}"></label>
         <label class="field notes">Note<textarea data-f="notes" rows="2" placeholder="Strategia, matchup, varianti…">${esc(b.notes)}</textarea></label>
       </div>
@@ -348,6 +359,9 @@ function renderEditor() {
   });
   $('eActivate').addEventListener('click', () => {
     S.settings.activeBuildId = b.id;
+    // la civiltà della build che giochi diventa la tua in Matchup, Mappe e Counter
+    const civ = Matchups.findCiv(b.civ);
+    if (civ) meSettings().civ = civ.id;
     api.invoke('settings:save', S.settings);
     renderBuildList();
     renderEditor();

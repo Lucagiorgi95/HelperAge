@@ -1,4 +1,5 @@
-// Dati della Tier List da AoE4 World (https://aoe4world.com), con cache locale.
+// Tutti i dati di AoE4 World (https://aoe4world.com e data.aoe4world.com) usati dall'app, con una sola cache locale:
+// matchup, civiltà, storia, età, unità, squadre e mappe.
 // Regole d'uso dell'API: niente richieste superflue, cache locale, User-Agent che identifica l'app.
 // Per questo: ogni dataset resta valido 24 h, "Aggiorna" non riscarica più di una volta ogni 10 minuti,
 // e i dataset che richiedono più pagine (storia, età) le scaricano una alla volta con una pausa.
@@ -19,7 +20,7 @@ const SAVE_DELAY = 1500; // più download ravvicinati → una sola scrittura del
 const STALE_MS = 7 * MAX_AGE; // dati per mappa più vecchi di una settimana: si eliminano
 const THUMB = 288; // lato massimo delle immagini delle mappe inviate all'interfaccia (le originali arrivano a 720 px)
 // chiavi della cache in uso (le altre sono formati vecchi, es. "units", "units:v2" e "mapimg:<modalità>": si eliminano)
-const KEYS = /^(civs|history|maps|pool|mapcivs|teams):|^mapimg:all$|^ages$|^units:v3$/;
+const KEYS = /^(matchups|civs|history|maps|pool|mapcivs|teams):|^mapimg:all$|^ages$|^units:v3$/;
 
 // nativeImage di Electron per ridurre le immagini; fuori da Electron (test con node) require('electron') è una stringa
 let nativeImage = null;
@@ -136,6 +137,38 @@ class Aoe4World {
       const error = 'Impossibile scaricare i dati da AoE4 World: ' + (e.message || e);
       return hit ? { ...hit, error } : { error };
     }
+  }
+
+  // ------------------------------------------------------------------
+  // Matchup ranked 1v1: { rankLevel, patch, civs, pairs: { "civ>altra": [vittorie, partite, durata mediana] } }
+  // (i mirror non ci sono: valgono sempre il 50%)
+  // ------------------------------------------------------------------
+
+  async matchups(rankLevel = '', force = false) {
+    if (!RANK_LEVELS.includes(rankLevel)) rankLevel = '';
+    const res = await this.cached(
+      `matchups:${rankLevel}`,
+      async () => {
+        const q = rankLevel ? `?rank_level=${encodeURIComponent(rankLevel)}` : '';
+        const json = await this.request(`${SITE}/api/v0/stats/rm_solo/matchups${q}`);
+        if (!Array.isArray(json?.data)) throw new Error('risposta inattesa');
+        const pairs = {};
+        const civs = new Set();
+        for (const e of json.data) {
+          const a = String(e?.civilization || '');
+          const b = String(e?.other_civilization || '');
+          const games = num(e?.games_count);
+          if (!a || !b || a === b || games <= 0) continue;
+          civs.add(a);
+          civs.add(b);
+          pairs[`${a}>${b}`] = [num(e.win_count), games, Math.round(num(e.duration_median))];
+        }
+        if (!Object.keys(pairs).length) throw new Error('nessun dato');
+        return { rankLevel, patch: String(json.patch || ''), civs: [...civs].sort(), pairs };
+      },
+      force
+    );
+    return { rankLevel, ...res }; // anche un errore senza copia salvata dice a quale lega si riferisce
   }
 
   // ------------------------------------------------------------------

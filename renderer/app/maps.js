@@ -2,7 +2,7 @@
 // come rende la tua civiltà su ogni mappa, quali civiltà la mappa favorisce, durata tipica delle partite —
 // più le tue note per mappa. Le mappe di AoE4 si generano a caso a ogni partita: niente disposizioni stimate.
 // Usa le globali di app.js (S, $, esc, api, saveSettings, debounce, isFresh, blobAll), extras.js (cleanErr),
-// matchups.js (Matchups), galaxy.js (pct, fmtInt, fmtMin, ago, myCiv, mxSettings, RANK_LEVELS), tiers.js (Tiers),
+// matchups.js (Matchups), galaxy.js (pct, fmtInt, fmtMin, ago, myCiv, meSettings, RANK_LEVELS), tiers.js (Tiers),
 // tierlist.js (TL_MODES, modeLong, leagueName, flagImg, gradeBadge) e mapstats.js (MapStats).
 
 // images: nome della mappa → immagine (uguale in tutte le modalità); imgAsked: nomi già chiesti
@@ -19,7 +19,8 @@ function mpSettings() {
   S.settings.maps ||= {};
   const m = S.settings.maps;
   m.mode ??= 'rm_solo';
-  m.rankLevel ??= '';
+  meSettings(); // civiltà e lega sono quelle di tutta l'app (prima si riprende la lega salvata qui)
+  delete m.rankLevel;
   m.showAll ??= false;
   m.atlas ||= {};
   if (!MapStats.SORTS.includes(m.sort)) m.sort = 'delta';
@@ -28,7 +29,7 @@ function mpSettings() {
   return m;
 }
 
-const mpKey = () => `${mpSettings().mode}:${mpSettings().rankLevel}`;
+const mpKey = () => `${mpSettings().mode}:${meSettings().rankLevel}`;
 const mpCivData = (id) => MP.civs[`${mpKey()}:${id}`];
 const mpOverall = () => MP.overall[mpKey()];
 const mpSigned = (x) => (x >= 0 ? '+' : '−') + Math.abs(x).toFixed(1).replace('.', ',');
@@ -46,7 +47,8 @@ function mpSet(el, html) {
 // ---------------------------------------------------------------------
 
 async function mpLoad(force = false) {
-  const { mode, rankLevel } = mpSettings();
+  const { mode } = mpSettings();
+  const { rankLevel } = meSettings();
   const key = mpKey();
   mpLoadOverall(force);
   if (MP.loading[key]) return; // il caricamento in corso farà anche i passi successivi
@@ -65,7 +67,8 @@ async function mpLoad(force = false) {
 
 // Win rate medio delle civiltà nella modalità: serve a dire chi rende più o meno del solito su una mappa
 async function mpLoadOverall(force = false) {
-  const { mode, rankLevel } = mpSettings();
+  const { mode } = mpSettings();
+  const { rankLevel } = meSettings();
   const key = mpKey();
   const cur = MP.overall[key];
   if (cur?.loading || (!force && isFresh(cur))) return;
@@ -88,7 +91,8 @@ async function mpLoadImages() {
 }
 
 async function mpLoadCivs(mapId, force = false) {
-  const { mode, rankLevel } = mpSettings();
+  const { mode } = mpSettings();
+  const { rankLevel } = meSettings();
   const key = `${mode}:${rankLevel}:${mapId}`;
   if (MP.civs[key] && !force) return;
   MP.civs[key] = { ...MP.civs[key], loading: true }; // i dati vecchi restano visibili durante l'aggiornamento
@@ -99,7 +103,8 @@ async function mpLoadCivs(mapId, force = false) {
 
 // Win rate su tutte le mappe del confronto (pool): il processo principale le scarica una alla volta
 async function mpLoadPool(force = false) {
-  const { mode, rankLevel } = mpSettings();
+  const { mode } = mpSettings();
+  const { rankLevel } = meSettings();
   const key = mpKey();
   const maps = mpPoolMaps();
   const st = MP.pool[key];
@@ -173,8 +178,8 @@ function mpFiltersHtml() {
   const civs = [...Matchups.CIVS].sort((a, b) => a.name.localeCompare(b.name, 'it'));
   return `<div class="tl-filter"><span class="tl-flabel">Modalità</span>
       <div class="mx-seg tl-seg">${TL_MODES.map(([v, l]) => `<button data-mode="${v}" class="${v === s.mode ? 'on' : ''}" aria-pressed="${v === s.mode}">${l}</button>`).join('')}</div></div>
-    <label class="inline tl-filter">Lega <select id="mpRank">${RANK_LEVELS.map(([v, l]) => `<option value="${esc(v)}" ${v === s.rankLevel ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
-    <label class="inline tl-filter" title="La stessa di Matchup Galaxy">La tua civiltà <select id="mpCiv">${civs.map((c) => `<option value="${c.id}" ${c.id === me.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label>
+    <label class="inline tl-filter">Lega <select id="mpRank">${RANK_LEVELS.map(([v, l]) => `<option value="${esc(v)}" ${v === meSettings().rankLevel ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
+    <label class="inline tl-filter" title="La stessa in tutta l’app">La tua civiltà <select id="mpCiv">${civs.map((c) => `<option value="${c.id}" ${c.id === me.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label>
     <label class="inline mx-toggle" title="Mostra anche le mappe giocate in questa patch ma non più nel pool"><input type="checkbox" id="mpAll" ${s.showAll ? 'checked' : ''}> Fuori pool</label>`;
 }
 
@@ -222,7 +227,7 @@ function mpYoursHtml() {
   }
   const base = MapStats.baseOf(mpOverall(), me.api);
   const n = Math.min(3, Math.floor(rows.length / 2));
-  const sub = `Win rate ${modeLong(mpSettings().mode)} su ogni mappa e differenza dalla sua media${base === null ? '' : ` (${pct(base)})`}, ${leagueName(mpSettings().rankLevel)}.${
+  const sub = `Win rate ${modeLong(mpSettings().mode)} su ogni mappa e differenza dalla sua media${base === null ? '' : ` (${pct(base)})`}, ${leagueName(meSettings().rankLevel)}.${
     st?.loading ? ` Carico le altre mappe (${rows.length}/${maps.length})…` : ''
   }`;
   const cols = n
@@ -298,7 +303,7 @@ function mpCivPanelHtml(m) {
   return `${head}
     <div class="mp-cols muted"><span class="grow">Civiltà</span><span>Win rate</span><span>vs media</span><span>Quota</span></div>
     <div class="mp-clist">${rows.map(row).join('')}</div>
-    <p class="muted tl-small">Win rate ${modeLong(s.mode)} su questa mappa, ${leagueName(s.rankLevel)} (AoE4 World); con poche partite si avvicina al 50%.
+    <p class="muted tl-small">Win rate ${modeLong(s.mode)} su questa mappa, ${leagueName(meSettings().rankLevel)} (AoE4 World); con poche partite si avvicina al 50%.
       <b>vs media</b>: differenza dal win rate della civiltà su tutte le mappe (con pochi dati tende a 0). <b>Quota</b>: partite giocate con quella civiltà su questa mappa.${
         d.loading ? ' Aggiorno…' : ''
       }</p>`;
@@ -310,7 +315,8 @@ function mpCivPanelHtml(m) {
 
 function mpSource() {
   const data = MP.data[mpKey()];
-  const { mode, rankLevel } = mpSettings();
+  const { mode } = mpSettings();
+  const { rankLevel } = meSettings();
   if (MP.loading[mpKey()] && !data?.fetchedAt) return `<span class="mx-src">Caricamento…</span> Scarico mappe e pool da AoE4 World.`;
   if (!data?.fetchedAt) return `<span class="mx-src err">Dati non disponibili</span> ${esc(data?.error || '')}`;
   const pool = data.pool
@@ -390,7 +396,7 @@ $('tab-maps').addEventListener('click', (e) => {
 $('tab-maps').addEventListener('change', (e) => {
   const s = mpSettings();
   if (e.target.id === 'mpRank') {
-    s.rankLevel = e.target.value;
+    meSettings().rankLevel = e.target.value;
     saveSettings();
     mpRender();
     mpLoad();
@@ -401,7 +407,7 @@ $('tab-maps').addEventListener('change', (e) => {
     mpLoadImages();
     if (MP.sel) mpLoadCivs(MP.sel);
   } else if (e.target.id === 'mpCiv') {
-    mxSettings().civ = e.target.value; // la stessa civiltà di Matchup Galaxy
+    meSettings().civ = e.target.value;
     saveSettings();
     mpRender();
   }
