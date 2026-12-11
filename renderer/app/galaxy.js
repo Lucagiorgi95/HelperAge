@@ -1,8 +1,10 @@
-// Matchup Galaxy: astrolabio con la tua civiltà al centro e i rivali in orbita per durezza del duello.
-// Usa le globali di app.js (S, $, esc, civColor, debounce, saveSettings, api) e di matchups.js (Matchups).
+// Matchup Galaxy: astrolabio con la tua civiltà al centro e i rivali in orbita per durezza del duello,
+// solo con i dati reali di AoE4 World (win rate ranked 1v1 del matchup e forza di ogni civiltà per fase).
+// Usa le globali di app.js (S, $, esc, debounce, saveSettings, api, isFresh), matchups.js (Matchups),
+// tiers.js (Tiers) e counter.js (cmSettings, per aprire la Counter Matrix sul rivale).
 
-// stats: ultima risposta di AoE4 World per la lega scelta; loading: richiesta in corso
-const G = { sel: null, built: false, stats: null, loading: false };
+// stats: win rate dei matchup per la lega scelta; ages: win rate per durata della partita; loading: richiesta in corso
+const G = { sel: null, built: false, stats: null, ages: null, loading: false };
 
 const RANK_LEVELS = [
   ['', 'Tutte le leghe'],
@@ -22,16 +24,30 @@ function mxSettings() {
   S.settings.matchup ||= { civ: '', personal: {} };
   S.settings.matchup.personal ||= {};
   S.settings.matchup.rankLevel ??= '';
-  S.settings.matchup.useData ??= true;
+  delete S.settings.matchup.useData; // non c'è più la stima senza dati
   return S.settings.matchup;
 }
 
-// Dati reali da usare ora (null = stima del modello)
-const liveStats = () => (mxSettings().useData && G.stats?.pairs ? G.stats : null);
+const liveStats = () => (G.stats?.pairs ? G.stats : null);
+
+// Forza per fase (win rate per durata della partita): la stessa della scheda Età della Tier List
+async function loadAges(force = false) {
+  if (G.ages?.loading || (!force && isFresh(G.ages))) return;
+  G.ages = { ...G.ages, loading: true };
+  G.ages = await api.invoke('tier:data', { kind: 'ages', force }).catch((e) => ({ error: cleanErr(e) }));
+  if (G.sel) renderGalaxy();
+}
+
+// Fasi di gioco per il piano: { key, label, hint, from, to, me, them } con i win rate delle due civiltà
+function phasesOf(me, them) {
+  if (!G.ages?.civs) return [];
+  const rows = Tiers.ageTier(G.ages, Matchups.CIVS);
+  const of = (key, civ) => rows[key]?.find((r) => r.civ.id === civ.id) || null;
+  return Tiers.AGES.map((a) => ({ ...a, me: of(a.key, me), them: of(a.key, them) }));
+}
 
 async function loadStats(force = false) {
   const m = mxSettings();
-  if (!m.useData) return;
   const rankLevel = m.rankLevel;
   // dati della stessa lega già in memoria e validi: niente richiesta né secondo ridisegno all'apertura della scheda
   if (!force && G.stats?.rankLevel === rankLevel && isFresh(G.stats)) return;
@@ -42,12 +58,6 @@ async function loadStats(force = false) {
     res = await api.invoke('matchups:stats', { rankLevel, force });
   } catch (e) {
     res = { rankLevel, error: cleanErr(e) };
-  }
-  if (!mxSettings().useData) {
-    // dati reali disattivati mentre si scaricavano: niente più "caricamento" in sospeso
-    G.loading = false;
-    renderSource();
-    return;
   }
   if (mxSettings().rankLevel !== rankLevel) return; // risposta superata da un cambio di lega
   G.stats = res;
@@ -73,9 +83,7 @@ function renderSource() {
   const box = $('mxSource');
   if (!box) return;
   let html;
-  if (!m.useData) {
-    html = `<span class="mx-src model">Stima di HelperAGE</span> Fasce calcolate dai profili delle civiltà, non da partite reali.`;
-  } else if (G.loading && !G.stats?.pairs) {
+  if (G.loading && !G.stats?.pairs) {
     html = `<span class="mx-src">Caricamento…</span> Scarico i win rate da AoE4 World.`;
   } else if (G.stats?.pairs) {
     const rl = RANK_LEVELS.find(([v]) => v === (G.stats.rankLevel || ''))?.[1] || 'Tutte le leghe';
@@ -83,10 +91,10 @@ function renderSource() {
       aggiornati ${ago(G.stats.fetchedAt)}${G.loading ? ' · aggiorno…' : ''}
       ${G.stats.error ? `<div class="mx-src-err">Ultimo aggiornamento non riuscito: uso la copia salvata.</div>` : ''}`;
   } else {
-    html = `<span class="mx-src err">Dati non disponibili</span> ${esc(G.stats?.error || '')} Uso la stima di HelperAGE.`;
+    html = `<span class="mx-src err">Dati non disponibili</span> ${esc(G.stats?.error || '')} Senza dati i rivali restano nella fascia “Equilibrato”.`;
   }
   box.innerHTML = `<div class="grow">${html}</div>
-    ${m.useData ? `<button class="btn sm" id="mxRefresh" ${G.loading ? 'disabled' : ''} title="Riscarica i dati (al massimo ogni 10 minuti)">↻ Aggiorna</button>` : ''}`;
+    <button class="btn sm" id="mxRefresh" ${G.loading ? 'disabled' : ''} title="Riscarica i dati (al massimo ogni 10 minuti)">↻ Aggiorna</button>`;
   box.querySelector('#mxRefresh')?.addEventListener('click', () => loadStats(true));
 }
 
@@ -147,7 +155,7 @@ function galaxySvg(me, list) {
         const px = (Math.cos(a) * r).toFixed(1);
         const py = (Math.sin(a) * r).toFixed(1);
         const sel = G.sel === x.civ.id;
-        const info = x.real ? `vinci il ${pct(x.real.wr)} su ${fmtInt(x.real.games)} partite` : x.mirror ? 'mirror' : 'stima';
+        const info = x.real ? `vinci il ${pct(x.real.wr)} su ${fmtInt(x.real.games)} partite` : x.mirror ? 'mirror' : 'nessun dato';
         return `${sel ? `<line class="gx-beam" x1="0" y1="0" x2="${px}" y2="${py}"/>` : ''}
           <g class="gx-node t${tier} ${sel ? 'sel' : ''} ${x.mirror ? 'mirror' : ''} ${x.custom ? 'custom' : ''} ${x.real?.few ? 'few' : ''}"
              transform="translate(${px} ${py}) scale(${scale})" data-id="${x.civ.id}" tabindex="0" role="button"
@@ -206,26 +214,27 @@ function galaxySvg(me, list) {
 // Pannello del piano
 // ---------------------------------------------------------------------
 
-function phaseBars(me, them) {
-  return Matchups.PHASES.map(([k, label]) => {
-    const a = me.t[k];
-    const b = them.t[k];
-    const cls = a > b ? 'win' : a < b ? 'lose' : '';
-    return `<div class="mx-phase ${cls}">
-      <span class="mx-ph-l">${label}</span>
-      <div class="mx-bar me"><i style="width:${a * 20}%"></i></div>
-      <div class="mx-bar them"><i style="width:${b * 20}%"></i></div>
+// Barre delle fasi: win rate reale delle due civiltà (scala 40–60%, 50% a metà)
+function phaseBars(phases) {
+  const w = (r) => (r ? Math.max(3, Math.min(100, (r.wr - 40) * 5)).toFixed(0) : 0);
+  const v = (r) => (r ? pct(r.wr) : '–');
+  return phases
+    .map((p) => {
+      const d = p.me && p.them ? p.me.wr - p.them.wr : 0;
+      const cls = d >= 1.5 ? 'win' : d <= -1.5 ? 'lose' : '';
+      return `<div class="mx-phase ${cls}" title="${esc(p.hint)}">
+      <span class="mx-ph-l">${p.label}</span>
+      <div class="mx-bar me"><i style="width:${w(p.me)}%"></i></div><span class="mx-ph-v">${v(p.me)}</span>
+      <div class="mx-bar them"><i style="width:${w(p.them)}%"></i></div><span class="mx-ph-v">${v(p.them)}</span>
     </div>`;
-  }).join('');
+    })
+    .join('');
 }
 
 // Riquadro con i numeri reali del matchup (o il motivo per cui mancano)
 function statsBox(r) {
   if (r.mirror) return '';
-  if (!r.real) {
-    const why = mxSettings().useData ? 'Nessun dato reale disponibile per questo matchup' : 'Dati reali disattivati';
-    return `<div class="mx-stats none">${why}: fascia ${r.source === 'model' ? 'stimata dai profili delle civiltà' : 'neutra'}.</div>`;
-  }
+  if (!r.real) return '<div class="mx-stats none">Nessun dato reale per questo matchup: fascia neutra.</div>';
   const s = r.real;
   return `<div class="mx-stats">
     <div class="mx-wr">
@@ -247,10 +256,7 @@ function planText(me, them, r, p) {
   return [
     `${me.name} vs ${them.name} — ${t}` +
       (r.real ? ` · win rate ${pct(r.real.wr)} su ${fmtInt(r.real.games)} partite (AoE4 World)` : ''),
-    sec('COSA FARE', p.doIt),
-    sec('COSA EVITARE', p.avoid),
-    sec('IL TUO VANTAGGIO', p.edge),
-    p.counters.length ? sec('RISPOSTE', p.counters.map((c) => `${c.unit} → ${c.answer}`)) : '',
+    sec('PIANO (dati AoE4 World)', p.tips.map((x) => x.text)),
     r.note ? 'NOTE\n' + r.note : '',
   ]
     .filter(Boolean)
@@ -275,7 +281,10 @@ function renderPlan(me, list) {
   }
 
   const them = r.civ;
-  const p = Matchups.plan(me, them);
+  const phases = phasesOf(me, them);
+  const p = Matchups.plan(me, them, { real: r.real, phases });
+  const tipsOf = (kind) => p.tips.filter((x) => x.kind === kind).map((x) => x.text);
+  const section = (cls, ico, title, items) => (items.length ? `<div class="mx-sec ${cls}"><h3><span>${ico}</span>${title}</h3><ul>${li(items)}</ul></div>` : '');
   const tier = Matchups.TIERS[r.tier];
   const li = (arr) => arr.map((x) => `<li>${esc(x)}</li>`).join('');
 
@@ -291,7 +300,7 @@ function renderPlan(me, list) {
         <div class="mx-tags">
           <span class="mx-tier t${r.tier}">${esc(tier.label)}${r.custom ? ' · tua valutazione' : ''}</span>
           ${p.mirror ? '<span class="mx-tag">Mirror</span>' : ''}
-          ${them.generic ? '' : `<span class="mx-tag">Picco: ${esc(Matchups.peakName(them))}</span>`}
+          ${p.peak.them ? `<span class="mx-tag" title="Fase con il win rate più alto di ${esc(them.name)}">Picco: ${esc(p.peak.them.label)}</span>` : ''}
         </div>
       </div>
       <button class="btn sm" id="mxCopy" title="Copia il piano negli appunti">📋 Copia</button>
@@ -300,25 +309,21 @@ function renderPlan(me, list) {
     ${statsBox(r)}
 
     ${
-      me.generic || them.generic || p.mirror
+      p.mirror
         ? ''
-        : `<div class="mx-phases">
-      <div class="mx-legend"><span class="me">${esc(me.abbr)} (tu)</span><span class="them">${esc(them.abbr)}</span><span class="mx-legend-note">profili, stima</span></div>
-      ${phaseBars(me, them)}
+        : phases.length
+          ? `<div class="mx-phases">
+      <div class="mx-legend"><span class="me">${esc(me.abbr)} (tu)</span><span class="them">${esc(them.abbr)}</span><span class="mx-legend-note" title="Win rate di ciascuna civiltà contro tutte, per durata della partita">win rate per durata</span></div>
+      ${phaseBars(phases)}
     </div>`
+          : `<div class="mx-stats none">${G.ages?.error ? `Forza per fase non disponibile: ${esc(G.ages.error)}` : 'Carico la forza per fase (prima volta: circa 20 s)…'}</div>`
     }
 
-    <div class="mx-sec do"><h3><span>▶</span>Cosa fare</h3><ul>${li(p.doIt)}</ul></div>
-    <div class="mx-sec avoid"><h3><span>✕</span>Cosa evitare</h3><ul>${li(p.avoid)}</ul></div>
-    <div class="mx-sec edge"><h3><span>★</span>Il tuo vantaggio</h3><ul>${li(p.edge)}</ul></div>
+    ${section('do', '▶', 'Dove vincere', tipsOf('do'))}
+    ${section('avoid', '✕', 'Dove stare attento', tipsOf('avoid'))}
+    ${section('edge', 'ℹ', 'Da sapere', tipsOf('info'))}
 
-    ${
-      p.counters.length
-        ? `<div class="mx-sec counters"><h3><span>⚔</span>Le loro unità chiave</h3>
-      ${p.counters.map((c) => `<div class="mx-counter"><b>${esc(c.unit)}</b><span>${esc(c.answer)}</span></div>`).join('')}
-    </div>`
-        : ''
-    }
+    ${p.mirror ? '' : `<button class="btn sm mx-to-counter" id="mxCounter" title="Apre la Counter Matrix con ${esc(me.name)} contro ${esc(them.name)}">⚔ Unità di ${esc(them.name)}: apri la Counter Matrix</button>`}
 
     <div class="mx-personal">
       <h3>La tua esperienza</h3>
@@ -331,6 +336,13 @@ function renderPlan(me, list) {
       <textarea id="mxNote" rows="3" placeholder="Appunti personali su questo matchup: cosa ha funzionato, build da usare…">${esc(r.note)}</textarea>
     </div>`;
 
+  box.querySelector('#mxCounter')?.addEventListener('click', () => {
+    const c = cmSettings();
+    c.myCiv = me.id;
+    c.enemyCiv = them.id;
+    saveSettings();
+    document.querySelector('.nav button[data-tab="counter"]').click();
+  });
   box.querySelector('#mxCopy').addEventListener('click', async (e) => {
     await api.invoke('clipboard:write', planText(me, them, r, p));
     e.target.textContent = '✓ Copiato';
@@ -387,8 +399,6 @@ function renderGalaxy() {
   }
   sel.value = me.id;
   $('mxRank').value = m.rankLevel;
-  $('mxRank').disabled = !m.useData;
-  $('mxUseData').checked = m.useData;
   const { list } = renderGalaxyOnly();
   renderPlan(me, list);
   renderSource();
@@ -413,18 +423,12 @@ $('mxRank').addEventListener('change', (e) => {
   loadStats();
 });
 
-$('mxUseData').addEventListener('change', (e) => {
-  mxSettings().useData = e.target.checked;
-  saveSettings();
-  renderGalaxy();
-  if (e.target.checked) loadStats();
-});
-
-// All'apertura: disegna subito (con la cache o la stima), poi i dati: il processo principale
+// All'apertura: disegna subito (con la cache), poi i dati: il processo principale
 // risponde dalla cache e riscarica solo se è più vecchia di 24 ore.
 document.querySelector('.nav button[data-tab="matchup"]').addEventListener('click', () => {
   renderGalaxy();
   loadStats();
+  loadAges();
 });
 
 // L'animazione delle orbite si ferma quando la finestra non è in primo piano (niente lavoro durante la partita).

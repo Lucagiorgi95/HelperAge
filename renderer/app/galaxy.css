@@ -383,7 +383,7 @@ body.win-blur .gx-beam {
 }
 .mx-phase {
   display: grid;
-  grid-template-columns: 74px 1fr;
+  grid-template-columns: 74px 1fr 48px;
   grid-template-rows: auto auto;
   column-gap: 10px;
   row-gap: 3px;
@@ -399,6 +399,15 @@ body.win-blur .gx-beam {
 }
 .mx-phase.lose .mx-ph-l {
   color: var(--t2);
+}
+.mx-ph-v {
+  font-size: 11.5px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.mx-to-counter {
+  align-self: flex-start;
 }
 .mx-bar {
   height: 6px;
@@ -448,9 +457,6 @@ body.win-blur .gx-beam {
 .mx-sec.edge {
   --sc: var(--gold2);
 }
-.mx-sec.counters {
-  --sc: var(--blue);
-}
 .mx-sec ul {
   margin: 0;
   padding: 0;
@@ -477,22 +483,6 @@ body.win-blur .gx-beam {
   border-radius: 3px;
   background: var(--sc);
 }
-.mx-counter {
-  display: flex;
-  flex-direction: column;
-  padding: 7px 10px;
-  border-radius: 9px;
-  background: rgba(255, 255, 255, 0.025);
-  margin-bottom: 6px;
-  font-size: 13px;
-}
-.mx-counter b {
-  color: var(--text);
-}
-.mx-counter span {
-  color: var(--muted);
-}
-
 .mx-personal {
   border-top: 1px solid var(--line);
   padding-top: 14px;

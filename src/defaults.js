@@ -26,8 +26,8 @@ const defaultSettings = {
   },
   sound: { volume: 0.7, voice: true, voiceLang: 'it-IT' },
   // Matchup Galaxy: civiltà scelta ('' = dedotta dalla build attiva) e valutazioni/note personali per matchup
-  // rankLevel: lega per i win rate di AoE4 World ('' = tutte); useData: false = solo stima di HelperAGE
-  matchup: { civ: '', rankLevel: '', useData: true, personal: {} },
+  // rankLevel: lega per i win rate di AoE4 World ('' = tutte)
+  matchup: { civ: '', rankLevel: '', personal: {} },
   // Tier List: scheda aperta, modalità (rm_solo = 1v1, rm_2v2, rm_3v3, rm_4v4), lega ed età mostrata
   tierlist: { tab: 'civs', mode: 'rm_solo', rankLevel: '', age: 'feudal' },
   // Mappe: modalità e lega, mappe fuori pool visibili, ordinamento delle civiltà (delta | wr | share),
