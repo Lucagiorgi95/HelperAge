@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>HelperAGE – Guida all'uso</title>
+<link rel="stylesheet" href="guida.css">
+</head>
+<body>
+
+<!-- ============ COPERTINA ============ -->
+<section class="cover">
+  <div class="brand">
+    <svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z" fill="none" stroke="#d9b45f" stroke-width="1.2" stroke-linejoin="round"/><path d="M9.3 7.9v8.2M14.7 7.9v8.2M9.3 12h5.4" fill="none" stroke="#d9b45f" stroke-width="1.4" stroke-linecap="round"/></svg>
+    HelperAGE · Build coach
+  </div>
+  <h1>Guida<span>all'uso</span></h1>
+  <div class="sub">Con un approfondimento completo sulla lettura dello schermo</div>
+  <div class="rule"></div>
+  <div class="desc">Come preparare il gioco, calibrare le zone dell'HUD, regolare la lettura, creare le build con i tempi previsti e usare il pannello in partita, con suoni e voce.</div>
+  <img class="shot" src="img/pannello.png" alt="Il pannello in partita">
+  <div class="meta">
+    <b>HelperAGE <span data-version>1.8.0</span></b> · dicembre 2026<br>
+    Per Age of Empires IV su Windows (e Linux)<br>
+    Le immagini mostrano l'app vera con un HUD di esempio semplificato.
+  </div>
+</section>
+
+<!-- ============ INDICE ============ -->
+<section class="toc new-page">
+  <h1>Indice</h1>
+  <div class="row"><div class="n">1</div><div><b>Che cos'è HelperAGE</b><span>Cosa fa e come funziona, in breve</span></div></div>
+  <div class="row"><div class="n">2</div><div><b>Prima di iniziare</b><span>Installazione e aggiornamenti, modalità finestra, connessione, più monitor</span></div></div>
+  <div class="row"><div class="n">3</div><div><b>Avvio rapido</b><span>Dalla prima apertura alla prima partita in cinque passi</span></div></div>
+  <div class="row"><div class="n">4</div><div><b>Lettura schermo</b> <span class="tag deep" style="display:inline-block">Approfondimento</span><span>La guida completa alla calibrazione</span>
+    <div class="subs">
+      <div>4.1 Come funziona la lettura<br>4.2 Le otto zone<br>4.3 Passo 1 – Cattura lo schermo<br>4.4 Passo 2 – Disegna le zone<br>4.5 Passo 3 – Testa la lettura</div>
+      <div>4.6 La soglia di luminosità<br>4.7 Verifica in partita<br>4.8 Quando rifare la calibrazione<br>4.9 Problemi e soluzioni</div>
+    </div></div></div>
+  <div class="row"><div class="n">5</div><div><b>Le build</b><span>Gli step, il tempo previsto, ripasso, condivisione e importazione</span></div></div>
+  <div class="row"><div class="n">6</div><div><b>In partita: il pannello di gioco</b><span>Cosa mostra, anticipo e ritardo, scorciatoie, nuova partita</span></div></div>
+  <div class="row"><div class="n">7</div><div><b>Avvisi</b><span>Produzione villager, inattivi, risorse, case, cambio step, voce</span></div></div>
+  <div class="row"><div class="n">8</div><div><b>Impostazioni</b><span>Aggiornamenti, gioco, aspetto del pannello, scorciatoie</span></div></div>
+  <div class="row"><div class="n">9</div><div><b>Le altre schede</b><span>La tua civiltà e la tua lega; Matchup, Tier List, Counter, Team Builder, Mappe</span></div></div>
+  <div class="row"><div class="n">10</div><div><b>Regole, dati e Linux</b><span>Rispetto delle regole, dove sono salvati i dati, note per Linux</span></div></div>
+
+  <div class="news">
+    <h2>Novità della versione 1.8.0</h2>
+    <ul class="b">
+      <li><b>Tempo previsto degli step</b> (⏱): in partita il pannello ti dice se sei in anticipo o in ritardo sulla build, e il ripasso usa i tempi veri. <span class="ref">→ 5, 6</span></li>
+      <li><b>Zona Popolazione e avviso Case</b>: ti avvisa quando mancano pochi posti al limite di popolazione. <span class="ref">→ 4.2, 7</span></li>
+      <li><b>Soglia per singola zona</b>, regolabile nel risultato del test. <span class="ref">→ 4.6</span></li>
+      <li><b>Letture e avvisi più stabili</b>: le risorse si confermano anche mentre salgono e una lettura mancata non spegne né fa ripartire un avviso. <span class="ref">→ 4.1</span></li>
+      <li><b>Avvisi più precisi</b>: nessun avviso per la risorsa che la build ti fa accumulare; con la popolazione al limite parla l'avviso Case; la zona villager scarta la popolazione. <span class="ref">→ 4.4, 7</span></li>
+      <li><b>Una sola civiltà e una sola lega</b> per tutta l'app; <span class="ui">Usa in partita</span> imposta la civiltà della build. <span class="ref">→ 9</span></li>
+      <li><b>Schede di analisi solo con dati reali</b>: piano del matchup basato sui numeri, unità uniche nella Counter Matrix, Team Builder con indice misurato, Mappe senza disposizioni stimate. <span class="ref">→ 9</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ 1 ============ -->
+<section class="chapter">
+  <h1 class="ch"><span class="n">1</span>Che cos'è HelperAGE</h1>
+  <p class="lead">HelperAGE è un allenatore per gli ordini di costruzione (build) di Age of Empires IV. Mentre giochi mostra a sinistra un pannello trasparente con gli step della tua build e ti avvisa con suoni e voce.</p>
+  <p>Il pannello avanza da solo: HelperAGE legge alcuni numeri dell'HUD (villager, popolazione, orologio, risorse) e passa allo step successivo quando la condizione è raggiunta. Se la build ha i tempi previsti, ti dice anche se sei in anticipo o in ritardo. Gli avvisi scattano quando:</p>
+  <ul class="b">
+    <li>smetti di produrre villager (il numero non sale da un certo numero di secondi);</li>
+    <li>hai villager inattivi;</li>
+    <li>stai per raggiungere il limite di popolazione e serve una casa;</li>
+    <li>accumuli risorse senza spenderle (facoltativo), tranne quella che la build ti fa accumulare;</li>
+    <li>inizia un nuovo step della build.</li>
+  </ul>
+  <p>Oltre al coach in partita, l'app include schede di analisi con i dati di AoE4 World: Matchup, Tier List, Counter, Team Builder e Mappe.</p>
+  <h3>Come nasce un avviso: il percorso della lettura</h3>
+  <div class="flow">
+    <div><b>Schermo</b>Fotogramma del monitor del gioco</div><i>›</i>
+    <div><b>Zone</b>Ritaglio dei soli rettangoli calibrati</div><i>›</i>
+    <div><b>Bianco e nero</b>Ingrandimento e soglia di luminosità</div><i>›</i>
+    <div><b>Cifre</b>Riconoscimento del testo (solo 0–9, «:» e «/»)</div><i>›</i>
+    <div><b>Conferma</b>Valore accettato dopo due letture concordi</div><i>›</i>
+    <div><b>Coach</b>Avanza gli step e valuta gli avvisi</div><i>›</i>
+    <div class="last"><b>Pannello</b>Step, barra, anticipo, suoni e voce</div>
+  </div>
+  <p class="muted small">Tutto avviene sul tuo computer, ogni 1,5 secondi, solo mentre il gioco è in primo piano.</p>
+</section>
+
+<!-- ============ 2 ============ -->
+<section class="chapter">
+  <h1 class="ch"><span class="n">2</span>Prima di iniziare</h1>
+  <h3>Installazione</h3>
+  <p>Scarica <code>HelperAGE-x.y.z-setup.exe</code> dalla pagina delle Release su GitHub e installalo (per Linux c'è l'AppImage, capitolo 10). L'eseguibile non è firmato: al primo avvio Windows SmartScreen può mostrare un avviso; scegli <span class="ui">Ulteriori informazioni</span> → <span class="ui">Esegui comunque</span>. Dai sorgenti: <code>npm install</code> e poi <code>npm start</code>.</p>
+  <h3>Aggiornamenti</h3>
+  <p>L'app installata controlla da sola gli aggiornamenti all'avvio e ogni 4 ore e li scarica in background. Quando la nuova versione è pronta, <span class="ui">Riavvia ora</span> la installa subito, <span class="ui">Più tardi</span> la installa alla prossima chiusura dell'app (intanto nella barra laterale resta il pulsante <span class="ui">Riavvia e aggiorna</span>). In <span class="ui">Impostazioni → Aggiornamenti</span> vedi la versione installata e puoi controllare a mano.</p>
+  <h3>Imposta AoE4 in «Finestra senza bordi»</h3>
+  <p>In AoE4 apri <span class="ui">Impostazioni → Grafica → Modalità finestra</span> e scegli <b>Finestra senza bordi</b>.</p>
+  <div class="callout warn"><div class="t">Importante</div><p>Con lo schermo intero esclusivo nessun pannello può comparire sopra il gioco. È il primo controllo da fare se il pannello non si vede.</p></div>
+  <h3>Connessione a internet la prima volta</h3>
+  <p>La prima lettura scarica il modello di riconoscimento delle cifre in inglese (circa 10 MB). Dopo resta sul disco in <code>%APPDATA%\helperage\ocr-cache</code> e la lettura funziona anche senza rete.</p>
+  <h3>Più monitor</h3>
+  <p>Se il gioco non è sullo schermo principale, scegli quello giusto in <span class="ui">Impostazioni → Gioco → Schermo del gioco</span>. Sia la cattura per la calibrazione sia la lettura in partita usano quello schermo.</p>
+</section>
+
+<!-- ============ 3 ============ -->
+<section class="chapter">
+  <h1 class="ch"><span class="n">3</span>Avvio rapido</h1>
+  <ol class="steps">
+    <li><b>Prepara il gioco.</b> AoE4 in <b>Finestra senza bordi</b> (capitolo 2).</li>
+    <li><b>Avvia una partita</b> anche contro l'IA, e aspetta che l'HUD sia visibile.</li>
+    <li><b>Cattura lo schermo.</b> In HelperAGE apri <span class="ui">Lettura schermo</span>, premi <span class="ui">Cattura schermo</span> e torna al gioco entro 5 secondi.</li>
+    <li><b>Disegna e testa le zone.</b> Almeno <b>Numero villager</b> e <b>Villager inattivi</b>; se vuoi anche <b>Popolazione</b> (per l'avviso delle case), orologio e risorse. Premi <span class="ui">Testa lettura</span> e regola la soglia finché i valori sono giusti (capitolo 4).</li>
+    <li><b>Scegli la build.</b> Nella scheda <span class="ui">Build</span> scegli o crea una build e premi <span class="ui">Usa in partita</span>: la sua civiltà diventa anche la tua nelle schede di analisi. Torna al gioco: il pannello compare a sinistra.</li>
+  </ol>
+  <div class="callout tip"><div class="t">Consiglio</div><p>La calibrazione si fa una volta sola: le zone restano salvate. Va ripetuta solo se cambi risoluzione, monitor o disposizione dell'HUD (paragrafo 4.8).</p></div>
+</section>
+
+<!-- ============ 4 ============ -->
+<section class="chapter new-page">
+  <h1 class="ch"><span class="n">4</span>Lettura schermo</h1>
+  <p class="lead">Questa è la parte più importante della configurazione: dici a HelperAGE <b>dove</b> si trovano i numeri nell'HUD di AoE4. L'app legge solo quelle zone, niente altro.</p>
+  <figure class="frame">
+    <img src="img/lettura-schermo.jpg" alt="La scheda Lettura schermo">
+    <figcaption><b>La scheda Lettura schermo dopo una cattura.</b> In alto i tre passi (Cattura, Disegna, Testa) e la barra con Ritardo, Cattura schermo, Zoom e Testa lettura. A sinistra l'elenco delle zone (✓ = impostata), a destra il fermo immagine (qui con zoom 1×) con i rettangoli colorati: orologio in alto, villager, popolazione e risorse in basso a sinistra. La barra laterale è divisa in <i>In partita</i>, <i>Analisi e strategia</i> e <i>App</i>; in fondo le spie di stato e i valori letti dal vivo.</figcaption>
+  </figure>
+
+  <h2><span class="n">4.1</span>Come funziona la lettura</h2>
+  <ul class="b">
+    <li><b>Solo pixel.</b> HelperAGE guarda lo schermo come farebbe un occhio: nessun accesso alla memoria del gioco, nessuna modifica dei file, nessun input automatico.</li>
+    <li><b>Solo le zone che disegni.</b> Ritaglia i rettangoli calibrati, li ingrandisce, li trasforma in bianco e nero con la <b>soglia di luminosità</b> e riconosce le cifre. Accetta solo i caratteri 0–9, «:» e «/».</li>
+    <li><b>Ogni 1,5 secondi.</b> L'intervallo si cambia in <span class="ui">Impostazioni → Intervallo di lettura (ms)</span> (minimo 500 ms).</li>
+    <li><b>Solo con il gioco in primo piano.</b> Su Windows la lettura è attiva solo mentre il pannello è visibile sopra AoE4. Se passi a un'altra finestra si ferma e non consuma nulla; riparte quando torni al gioco. Anche nascondendo il pannello con <span class="keys"><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>O</kbd></span> lettura e avvisi si fermano.</li>
+    <li><b>Doppia conferma.</b> Un numero è accettato solo quando la lettura successiva lo conferma: villager, inattivi e popolazione devono essere letti <b>uguali due volte di fila</b>; per le risorse, che salgono a ogni deposito, bastano due letture vicine (al massimo 120 + 5% di differenza). Un singolo errore di lettura non fa avanzare la build. L'orologio è accettato subito.</li>
+    <li><b>Validità di 6 secondi.</b> Se una zona smette di essere leggibile (menu, caricamento), dopo 6 secondi il suo valore viene considerato sconosciuto.</li>
+    <li><b>Avvisi stabili.</b> Una lettura mancata per un attimo non spegne un avviso e non fa ripartire da zero le attese: un avviso si spegne da solo solo se la sua zona resta illeggibile per 15 secondi.</li>
+    <li><b>Leggera.</b> Se un ritaglio è identico alla lettura precedente, il risultato viene riusato senza rifare il riconoscimento.</li>
+    <li><b>Non legge sé stessa.</b> Il pannello di HelperAGE è escluso dalle catture (opzione <span class="ui">Nascondi l'overlay da screenshot e streaming</span>, attiva di serie).</li>
+  </ul>
+
+  <h2><span class="n">4.2</span>Le otto zone</h2>
+  <table class="t">
+    <tr><th style="width:24%">Zona</th><th style="width:16%">Serve?</th><th style="width:27%">Cosa racchiudere</th><th>A cosa serve</th></tr>
+    <tr><td><span class="dot" style="background:#4fbf83"></span>Numero villager</td><td><span class="tag rec">Consigliata</span></td><td>Il contatore dei villager, non la popolazione</td><td>Step «Villager ≥», avviso di produzione, avvio del timer, riconoscimento di una nuova partita</td></tr>
+    <tr><td><span class="dot" style="background:#e0625b"></span>Villager inattivi</td><td><span class="tag rec">Consigliata</span></td><td>Il numero sull'icona dei villager inattivi</td><td>Avviso villager inattivi</td></tr>
+    <tr><td><span class="dot" style="background:#c58be0"></span>Popolazione <span class="tag new">Nuova</span></td><td><span class="tag opt">Facoltativa</span></td><td>Il contatore della popolazione con il limite (es. «17/20»)</td><td>Avviso case; con la popolazione al limite l'avviso di produzione tace</td></tr>
+    <tr><td><span class="dot" style="background:#5aa9e0"></span>Orologio partita</td><td><span class="tag opt">Facoltativa</span></td><td>Il timer della partita (m:ss)</td><td>Step «Tempo ≥» allineati all'orologio vero del gioco; riconoscimento di una nuova partita</td></tr>
+    <tr><td><span class="dot" style="background:#e8a65a"></span>Cibo <span class="dot" style="background:#b07e4c;margin-left:4pt"></span>Legno<br><span class="dot" style="background:#e6d35a"></span>Oro <span class="dot" style="background:#a9adb8;margin-left:4pt"></span>Pietra</td><td><span class="tag opt">Facoltative</span></td><td>La quantità di ciascuna risorsa</td><td>Step «Cibo ≥», «Legno ≥»… e avviso risorse accumulate</td></tr>
+  </table>
+  <div class="callout info"><div class="t">Senza alcune zone</div>
+    <ul class="b">
+      <li>Se mancano <b>Numero villager</b> o <b>Villager inattivi</b>, il pannello in gioco lo segnala: «Zone non calibrate… Apri HelperAGE → Lettura schermo».</li>
+      <li>Senza <b>orologio</b> il tempo è contato da un timer interno, che parte quando l'HUD diventa leggibile (o all'avvio del gioco se manca anche la zona villager). Puoi riallinearlo con <span class="ui">Nuova partita</span> o <span class="keys"><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>R</kbd></span>.</li>
+      <li>Senza <b>Popolazione</b> non c'è l'avviso delle case.</li>
+      <li>Uno step con una condizione su una zona non calibrata non avanza da solo: usa la condizione <b>Manuale</b>.</li>
+    </ul>
+  </div>
+
+  <h2><span class="n">4.3</span>Passo 1 – Cattura lo schermo</h2>
+  <ol class="steps">
+    <li>Avvia una partita (anche contro l'IA) e aspetta che l'HUD sia visibile.</li>
+    <li>In HelperAGE apri <span class="ui">Lettura schermo</span> e scegli il <b>Ritardo</b>: nessuno, 3 s, <b>5 s</b> (predefinito) o 10 s.</li>
+    <li>Premi <span class="ui">Cattura schermo</span>. HelperAGE si riduce a icona: <b>passa al gioco</b> prima che scada il ritardo.</li>
+    <li>Allo scadere l'app cattura lo schermo e torna in primo piano. Accanto ai pulsanti compare «Catturato 1920×1080» (la risoluzione del tuo schermo).</li>
+  </ol>
+  <div class="callout tip"><div class="t">Scegli bene il momento</div><p>Cattura quando i numeri sono ben visibili, meglio se hai <b>almeno un villager inattivo</b> (così il numero sull'icona compare) e risorse con <b>due o tre cifre</b>. Puoi ripetere la cattura quante volte vuoi: le zone già disegnate restano.</p></div>
+
+  <h2><span class="n">4.4</span>Passo 2 – Disegna le zone</h2>
+  <div class="side">
+    <figure>
+      <img src="img/zoom-economia.jpg" alt="Zoom sul pannello dell'economia">
+      <figcaption><b>Zoom 3×</b> sul pannello dell'economia: ogni rettangolo racchiude solo il numero, con spazio a destra per le cifre in più. I numeri dei villager per risorsa (9, 4, 3, 0) restano fuori.</figcaption>
+    </figure>
+    <div>
+      <ol class="steps">
+        <li>Nell'elenco a sinistra <b>clicca la voce</b> da disegnare (per esempio «Numero villager»): viene evidenziata.</li>
+        <li><b>Trascina un rettangolo</b> sul fermo immagine, attorno al numero. Al rilascio la zona è salvata (✓) e la selezione passa da sola alla prossima voce «da fare».</li>
+        <li>Usa lo <b>Zoom</b> (1×–4×, predefinito 2×) per essere preciso: con lo zoom la vista scende in basso a sinistra, dove si trova l'economia.</li>
+        <li>Per rifare una zona selezionala e ridisegnala; con ✕ la elimini.</li>
+      </ol>
+      <p class="muted small">Le modifiche si salvano subito, non c'è un pulsante «Salva». I rettangoli di pochi pixel vengono ignorati.</p>
+    </div>
+  </div>
+  <h3>Le quattro regole del rettangolo perfetto</h3>
+  <ol class="n">
+    <li><b>Solo il numero.</b> Niente icone, bordi o altri numeri vicini.</li>
+    <li><b>Spazio per le cifre in più.</b> I villager passano da 2 a 3 cifre, le risorse arrivano a 4 cifre o più: allarga il rettangolo nella direzione in cui il numero cresce.</li>
+    <li><b>Stretto in altezza.</b> Poco margine sopra e sotto le cifre.</li>
+    <li><b>Il contatore giusto.</b> Nella zona <b>Numero villager</b> metti solo il contatore dei villager: la popolazione («17/20») conta anche i soldati e ha la sua zona. Se la zona dei villager legge un numero con la «/», il test lo segnala con «è la popolazione» e il valore non viene usato.</li>
+  </ol>
+  <div class="callout warn"><div class="t">Attenzione ai numeri vicini</div><p>Durante la lettura gli spazi vengono ignorati: se nel rettangolo del cibo entra anche il numero dei villager su quella risorsa, «385» e «9» diventano <b>3859</b>. Se in una zona leggi valori assurdi, è quasi sempre questo.</p></div>
+
+  <h2><span class="n">4.5</span>Passo 3 – Testa la lettura</h2>
+  <p>Premi <span class="ui">Testa lettura</span>. La prima volta compare «Lettura in corso (la prima volta scarica il modello OCR)…» e serve la connessione a internet. Per ogni zona appare una scheda:</p>
+  <figure>
+    <img src="img/test-lettura.jpg" alt="Risultati del test di lettura">
+    <figcaption><b>Risultati di un test vero</b> (motore di lettura dell'app sull'HUD di esempio). In ogni scheda: a sinistra il <b>ritaglio</b> originale, a destra l'<b>immagine elaborata</b> che il riconoscimento legge davvero; sotto il valore interpretato, il testo grezzo e il cursore <b>Soglia</b> della zona (paragrafo 4.6). Una scheda rossa «non letto» indica che non è stata trovata nessuna cifra.</figcaption>
+  </figure>
+  <ul class="b">
+    <li><b>Tutto verde con i valori giusti?</b> Hai finito: passa alla scheda Build.</li>
+    <li><b>Il test usa l'ultima cattura.</b> Dopo aver cambiato soglia o zone basta premere di nuovo <span class="ui">Testa lettura</span>; per provare un'altra situazione del gioco rifai la cattura.</li>
+    <li><b>Cifre isolate.</b> Un numero di una sola cifra (come lo «0» della pietra) è il più difficile da riconoscere. Se dà «non letto», in partita non è grave: uno step aspetta finché il valore viene letto, non avanza per errore. Ricontrolla quando la risorsa ha due o tre cifre.</li>
+    <li><b>Villager inattivi.</b> Quando non ci sono inattivi l'icona non mostra numeri, quindi una zona senza cifre vale <b>0</b>. Per questo una zona inattivi disegnata nel posto sbagliato segna sempre 0 senza errori: verificala in un momento con villager inattivi.</li>
+  </ul>
+
+  <h2><span class="n">4.6</span>La soglia di luminosità</h2>
+  <p>Nella scheda <span class="ui">Lettura schermo</span>, sotto l'elenco delle zone, trovi due controlli generali: <b>Soglia di luminosità</b> (da 40 a 240, predefinita 150) e <b>Testo chiaro su sfondo scuro</b> (attivo, adatto all'HUD di AoE4). Con il testo chiaro, ogni pixel più luminoso della soglia diventa nero («inchiostro»), tutto il resto bianco.</p>
+  <p><b>L'obiettivo:</b> nell'immagine elaborata le cifre devono risultare <b>nere, piene e pulite su fondo bianco</b>.</p>
+  <div class="strip">
+    <div><img src="img/soglia-ritaglio.png" alt=""><b>Ritaglio originale</b>Cifre chiare su fondo scuro con trama</div>
+    <div><img src="img/soglia-60.png" alt=""><b class="bad">Soglia 60: troppo bassa</b>Anche la trama dello sfondo diventa nera: macchie attorno alle cifre</div>
+    <div><img src="img/soglia-150.png" alt=""><b class="ok">Soglia 150: giusta</b>Cifre piene e pulite: lettura sicura</div>
+    <div><img src="img/soglia-220.png" alt=""><b class="bad">Soglia 220: troppo alta</b>Restano solo i contorni: cifre vuote o spezzate</div>
+  </div>
+  <p class="muted small">Elaborazioni reali dell'app sulla zona «Cibo» di un HUD di esempio.</p>
+  <table class="t">
+    <tr><th style="width:42%">Cosa vedi nell'immagine elaborata</th><th>Cosa fare</th></tr>
+    <tr><td>Macchie o puntini neri attorno alle cifre</td><td><b>Alza</b> la soglia (es. da 150 a 170)</td></tr>
+    <tr><td>Cifre sottili, vuote, spezzate o mancanti</td><td><b>Abbassa</b> la soglia (es. da 150 a 130)</td></tr>
+    <tr><td>Tutto nero o tutto bianco</td><td>Controlla l'opzione <b>Testo chiaro su sfondo scuro</b>, poi la soglia</td></tr>
+  </table>
+  <h3>Soglia per singola zona <span class="tag new">Nuovo</span></h3>
+  <p>La soglia generale vale per tutte le zone. Se ne sbaglia una sola (per esempio l'orologio, che ha un fondo diverso da quello delle risorse), sposta il cursore <b>Soglia</b> nella sua scheda del test: al rilascio la soglia della zona si salva e la lettura si ripete subito. Il pulsante <span class="ui">generale</span> la riporta alla soglia generale.</p>
+  <div class="callout tip"><div class="t">Prima la soglia generale, poi le zone</div><p>Cerca il valore generale che funziona per quasi tutte le zone, a passi di 10–20, premendo <span class="ui">Testa lettura</span> dopo ogni modifica; poi correggi solo le zone che sbagliano ancora. Disattiva «Testo chiaro su sfondo scuro» solo se i numeri sono scuri su fondo chiaro.</p></div>
+
+  <h2><span class="n">4.7</span>Verifica in partita</h2>
+  <div class="side narrow">
+    <figure><img src="img/spie.png" alt="Spie e valori letti nella barra laterale"></figure>
+    <div>
+      <p>In basso nella barra laterale di HelperAGE trovi tre spie:</p>
+      <ul class="b">
+        <li><b>Gioco</b>: «AoE4 in primo piano», «AoE4 aperto (in background)» o «Gioco non aperto».</li>
+        <li><b>Overlay</b>: «Overlay visibile» o «Overlay nascosto».</li>
+        <li><b>Lettura</b>: <i>inattivo</i> (gioco non in primo piano), <i>caricamento…</i> (preparazione del modello), <i>pronto</i> (verde), <i>errore</i> (rosso, con il messaggio sotto le spie).</li>
+      </ul>
+      <p>Sotto, i riquadri <b>Tempo</b>, <b>Step</b>, <b>Villager</b> e <b>Inattivi</b> (rosso se maggiore di zero) mostrano i valori letti dal vivo. Gli stessi valori, con popolazione e risorse, compaiono nella riga in alto del pannello in gioco.</p>
+      <p class="muted small">Un numero nuovo compare dopo due letture concordi, cioè dopo circa 3 secondi. Se un valore resta «—», la sua zona non viene letta: torna al test.</p>
+    </div>
+  </div>
+
+  <h2><span class="n">4.8</span>Quando rifare la calibrazione</h2>
+  <p>Le zone sono salvate in <b>proporzione allo schermo</b> (percentuali di larghezza e altezza), non in pixel. Rifai cattura e test quando:</p>
+  <ul class="b">
+    <li>cambi la risoluzione del gioco o il monitor;</li>
+    <li>cambi la scala dell'interfaccia o la disposizione dell'HUD nelle impostazioni di AoE4;</li>
+    <li>un aggiornamento del gioco sposta o ridisegna l'HUD;</li>
+    <li>cambi luminosità, gamma o HDR (in questo caso basta rivedere le soglie).</li>
+  </ul>
+
+  <h2><span class="n">4.9</span>Problemi e soluzioni</h2>
+  <table class="t">
+    <tr><th style="width:36%">Problema</th><th>Soluzione</th></tr>
+    <tr><td>La cattura mostra il desktop o HelperAGE invece del gioco</td><td>Aumenta il <b>Ritardo</b> (10 s) e passa al gioco subito dopo aver premuto Cattura schermo.</td></tr>
+    <tr><td>Cattura dello schermo sbagliato</td><td><span class="ui">Impostazioni → Gioco → Schermo del gioco</span>: scegli il monitor di AoE4.</td></tr>
+    <tr><td>Cattura nera o pannello invisibile in partita</td><td>AoE4 è in schermo intero esclusivo: passa a <b>Finestra senza bordi</b>.</td></tr>
+    <tr><td>Una zona dà «non letto»</td><td>Rettangolo troppo largo o con icone dentro: stringilo sul numero. Poi prova la soglia della zona. Se è una cifra sola, ricontrolla quando il numero ne ha di più.</td></tr>
+    <tr><td>Sbaglia una sola zona</td><td>Regola la soglia di quella zona nella sua scheda del test (paragrafo 4.6), senza toccare quella generale.</td></tr>
+    <tr><td>La zona Numero villager dà «è la popolazione»</td><td>Il rettangolo prende il contatore della popolazione: ridisegnalo sul solo contatore dei villager e disegna la popolazione nella zona <b>Popolazione</b>.</td></tr>
+    <tr><td>Valori enormi o con cifre in più (3859 invece di 385)</td><td>Nel rettangolo entra un altro numero: ridisegnalo escludendolo.</td></tr>
+    <tr><td>Cifre scambiate (8 e 3, 1 e 7…)</td><td>Regola la soglia guardando l'immagine elaborata; stringi il rettangolo in altezza.</td></tr>
+    <tr><td>Villager inattivi sempre a 0</td><td>La zona non è sul numero: ridisegnala con almeno un villager inattivo visibile e testa.</td></tr>
+    <tr><td>Nessun avviso delle case</td><td>Serve la zona Popolazione letta come «17/20» e l'avviso acceso; tace quando il limite è già 200.</td></tr>
+    <tr><td>Spia Lettura in «errore» al primo uso</td><td>Il modello di lettura non è stato scaricato: controlla la connessione e riprova.</td></tr>
+    <tr><td>I valori non si aggiornano in partita</td><td>Il gioco deve essere in primo piano e il pannello visibile (<span class="keys"><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>O</kbd></span>). Controlla le spie nella barra laterale.</td></tr>
+    <tr><td>Gli step non avanzano da soli</td><td>Serve la zona della condizione (villager, orologio o risorsa) letta correttamente; altrimenti usa step Manuali.</td></tr>
+    <tr><td>Con OBS il pannello copre i numeri</td><td>Se hai disattivato «Nascondi l'overlay da screenshot e streaming», sposta il pannello lontano dalle zone (<span class="ui">Impostazioni → Overlay: posizione e aspetto</span>).</td></tr>
+    <tr><td>La build riparte dallo step 1 a metà partita</td><td>Il riconoscimento della nuova partita ha frainteso una lettura: controlla la zona orologio o disattiva «Riparti dallo step 1 quando inizia una nuova partita».</td></tr>
+  </table>
+</section>
+
+<!-- ============ 5 ============ -->
+<section class="chapter">
+  <h1 class="ch"><span class="n">5</span>Le build</h1>
+  <figure class="frame">
+    <img src="img/build.jpg" alt="La scheda Build">
+    <figcaption><b>La scheda Build.</b> A sinistra l'elenco con ricerca, <span class="ui">+ Nuova</span>, <span class="ui">Incolla build</span> e <span class="ui">Importa file…</span>; la build in uso ha l'etichetta ATTIVA. A destra l'editor: nome, azioni, civiltà (dall'elenco delle civiltà del gioco), obiettivo villager, note e la sequenza degli step, ognuno con il suo tempo previsto ⏱.</figcaption>
+  </figure>
+  <h3>Gli step</h3>
+  <p>Ogni step ha una <b>condizione</b>, un <b>testo</b>, la <b>distribuzione dei villager</b> (cibo, legno, oro, pietra e costruzione, con il totale a destra) e, facoltativo, il <b>tempo previsto</b> ⏱. Con i pulsanti ▲ ▼ + ✕ sposti lo step, ne inserisci uno sotto o lo elimini.</p>
+  <table class="t keep">
+    <tr><th style="width:26%">Condizione</th><th style="width:22%">Valore</th><th>Lo step si attiva quando…</th></tr>
+    <tr><td>Villager ≥</td><td>numero</td><td>il numero di villager letto raggiunge il valore</td></tr>
+    <tr><td>Tempo ≥</td><td>m:ss (es. 4:30)</td><td>il tempo di partita raggiunge il valore (orologio letto o timer interno)</td></tr>
+    <tr><td>Cibo / Legno / Oro / Pietra ≥</td><td>quantità</td><td>la risorsa letta raggiunge il valore</td></tr>
+    <tr><td>Manuale</td><td>—</td><td>premi la scorciatoia dello step successivo</td></tr>
+  </table>
+  <p>Se più condizioni sono già soddisfatte, la build salta avanti fino allo step giusto. L'<b>Obiettivo villager</b> (predefinito 100) è il numero oltre il quale l'avviso di produzione tace.</p>
+  <h3>Il tempo previsto ⏱ <span class="tag new">Nuovo</span></h3>
+  <p>Accanto alla condizione degli step non a tempo c'è il campo ⏱ (m:ss, facoltativo): l'orario a cui la guida raggiunge quello step. Non decide quando lo step scatta, che dipende sempre dalla condizione: serve a confrontarti con la build. In partita il pannello mostra se sei in anticipo o in ritardo (capitolo 6) e il ripasso usa questi tempi. Un valore scritto male viene segnato in rosso. Le build importate portano già l'orario della guida.</p>
+  <h3>Azioni dell'editor</h3>
+  <ul class="b">
+    <li><span class="ui">Usa in partita</span> rende attiva la build (diventa «✓ In uso in partita»). Se la civiltà della build è una di quelle del gioco, diventa anche <b>la tua civiltà</b> in Matchup, Tier List, Counter e Mappe (capitolo 9).</li>
+    <li><span class="ui">🎓 Ripassa</span> apre il ripasso pre-partita: <b>Scorrimento</b> (la build avanza su un orologio simulato da 1× a 20×, con timeline cliccabile e voce facoltativa; tasti <kbd>←</kbd> <kbd>→</kbd> e <kbd>Spazio</kbd>) e <b>Quiz</b> (vedi la condizione, scopri la risposta con <kbd>Spazio</kbd>, segna <kbd>1</kbd> lo sapevo o <kbd>2</kbd> da ripassare; alla fine un punteggio e il ripasso dei soli errori). I tempi sono quelli previsti dalla build; solo gli step senza tempo previsto vengono stimati (circa 20 s per villager a partire da 6), e il ripasso ti dice quanti sono.</li>
+    <li><span class="ui">🔗 Condividi</span> trasforma la build, tempi compresi, in un codice <code>HAGE1-…</code> da incollare su Discord, Reddit o in chat.</li>
+    <li><span class="ui">Duplica</span> e <span class="ui">Elimina</span>.</li>
+  </ul>
+  <h3>Importare build</h3>
+  <p><span class="ui">📥 Incolla build</span> accetta un codice <code>HAGE1-…</code> e mostra un'anteprima prima di aggiungerlo. Sia Incolla build sia <span class="ui">Importa file…</span> accettano anche il JSON esportato da questi siti:</p>
+  <ul class="b">
+    <li><b>aoe4guides.com</b> (lo stesso formato di RTS Overlay): il numero di villager diventa la condizione «Villager ≥» (oppure il tempo, se il numero non sale; serve la zona Orologio) e l'orario della guida diventa il tempo previsto ⏱; le risorse diventano la distribuzione e le icone nelle note diventano testo leggibile.</li>
+    <li><b>aoe4guide.it</b>: le guide non hanno il numero di villager, quindi gli step avanzano con l'orologio (serve la zona Orologio); uno step senza un orario nuovo diventa manuale.</li>
+  </ul>
+</section>
+
+<!-- ============ 6 ============ -->
+<section class="chapter">
+  <h1 class="ch"><span class="n">6</span>In partita: il pannello di gioco</h1>
+  <div class="side narrow" style="grid-template-columns:62mm 1fr">
+    <figure><img src="img/pannello.png" alt="Il pannello in partita"></figure>
+    <div>
+      <p>Con <span class="ui">Mostra automaticamente con il gioco aperto</span> attivo, il pannello compare a sinistra appena AoE4 è in primo piano e sparisce quando passi a un'altra finestra. È trasparente ai clic: non interferisce con il gioco. Dall'alto in basso:</p>
+      <ol class="n">
+        <li><b>Nome della build</b> e <b>orologio</b> di partita.</li>
+        <li><b>Valori letti</b>: villager / obiettivo, inattivi (in rosso se più di zero), popolazione 🏠 (in rosso quando mancano pochi posti), risorse.</li>
+        <li><b>Avvisi attivi</b> in rosso (qui: villager inattivi e una casa da costruire).</li>
+        <li><b>Step attuale</b>: numero, <b>anticipo o ritardo</b> ⏱, condizione, testo, distribuzione dei villager e <b>barra</b> verso lo step successivo (qui 16 / 17 villager).</li>
+        <li><b>«Poi»</b>: lo step successivo, sempre visibile.</li>
+        <li>Gli <b>step ancora dopo</b> (quanti, si sceglie in Impostazioni).</li>
+        <li>In fondo, le <b>scorciatoie</b>.</li>
+      </ol>
+      <p>Quando inizia un nuovo step il pannello lampeggia, suona e, se attivo, legge lo step ad alta voce.</p>
+    </div>
+  </div>
+  <h3>Anticipo e ritardo ⏱ <span class="tag new">Nuovo</span></h3>
+  <p>Se la build ha i tempi previsti, accanto al numero dello step compare <b>⏱ in tempo</b> (entro 5 secondi), <b>⏱ −0:15</b> su fondo verde se sei in anticipo o <b>⏱ +0:27</b> su fondo rosso se sei in ritardo. Il valore è lo scarto con cui hai raggiunto lo step attuale; se lo step successivo tarda più di 10 secondi oltre il suo tempo previsto, il ritardo cresce dal vivo. Nell'immagine il 17° villager era previsto a 3:40 e sono le 4:07: +0:27. Gli step a tempo scattano con l'orologio, quindi non contano.</p>
+  <h3>Scorciatoie (modificabili)</h3>
+  <table class="t keep">
+    <tr><th style="width:46%">Azione</th><th>Tasti predefiniti</th></tr>
+    <tr><td>Step successivo</td><td><span class="keys"><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>→</kbd></span></td></tr>
+    <tr><td>Step precedente</td><td><span class="keys"><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>←</kbd></span> <span class="muted small">(sospende l'avanzamento automatico per 20 s)</span></td></tr>
+    <tr><td>Mostra / nascondi il pannello</td><td><span class="keys"><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>O</kbd></span></td></tr>
+    <tr><td>Nuova partita (build dallo step 1, timer e avvisi azzerati)</td><td><span class="keys"><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>R</kbd></span></td></tr>
+  </table>
+  <h3>Nuova partita</h3>
+  <p>Con <span class="ui">Riparti dallo step 1 quando inizia una nuova partita</span> attivo, HelperAGE riconosce da solo l'inizio di una partita e riparte dallo step 1, con l'avviso «Nuova partita: build ripartita dallo step 1». Lo capisce in due modi, ognuno confermato da due letture di fila:</p>
+  <ul class="b">
+    <li>l'<b>orologio</b> torna sotto 0:45 dopo essere stato avanti di almeno 30 secondi;</li>
+    <li>l'<b>HUD</b> sparisce per più di 15 secondi (fine partita, menu) e ricompare con 8 villager o meno.</li>
+  </ul>
+  <p>In alternativa usa il pulsante <span class="ui">🔄 Nuova partita</span> nella barra laterale o <span class="keys"><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>R</kbd></span>.</p>
+</section>
+
+<!-- ============ 7 ============ -->
+<section class="chapter">
+  <h1 class="ch"><span class="n">7</span>Avvisi</h1>
+  <p>Nella scheda <span class="ui">Avvisi</span> ogni avviso si accende o spegne con l'interruttore in alto a destra della sua scheda. Gli avvisi suonano solo quando il pannello è visibile sopra il gioco.</p>
+  <table class="t">
+    <tr><th style="width:19%">Avviso</th><th style="width:25%">Impostazioni (predefinite)</th><th>Note</th></tr>
+    <tr><td>Produzione villager</td><td>dopo 28 s senza nuovi villager</td><td>Un villager richiede circa 20 s: con 28 s l'avviso scatta se il centro città resta fermo. Serve la zona «Numero villager»; tace oltre l'obiettivo villager e con la popolazione al limite. Si ripete ogni 25 s al massimo, il tempo perché il villager in coda esca.</td></tr>
+    <tr><td>Villager inattivi</td><td>tolleranza 3 s</td><td>Serve la zona «Villager inattivi».</td></tr>
+    <tr><td>Risorse accumulate</td><td>spento; soglia 600, da almeno 25 s</td><td>Servono le zone delle risorse. Avvisa per ogni risorsa che resta sopra la soglia, tranne quella che lo step successivo ti fa accumulare (es. «Cibo ≥ 800» per l'età).</td></tr>
+    <tr><td>Case <span class="tag new">Nuovo</span></td><td>acceso; quando mancano 4 posti o meno</td><td>Serve la zona «Popolazione». Si ripete ogni 30 s al massimo, il tempo di costruire una casa; tace quando il limite è già 200. Con la popolazione al limite sostituisce l'avviso dei villager.</td></tr>
+    <tr><td>Cambio step</td><td>acceso; voce attiva</td><td>Suono e lampeggio del pannello; con «Leggi lo step ad alta voce» lo step viene letto.</td></tr>
+    <tr><td>Suoni e voce</td><td>volume 0,7; ripeti ogni 12 s; voce sintetica; lingua it-IT</td><td>Un avviso ancora attivo si ripete all'intervallo scelto. I pulsanti di prova fanno suonare ogni avviso, case comprese.</td></tr>
+  </table>
+  <div class="side" style="grid-template-columns:78mm 1fr">
+    <figure><img src="img/avviso-case.png" alt="La scheda dell'avviso Case"></figure>
+    <p class="muted small" style="margin-top:4pt"><b style="color:#30343b">La scheda Case.</b> Il numero di posti liberi sotto cui scatta l'avviso si sceglie qui. Esempio: con la popolazione a 17/20 mancano 3 posti, quindi il pannello mostra «Costruisci una casa: popolazione 17/20»; a 20/20 diventa «Popolazione al limite (20/20): costruisci una casa!».</p>
+  </div>
+</section>
+
+<!-- ============ 8 ============ -->
+<section class="chapter new-page">
+  <h1 class="ch"><span class="n">8</span>Impostazioni</h1>
+  <div class="cols">
+    <div>
+      <h3 style="margin-top:0">Aggiornamenti</h3>
+      <ul class="b">
+        <li><b>Versione installata</b> e stato del controllo.</li>
+        <li><b>Controlla aggiornamenti</b> e, quando una versione è pronta, <b>Aggiorna ora</b> (capitolo 2).</li>
+      </ul>
+      <h3>Gioco</h3>
+      <ul class="b">
+        <li><b>Processi da rilevare</b>: di serie <code>RelicCardinal.exe</code> (Steam e Xbox).</li>
+        <li><b>Schermo del gioco</b>: il monitor da catturare e leggere.</li>
+        <li><b>Intervallo di lettura</b>: 1500 ms; minimo 500.</li>
+        <li><b>Riparti dallo step 1 quando inizia una nuova partita</b> (capitolo 6).</li>
+      </ul>
+      <h3>Overlay: comportamento</h3>
+      <ul class="b">
+        <li><b>Mostra automaticamente con il gioco aperto</b>.</li>
+        <li><b>Nascondi l'overlay da screenshot e streaming</b>: così la lettura non vede il pannello. Se lo disattivi per mostrarlo su OBS, il pannello non deve coprire le zone.</li>
+        <li><b>Step successivi mostrati</b>: 3.</li>
+      </ul>
+    </div>
+    <div>
+      <h3 style="margin-top:0">Overlay: posizione e aspetto</h3>
+      <ul class="b">
+        <li>Distanza dal bordo sinistro e dall'alto, larghezza e altezza in pixel (di serie 12, 110, 340 × 560).</li>
+        <li>Opacità dello sfondo e dimensione del testo.</li>
+      </ul>
+      <h3>Scorciatoie globali</h3>
+      <ul class="b">
+        <li>Formato: <code>Control+Alt+Right</code>, <code>F9</code>, <code>Shift+F10</code>.</li>
+        <li>Scegli tasti che non usi in AoE4. Se una combinazione è già occupata da un altro programma, l'errore compare sotto le spie nella barra laterale.</li>
+      </ul>
+      <p class="muted small">Soglia di luminosità e zone si regolano nella scheda Lettura schermo (capitolo 4), gli avvisi nella scheda Avvisi (capitolo 7).</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 9 ============ -->
+<section class="chapter">
+  <h1 class="ch"><span class="n">9</span>Le altre schede</h1>
+  <p>Queste schede usano le statistiche pubbliche di <b>AoE4 World</b>, salvate per 24 ore e aggiornabili con «Aggiorna» (al massimo ogni 10 minuti). Non servono per il coach in partita. Mostrano solo dati misurati: con poche partite un win rate si avvicina al 50%, così un caso fortunato non sembra un vantaggio.</p>
+  <div class="callout info"><div class="t">La tua civiltà e la tua lega</div><p>Sono una scelta sola per tutta l'app: cambiandole in Matchup, Tier List, Counter o Mappe cambiano ovunque. <span class="ui">Usa in partita</span> su una build imposta la civiltà della build (capitolo 5).</p></div>
+  <table class="t">
+    <tr><th style="width:17%">Scheda</th><th>A cosa serve</th></tr>
+    <tr><td>Matchup</td><td>La tua civiltà al centro, i rivali in orbita secondo il win rate reale in classificata 1v1: più sono vicini, più il duello è duro. Clicca un rivale per il piano: in quale fase vince di più ciascuna civiltà e quanto dura di solito il matchup, con i numeri da cui nasce ogni frase. Da lì apri la Counter Matrix con le due civiltà già scelte. Puoi correggere la fascia con la tua valutazione e scrivere note.</td></tr>
+    <tr><td>Tier List</td><td>Civiltà, Età e Storia: la meta attuale per modalità e lega, la forza per fase di gioco e come è cambiato il win rate nelle ultime patch.</td></tr>
+    <tr><td>Counter</td><td>Chi contrasta chi tra le unità terrestri, con statistiche e regole di combattimento del gioco; dalla composizione nemica ricava le risposte migliori. Le <b>unità uniche</b> delle due civiltà sono valutate con lo stesso motore: la media degli scontri, contro chi rendono e da cosa soffrono. Non considera tecnologie del fabbro, abilità, attacchi in ritirata (kiting) e unità di supporto.</td></tr>
+    <tr><td>Team Builder</td><td>Le civiltà che si abbinano meglio in 2v2, 3v3 e 4v4. L'indice di squadra usa solo dati misurati: la forza nella modalità più la sinergia delle coppie. Il ruolo (Fianco o Tasca) è una stima a parte, usata per disporre le civiltà nelle posizioni. Mappa facoltativa.</td></tr>
+    <tr><td>Mappe</td><td>Il pool classificato di ogni modalità: dove rende la tua civiltà (mappe migliori e peggiori), le civiltà favorite da ogni mappa, la scheda della mappa con partite e durata mediana, e le tue note. Le mappe di AoE4 si generano a caso a ogni partita, quindi la pagina non mostra disposizioni stimate delle risorse.</td></tr>
+  </table>
+</section>
+
+<!-- ============ 10 ============ -->
+<section class="chapter new-page">
+  <h1 class="ch"><span class="n">10</span>Regole, dati e Linux</h1>
+  <h3 style="margin-top:0">Rispetto delle regole</h3>
+  <ul class="b">
+    <li><b>Solo lettura dei pixel dello schermo</b>: nessun accesso alla memoria del gioco, nessuna modifica dei file, nessuna libreria iniettata.</li>
+    <li><b>Nessun input automatico</b>: l'app non clicca e non preme tasti nel gioco; le scorciatoie sono registrate solo per HelperAGE.</li>
+    <li>Gratuita, senza pubblicità e senza raccolta di dati. Connessioni: le statistiche pubbliche di AoE4 World, il controllo degli aggiornamenti su GitHub e, la prima volta, il modello di lettura. Non invia dati su di te.</li>
+  </ul>
+  <div class="callout warn"><div class="t">Partite classificate</div><p>Gli strumenti di questo tipo sono diffusi nella community, ma le politiche di Relic e Microsoft possono cambiare: controllale prima di usare l'app nelle partite classificate.</p></div>
+  <h3>Dove sono i tuoi dati</h3>
+  <ul class="b">
+    <li>Impostazioni, zone calibrate, soglie e build: <code>%APPDATA%\helperage\helperage.json</code>.</li>
+    <li>Modello di lettura: <code>%APPDATA%\helperage\ocr-cache</code>.</li>
+    <li>Statistiche di AoE4 World (cache di 24 ore): <code>%APPDATA%\helperage\aoe4world-cache.json</code>.</li>
+    <li>Le build si esportano come file JSON o come codice di condivisione.</li>
+  </ul>
+  <h3>Linux</h3>
+  <ul class="b">
+    <li>Scarica <code>HelperAGE-x.y.z-linux-x86_64.AppImage</code>, rendila eseguibile (<code>chmod +x</code>) e avviala.</li>
+    <li>AoE4 gira con Steam/Proton; HelperAGE lo riconosce cercando <code>RelicCardinal.exe</code> tra i processi.</li>
+    <li>Il pannello è <b>sempre attivo</b>, anche con il gioco chiuso o in secondo piano: lo spegni e riaccendi con <span class="keys"><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>O</kbd></span> o con il pulsante nell'app.</li>
+    <li>Funziona al meglio in una sessione <b>X11</b>. Su Wayland la cattura passa dal portale di sistema (può chiedere il permesso) e le scorciatoie globali possono non funzionare: usa il pulsante nell'app.</li>
+    <li>Il pannello trasparente richiede un compositor attivo (presente di serie in GNOME e KDE).</li>
+  </ul>
+  <p class="legal">Age of Empires IV © Microsoft Corporation. HelperAGE è stato creato secondo le Game Content Usage Rules di Microsoft e non è approvato da Microsoft né affiliato a Microsoft. Statistiche: AoE4 World (aoe4world.com), progetto della community non affiliato a Microsoft.</p>
+</section>
+
+</body>
+</html>

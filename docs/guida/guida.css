@@ -1,0 +1,536 @@
+/* Guida all'uso di HelperAGE: impaginazione per la stampa in PDF (A4). Si stampa con stampa.js. */
+@page {
+  size: A4;
+  margin: 15mm 16mm 17mm;
+}
+:root {
+  --gold: #b08a3e;
+  --gold-2: #d9b45f;
+  --ink: #23262d;
+  --muted: #6b7280;
+  --line: #e9e2d4;
+  --cream: #f4ead6;
+}
+html {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+body {
+  margin: 0;
+  font-family: 'Segoe UI', sans-serif;
+  font-size: 10.1pt;
+  line-height: 1.55;
+  color: var(--ink);
+}
+p {
+  margin: 0 0 7pt;
+}
+b,
+strong {
+  font-weight: 600;
+}
+.new-page {
+  break-before: page;
+}
+
+/* ---------- copertina ---------- */
+.cover {
+  position: relative;
+  height: 263mm;
+  box-sizing: border-box;
+  padding: 22mm 18mm;
+  border-radius: 6mm;
+  overflow: hidden;
+  color: #e9e4d8;
+  background:
+    radial-gradient(70% 45% at 95% 0%, rgba(217, 180, 95, 0.16), transparent 70%),
+    radial-gradient(60% 40% at 0% 100%, rgba(60, 90, 140, 0.18), transparent 70%),
+    linear-gradient(165deg, #151922 0%, #0b0d12 55%, #10141b 100%);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 5mm;
+  color: var(--gold-2);
+  font-size: 9.5pt;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+}
+.cover h1 {
+  margin: 26mm 0 0;
+  font: 400 50pt/1.05 'Palatino Linotype', Palatino, serif;
+  color: #f2ede2;
+}
+.cover h1 span {
+  display: block;
+  color: var(--gold-2);
+}
+.cover .sub {
+  margin-top: 5mm;
+  font-size: 14.5pt;
+  line-height: 1.4;
+  color: #c9c3b5;
+}
+.cover .rule {
+  width: 42mm;
+  height: 1px;
+  margin: 9mm 0 8mm;
+  background: linear-gradient(90deg, #d9b45f, #151922);
+}
+.cover .desc {
+  width: 72mm;
+  font-size: 11pt;
+  line-height: 1.6;
+  color: #c9c3b5;
+}
+.cover .shot {
+  position: absolute;
+  right: 18mm;
+  bottom: 22mm;
+  width: 62mm;
+  filter: drop-shadow(0 4mm 8mm rgba(0, 0, 0, 0.55));
+}
+.cover .meta {
+  position: absolute;
+  left: 18mm;
+  bottom: 22mm;
+  width: 72mm;
+  font-size: 9.6pt;
+  line-height: 1.65;
+  color: #aeb3bd;
+}
+.cover .meta b {
+  color: var(--gold-2);
+}
+
+/* ---------- titoli ---------- */
+h1.ch {
+  position: relative;
+  margin: 0 0 9pt;
+  padding-bottom: 7pt;
+  font: 400 25pt/1.15 'Palatino Linotype', Palatino, serif;
+  color: #1c1f25;
+  break-after: avoid;
+}
+h1.ch::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, #d6bd85, #ffffff);
+}
+h1.ch .n {
+  margin-right: 8pt;
+  color: var(--gold);
+}
+.chapter + .chapter {
+  margin-top: 22pt;
+}
+h2 {
+  margin: 15pt 0 6pt;
+  font-size: 12.6pt;
+  font-weight: 700;
+  break-after: avoid;
+}
+h2 .n {
+  margin-right: 6pt;
+  font: 400 12pt 'Palatino Linotype', Palatino, serif;
+  color: var(--gold);
+}
+h3 {
+  margin: 12pt 0 4pt;
+  font-size: 10.6pt;
+  font-weight: 700;
+  break-after: avoid;
+}
+.lead {
+  font-size: 11.2pt;
+  line-height: 1.6;
+  color: #3a3f47;
+}
+.muted {
+  color: var(--muted);
+}
+.small {
+  font-size: 9pt;
+}
+
+/* ---------- elementi in linea ---------- */
+.ui {
+  padding: 0.5pt 4pt;
+  border-radius: 3pt;
+  background: var(--cream);
+  color: #6b4c14;
+  font-weight: 600;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+kbd {
+  display: inline-block;
+  min-width: 9pt;
+  padding: 0 4pt;
+  border: 1px solid #cbc4b4;
+  border-bottom-width: 2px;
+  border-radius: 3pt;
+  background: #fff;
+  font: 500 8.6pt/1.45 'Segoe UI', sans-serif;
+  text-align: center;
+  color: #2c2f36;
+}
+.keys {
+  white-space: nowrap;
+}
+code {
+  padding: 0 3pt;
+  border: 1px solid #e4ddcf;
+  border-radius: 3pt;
+  background: #f3f0e9;
+  font: 8.9pt Consolas, monospace;
+}
+.tag {
+  display: inline-block;
+  padding: 0 5pt;
+  border-radius: 3pt;
+  font-size: 7.6pt;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.7;
+  text-transform: uppercase;
+  vertical-align: 1pt;
+}
+.tag.deep {
+  background: #f3e2b8;
+  color: #7a5512;
+}
+.tag.rec {
+  background: #e2f3e7;
+  color: #1f7a44;
+}
+.tag.opt {
+  background: #eef0f3;
+  color: #5b6270;
+}
+.tag.new {
+  background: #f6e3b8;
+  color: #7a5512;
+}
+.dot {
+  display: inline-block;
+  width: 8pt;
+  height: 8pt;
+  margin-right: 4pt;
+  border-radius: 50%;
+  vertical-align: -0.5pt;
+}
+
+/* ---------- elenchi ---------- */
+ul.b {
+  margin: 4pt 0 8pt;
+  padding: 0;
+  list-style: none;
+}
+ul.b > li {
+  position: relative;
+  margin: 2.5pt 0;
+  padding-left: 13pt;
+}
+ul.b > li::before {
+  content: '';
+  position: absolute;
+  left: 2pt;
+  top: 6.5pt;
+  width: 4.5pt;
+  height: 4.5pt;
+  border-radius: 50%;
+  background: var(--gold);
+}
+ol.n {
+  margin: 4pt 0 8pt;
+  padding-left: 15pt;
+}
+ol.n > li {
+  margin: 2.5pt 0;
+}
+ol.n > li::marker {
+  color: var(--gold);
+}
+ol.steps {
+  margin: 6pt 0 10pt;
+  padding: 0;
+  list-style: none;
+  counter-reset: s;
+}
+ol.steps > li {
+  position: relative;
+  margin: 0 0 7pt;
+  padding: 2pt 0 0 29pt;
+  min-height: 20pt;
+  counter-increment: s;
+  break-inside: avoid;
+}
+ol.steps > li::before {
+  content: counter(s);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 20pt;
+  height: 20pt;
+  border-radius: 50%;
+  background: linear-gradient(160deg, #f1d796, #c9a050);
+  box-shadow: 0 1pt 2pt rgba(120, 90, 30, 0.35);
+  font: 400 11pt/20pt 'Palatino Linotype', Palatino, serif;
+  text-align: center;
+  color: #3a2a08;
+}
+
+/* ---------- riquadri ---------- */
+.callout {
+  margin: 10pt 0;
+  padding: 8pt 13pt 6pt;
+  border-left: 3.5pt solid;
+  border-radius: 5pt;
+  break-inside: avoid;
+}
+.callout .t {
+  margin-bottom: 3pt;
+  font-size: 8.8pt;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.callout p,
+.callout ul {
+  font-size: 9.5pt;
+}
+.callout.warn {
+  border-color: #d55c50;
+  background: #fbebe8;
+}
+.callout.warn .t {
+  color: #b23a2d;
+}
+.callout.tip {
+  border-color: #c99a3c;
+  background: #f8f1e4;
+}
+.callout.tip .t {
+  color: #8a6417;
+}
+.callout.info {
+  border-color: #3d7fc3;
+  background: #eaf2fb;
+}
+.callout.info .t {
+  color: #2a6099;
+}
+
+/* ---------- tabelle ---------- */
+table.t {
+  width: 100%;
+  margin: 6pt 0 10pt;
+  border-collapse: collapse;
+  font-size: 9.4pt;
+  line-height: 1.5;
+}
+table.t th {
+  padding: 6pt 8pt;
+  border-bottom: 1px solid #d8c69e;
+  background: #f4ebd9;
+  font-size: 8pt;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: left;
+  text-transform: uppercase;
+  color: #7a5a1e;
+}
+table.t td {
+  padding: 6pt 8pt;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+table.t td:first-child {
+  font-weight: 600;
+}
+table.t tr {
+  break-inside: avoid;
+}
+table.t.keep {
+  break-inside: avoid;
+}
+
+/* ---------- figure ---------- */
+figure {
+  margin: 8pt 0 10pt;
+  break-inside: avoid;
+}
+figure img {
+  display: block;
+  width: 100%;
+  border-radius: 5pt;
+}
+figure.frame img {
+  border: 1px solid #1d2028;
+}
+figcaption {
+  margin-top: 5pt;
+  font-size: 8.6pt;
+  line-height: 1.5;
+  color: var(--muted);
+}
+figcaption b {
+  color: #30343b;
+}
+.side {
+  display: grid;
+  grid-template-columns: 74mm 1fr;
+  gap: 7mm;
+  align-items: start;
+  break-inside: avoid;
+}
+.side.narrow {
+  grid-template-columns: 50mm 1fr;
+}
+.side figure {
+  margin: 0;
+}
+.cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8mm;
+}
+
+/* soglia di luminosità: quattro elaborazioni affiancate */
+.strip {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr 1fr 1fr;
+  gap: 5pt;
+  margin: 6pt 0 3pt;
+  break-inside: avoid;
+}
+.strip img {
+  display: block;
+  width: 100%;
+  height: 16mm;
+  object-fit: cover;
+  object-position: left center;
+  border: 1px solid #ddd6c6;
+  border-radius: 4pt;
+}
+.strip div {
+  font-size: 8.4pt;
+  line-height: 1.35;
+  color: var(--muted);
+}
+.strip b {
+  display: block;
+  margin-top: 4pt;
+  font-weight: 600;
+}
+.strip .bad {
+  color: #b23a2d;
+}
+.strip .ok {
+  color: #1f7a44;
+}
+
+/* percorso della lettura */
+.flow {
+  display: flex;
+  align-items: stretch;
+  gap: 3pt;
+  margin: 6pt 0 4pt;
+  break-inside: avoid;
+}
+.flow > div {
+  flex: 1;
+  padding: 7pt 7pt 8pt;
+  border-radius: 5pt;
+  background: #141821;
+  font-size: 7.8pt;
+  line-height: 1.32;
+  color: #e3ded2;
+}
+.flow > div b {
+  display: block;
+  margin-bottom: 3pt;
+  font-size: 8.6pt;
+  color: #e8b45a;
+}
+.flow > div.last {
+  border: 1px solid #b89040;
+  background: #2b2417;
+}
+.flow > i {
+  align-self: center;
+  font-style: normal;
+  font-size: 9pt;
+  color: var(--gold);
+}
+
+/* ---------- indice ---------- */
+.toc h1 {
+  margin: 0 0 6pt;
+  padding-bottom: 8pt;
+  font: 400 25pt 'Palatino Linotype', Palatino, serif;
+  border-bottom: 1px solid #e2cf9f;
+}
+.toc .row {
+  display: grid;
+  grid-template-columns: 11mm 1fr;
+  padding: 6pt 0 5.5pt;
+  border-bottom: 1px solid var(--line);
+}
+.toc .row .n {
+  font: 400 14pt/1.2 'Palatino Linotype', Palatino, serif;
+  color: var(--gold);
+}
+.toc .row b {
+  font-weight: 500;
+  font-size: 10.6pt;
+}
+.toc .row span {
+  display: block;
+  font-size: 9pt;
+  color: var(--muted);
+}
+.toc .subs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 8mm;
+  margin-top: 3pt;
+  font-size: 9pt;
+  line-height: 1.75;
+  color: #3a3f47;
+}
+.news {
+  margin-top: 12pt;
+  margin-bottom: 10pt;
+  padding: 10pt 14pt 6pt;
+  border: 1px solid #e2cf9f;
+  border-radius: 6pt;
+  background: linear-gradient(180deg, #fbf6ec, #f7efdf);
+  break-inside: avoid;
+}
+.news h2 {
+  margin: 0 0 4pt;
+  font: 400 15pt 'Palatino Linotype', Palatino, serif;
+}
+.news ul.b > li {
+  font-size: 9.3pt;
+  line-height: 1.45;
+}
+.news .ref {
+  color: var(--gold);
+  font-size: 8.4pt;
+  white-space: nowrap;
+}
+
+.legal {
+  margin-top: 16pt;
+  padding-top: 8pt;
+  border-top: 1px solid var(--line);
+  font-size: 8.6pt;
+  color: var(--muted);
+}
