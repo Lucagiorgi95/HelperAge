@@ -70,7 +70,7 @@ test('ruoli: fianco = partite brevi, tasca = partite lunghe, rispetto alla media
   assert.equal(m.roleFit('c', 'flank'), 0); // nessun dato per durata: ruolo neutro
 });
 
-test('indice di squadra: forza media + sinergia media + metà del ruolo medio', () => {
+test('indice di squadra: forza media + sinergia media; il ruolo è una stima a parte', () => {
   const m = T.model(CIVS, data);
   const t = m.team([
     { civ: 'a', role: 'flank' },
@@ -78,14 +78,15 @@ test('indice di squadra: forza media + sinergia media + metà del ruolo medio', 
   ]);
   near(t.strength, 50); // (54 + 46) / 2
   near(t.synergy, 8);
-  const role = (m.roleFit('a', 'flank') + m.roleFit('b', 'pocket')) / 2;
-  near(t.index, 50 + 8 + T.ROLE_WEIGHT * role);
-  // ruoli invertiti: stessa forza e sinergia, ma indice più basso
+  near(t.index, 50 + 8);
+  near(t.role, (m.roleFit('a', 'flank') + m.roleFit('b', 'pocket')) / 2);
+  // ruoli invertiti: stesso indice (solo dati misurati), ruolo stimato peggiore
   const swapped = m.team([
     { civ: 'b', role: 'flank' },
     { civ: 'a', role: 'pocket' },
   ]);
-  assert.ok(swapped.index < t.index);
+  near(swapped.index, t.index);
+  assert.ok(swapped.role < t.role);
 });
 
 test('squadra a tre: la sinergia è la media di tutte le coppie', () => {
@@ -112,7 +113,7 @@ test('suggerimenti: il compagno migliore per A in tasca è B', () => {
   assert.ok(s[0].team.index >= s[1].team.index);
 });
 
-test('completamento: riempie gli slot liberi con civiltà diverse e la combinazione migliore', () => {
+test('completamento: riempie gli slot liberi con civiltà diverse e la combinazione migliore, disposte per ruolo', () => {
   const m = T.model(CIVS, data);
   const full = m.complete([
     { civ: null, role: 'flank' },
@@ -145,4 +146,17 @@ test('formati: ruoli per posizione in 2v2, 3v3 e 4v4', () => {
   assert.deepEqual(T.FORMATS.rm_2v2.roles, ['flank', 'pocket']);
   assert.deepEqual(T.FORMATS.rm_3v3.roles, ['flank', 'pocket', 'flank']);
   assert.deepEqual(T.FORMATS.rm_4v4.roles, ['flank', 'pocket', 'pocket', 'flank']);
+});
+
+test('completamento: le stesse civiltà, disposte secondo il ruolo stimato', () => {
+  const m = T.model(CIVS, data);
+  const full = m.complete([
+    { civ: null, role: 'pocket' },
+    { civ: null, role: 'flank' },
+  ]);
+  // a rende nelle partite brevi (fianco), b in quelle lunghe (tasca)
+  assert.deepEqual(
+    full.map((s) => s.civ),
+    ['b', 'a']
+  );
 });

@@ -5,9 +5,11 @@
 //   forza      = win rate della civiltà nella modalità scelta (2v2, 3v3 o 4v4 classificato)
 //   sinergia   = win rate della coppia nella stessa squadra (2v2) − media dei win rate 2v2 delle due civiltà;
 //                attenuata quando le partite della coppia sono poche
-//   ruolo      = quanto la civiltà rende nella fase di gioco del suo ruolo rispetto alla sua media (1v1 per
-//                durata della partita): Fianco → partite brevi (pressione iniziale), Tasca → partite lunghe
-//   indice     = media delle forze + media delle sinergie di ogni coppia + metà della media dei ruoli
+//   indice     = media delle forze + media delle sinergie di ogni coppia: solo dati misurati
+//   ruolo      = STIMA, a parte: quanto la civiltà rende nella fase di gioco del suo ruolo rispetto alla sua media,
+//                ricavato dalle partite 1v1 per durata (Fianco → partite brevi, Tasca → partite lunghe).
+//                AoE4 World non pubblica dati per posizione: il ruolo non entra nell'indice, serve solo a
+//                disporre nelle posizioni le civiltà già scelte dall'indice.
 // Per 3v3 e 4v4 AoE4 World non pubblica statistiche di squadra: si combinano le coppie (dati 2v2).
 
 (function (root, factory) {
@@ -34,7 +36,6 @@
 
   const PRIOR = 50; // partite "virtuali" a metà vittorie per i win rate con pochi dati
   const SYN_DAMP = 150; // la sinergia pesa games/(games+150): con poche partite conta meno
-  const ROLE_WEIGHT = 0.5;
 
   const shrink = (wins, games) => ((wins + PRIOR / 2) / (games + PRIOR)) * 100;
   // stesso risultato di [a, b].sort().join('|') (confronto tra stringhe), senza creare array: si chiama molto spesso
@@ -108,7 +109,7 @@
       const syn = pairs.length ? pairs.reduce((s, p) => s + p.synergy, 0) / pairs.length : 0;
       const roles = m.map((x) => ({ civ: x.civ, role: x.role, fit: roleFit(x.civ, x.role) }));
       const role = roles.reduce((s, r) => s + r.fit, 0) / roles.length;
-      return { strength: str, synergy: syn, role, index: str + syn + ROLE_WEIGHT * role, pairs, roles, members: m.length };
+      return { strength: str, synergy: syn, role, index: str + syn, pairs, roles, members: m.length };
     }
 
     // Migliori civiltà per uno slot libero, dato il resto della squadra
@@ -121,7 +122,7 @@
           const mates = slots.filter((s, i) => i !== index && s.civ).map((s) => duo(c.id, s.civ));
           return { civ: c, team: t, delta: current ? t.index - current.index : t.index, fit: roleFit(c.id, slots[index].role), mates };
         })
-        .sort((a, b) => b.team.index - a.team.index)
+        .sort((a, b) => b.team.index - a.team.index || b.fit - a.fit)
         .slice(0, k);
     }
 
@@ -138,7 +139,8 @@
       return tables;
     }
 
-    // Completa gli slot liberi con la combinazione migliore di civiltà diverse (ricerca esaustiva).
+    // Completa gli slot liberi con la combinazione migliore di civiltà diverse (ricerca esaustiva sull'indice),
+    // poi dispone le civiltà trovate nelle posizioni libere secondo il ruolo stimato (l'indice non cambia).
     // In 4v4 con quattro posizioni libere le squadre da provare sono centinaia di migliaia: l'indice di ognuna
     // si calcola sulle tabelle numeriche, senza creare oggetti, con le stesse operazioni e nello stesso ordine
     // di team() (risultato identico, e a parità vince la prima squadra trovata, come prima).
@@ -162,11 +164,9 @@
         if (k === free.length) {
           let s = 0;
           let sy = 0;
-          let r = 0;
           for (let a = 0; a < M; a++) s += str[cur[members[a]]];
           for (let a = 0; a < M; a++) for (let b = a + 1; b < M; b++) sy += syn[cur[members[a]] * n + cur[members[b]]];
-          for (let a = 0; a < M; a++) r += fit[members[a]][cur[members[a]]];
-          const value = s / M + (pairCount ? sy / pairCount : 0) + ROLE_WEIGHT * (r / M);
+          const value = s / M + (pairCount ? sy / pairCount : 0);
           if (!best || value > bestIndex) {
             bestIndex = value;
             best = free.map((i) => cur[i]);
@@ -185,7 +185,22 @@
       };
       rec(0);
       if (!best) return slots; // meno civiltà disponibili che posizioni libere
-      return slots.map((s, i) => (free.includes(i) ? { ...s, civ: civs[best[free.indexOf(i)]].id } : s));
+      // disposizione: tra le permutazioni delle civiltà trovate, quella con il ruolo stimato migliore
+      let order = best;
+      let orderFit = -Infinity;
+      const permute = (rest, acc) => {
+        if (!rest.length) {
+          const f = acc.reduce((t, c, k) => t + fit[free[k]][c], 0);
+          if (f > orderFit) {
+            orderFit = f;
+            order = acc;
+          }
+          return;
+        }
+        rest.forEach((c, k) => permute([...rest.slice(0, k), ...rest.slice(k + 1)], [...acc, c]));
+      };
+      permute(best, []);
+      return slots.map((s, i) => (free.includes(i) ? { ...s, civ: civs[order[free.indexOf(i)]].id } : s));
     }
 
     // Coppie migliori (per sinergia), con un minimo di partite
@@ -205,5 +220,5 @@
     return { byId, strength, base2, phase, duo, roleFit, team, suggest, complete, bestDuos };
   }
 
-  return { FORMATS, ROLES, PRIOR, SYN_DAMP, ROLE_WEIGHT, shrink, keyOf, phases, model };
+  return { FORMATS, ROLES, PRIOR, SYN_DAMP, shrink, keyOf, phases, model };
 });

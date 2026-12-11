@@ -298,6 +298,13 @@
   flex-direction: column;
   gap: 7px;
 }
+/* il ruolo è una stima fuori dall'indice: separato e attenuato */
+.tb-meters.tb-est {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line2);
+  opacity: 0.8;
+}
 .tb-meter {
   display: grid;
   grid-template-columns: 70px 1fr 46px;

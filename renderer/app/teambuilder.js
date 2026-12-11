@@ -1,4 +1,4 @@
-// Team Builder: quali civiltà si abbinano meglio in squadra (2v2, 3v3, 4v4), per duo, per ruolo e per mappa.
+// Team Builder: quali civiltà si abbinano meglio in squadra (2v2, 3v3, 4v4): indice dai dati (forza, duo, mappa), ruolo stimato a parte.
 // Dati di AoE4 World: win rate delle coppie (2v2 classificato), win rate delle civiltà nella modalità e su
 // ogni mappa, win rate per durata della partita (ruoli). Il calcolo è in teams.js.
 // Con una mappa scelta la forza delle civiltà è quella su quella mappa; sinergia e ruoli restano generali
@@ -229,7 +229,9 @@ function scoreHtml(m, general) {
       <div class="tb-meters">
         ${meter(id ? 'Forza qui' : 'Forza', team.strength - 50, id ? `Win rate medio delle civiltà su ${mapName(id)} nel ${fmtLabel} classificato, rispetto al 50%` : `Win rate medio delle civiltà nel ${fmtLabel} classificato, rispetto al 50%`)}
         ${meter('Sinergia', team.synergy, 'Quanto le coppie della squadra vincono insieme più del previsto (dati 2v2, tutte le mappe)')}
-        ${meter('Ruoli', team.role, 'Quanto ogni civiltà rende nella fase di gioco del suo ruolo rispetto alla sua media')}
+      </div>
+      <div class="tb-meters tb-est">
+        ${meter('Ruoli · stima', team.role, 'Stima, non entra nell’indice: quanto ogni civiltà rende nelle partite 1v1 brevi (fianco) o lunghe (tasca) rispetto alla sua media. AoE4 World non pubblica dati per posizione.')}
       </div>
     ${
       team.pairs.length
@@ -311,7 +313,7 @@ function suggestHtml(m) {
   const mates = slots.filter((s, j) => j !== i && s.civ);
   return `<section class="cm-card tb-suggest">
     <h3 class="cm-h">Consigliate <span class="muted tl-small">posizione ${i + 1} · ${role.label.toLowerCase()}</span></h3>
-    <p class="muted tl-small tb-pick-hint">${mates.length ? 'Affinità con i compagni già scelti e adattamento al ruolo.' : 'Forza della civiltà e adattamento al ruolo.'}</p>
+    <p class="muted tl-small tb-pick-hint">${mates.length ? 'Ordinate per indice: forza e affinità con i compagni già scelti.' : 'Ordinate per forza della civiltà.'} “Ruolo” è una stima a parte.</p>
     ${list
       .map(
         (x, n) => `<button class="tb-sug ${x.civ.id === slots[i].civ ? 'cur' : ''}" data-pick="${x.civ.id}">
