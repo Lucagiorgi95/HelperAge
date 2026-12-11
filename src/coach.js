@@ -2,8 +2,14 @@
 const EventEmitter = require('events');
 
 const FRESH_MS = 6000; // un valore letto è considerato valido per 6s
+// Gli avvisi non cambiano stato per una lettura mancata: si spengono solo se la zona resta illeggibile così a lungo
+// (fine partita, menu, HUD coperto)
+const HOLD_MS = 15000;
 const VILLAGER_TRAIN_S = 20; // tempo di produzione di un villager in AoE4
 const RES = ['food', 'wood', 'gold', 'stone'];
+// Risorse: due letture di fila sono coerenti se differiscono al massimo di 120 + 5% (i depositi dei villager
+// fanno salire il numero a ogni lettura; un errore dell'OCR su una cifra delle centinaia o una cifra persa no)
+const RES_TOLERANCE = (a, b) => Math.abs(a - b) <= 120 + 0.05 * Math.max(a, b);
 const RES_IT = { food: 'cibo', wood: 'legno', gold: 'oro', stone: 'pietra' };
 
 function parseTime(v) {
@@ -122,14 +128,23 @@ class Coach extends EventEmitter {
     return this.seen[key] && now - this.seen[key] < FRESH_MS ? this.vals[key] : null;
   }
 
-  // Un valore viene accettato solo se letto uguale due volte di fila (filtra gli errori OCR).
+  // Il valore è stato letto da poco (anche se l'ultima lettura non è stata accettata)
+  recent(key, now) {
+    return !!this.seen[key] && now - this.seen[key] < HOLD_MS;
+  }
+
+  // Filtro degli errori OCR: un valore si accetta quando la lettura precedente lo conferma.
+  // Villager e inattivi cambiano di rado: devono essere letti uguali due volte di fila.
+  // Le risorse cambiano a ogni deposito: bastano due letture coerenti (vedi RES_TOLERANCE).
   ingest(readings, now) {
     for (const [k, v] of Object.entries(readings)) {
       if (v === null || v === undefined || Number.isNaN(v)) {
         this.raw[k] = null;
         continue;
       }
-      if (this.raw[k] === v || k === 'clock') {
+      const prev = this.raw[k];
+      const confirmed = k === 'clock' || prev === v || (RES.includes(k) && prev !== null && prev !== undefined && RES_TOLERANCE(prev, v));
+      if (confirmed) {
         this.vals[k] = v;
         this.seen[k] = now;
       }
@@ -241,23 +256,29 @@ class Coach extends EventEmitter {
     // Il conteggio sale solo quando il villager esce dal centro città (~20 s dopo averlo messo in coda):
     // l'avviso non si ripete prima che il villager appena accodato abbia avuto il tempo di uscire.
     const villRepeat = Math.max(c.repeatSeconds || 12, VILLAGER_TRAIN_S + 5) * 1000;
-    this.setAlert('villagers', prodOn, `Produci villager! Fermo da ${stalled}s`, 'Fai villager', now, villRepeat);
+    // lettura mancata per un attimo: l'avviso resta com'è (né spento né ripetuto da capo)
+    if (vill !== null || !this.recent('villagers', now)) {
+      this.setAlert('villagers', prodOn, `Produci villager! Fermo da ${stalled}s`, 'Fai villager', now, villRepeat);
+    }
 
     // 2) Villager inattivi
     const idle = this.fresh('idle', now);
-    let idleOn = false;
-    if (idle !== null && idle > 0) {
-      this.idleSince ??= now;
-      idleOn = c.idleVillagers.enabled && now - this.idleSince >= c.idleVillagers.graceSeconds * 1000;
-    } else if (idle !== null) {
-      this.idleSince = null;
+    if (idle !== null || !this.recent('idle', now)) {
+      let idleOn = false;
+      if (idle !== null && idle > 0) {
+        this.idleSince ??= now;
+        idleOn = c.idleVillagers.enabled && now - this.idleSince >= c.idleVillagers.graceSeconds * 1000;
+      } else {
+        this.idleSince = null;
+      }
+      this.setAlert('idle', idleOn, `${idle} villager inattivi!`, `${idle} villager fermi`, now);
     }
-    this.setAlert('idle', idleOn, `${idle} villager inattivi!`, `${idle} villager fermi`, now);
 
     // 3) Risorse accumulate e non spese
     const fr = c.floatingResources;
     for (const r of RES) {
       const v = this.fresh(r, now);
+      if (v === null && this.recent(r, now)) continue; // lettura mancata per un attimo: l'attesa non riparte da 0
       let on = false;
       if (fr.enabled && v !== null && v >= fr.threshold) {
         this.floatSince[r] ??= now;
