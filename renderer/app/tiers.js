@@ -47,19 +47,6 @@
       .sort((a, b) => b.wr - a.wr);
   }
 
-  // Counter di una civiltà dai matchup 1v1: contro chi perde di più e contro chi vince di più
-  function counters(civ, matchups, civs, n = 3) {
-    const rows = civs
-      .filter((o) => o.id !== civ.id)
-      .map((o) => {
-        const r = matchups?.pairs?.[`${civ.api}>${o.api}`];
-        return r ? { civ: o, wr: shrink(r[0], r[1]), games: r[1] } : null;
-      })
-      .filter(Boolean)
-      .sort((a, b) => a.wr - b.wr);
-    return { weakVs: rows.slice(0, n), strongVs: rows.slice(-n).reverse() };
-  }
-
   // ------------------------------------------------------------------
   // Età: win rate per durata della partita, raggruppato in tre fasi
   // ------------------------------------------------------------------
@@ -256,5 +243,5 @@
   // Raggruppa per grado: { S: [...], A: [...], ... }
   const byGrade = (list) => Object.fromEntries(GRADES.map((g) => [g, list.filter((x) => x.grade === g)]));
 
-  return { GRADES, WR_CUTS, UNIT_CUTS, AGES, FEW, gradeWr, gradeRatio, shrink, civTier, counters, ageTier, historyTier, unitTier, describe, byGrade };
+  return { GRADES, WR_CUTS, UNIT_CUTS, AGES, FEW, gradeWr, gradeRatio, shrink, civTier, ageTier, historyTier, unitTier, describe, byGrade };
 });

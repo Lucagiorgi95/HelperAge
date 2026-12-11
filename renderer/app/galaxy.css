@@ -454,6 +454,9 @@ body.win-blur .gx-beam {
 .mx-sec.avoid {
   --sc: var(--red);
 }
+.mx-sec.counters {
+  --sc: var(--blue);
+}
 .mx-sec.edge {
   --sc: var(--gold2);
 }

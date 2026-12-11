@@ -178,14 +178,9 @@ function mpFiltersHtml() {
     <label class="inline mx-toggle" title="Mostra anche le mappe giocate in questa patch ma non più nel pool"><input type="checkbox" id="mpAll" ${s.showAll ? 'checked' : ''}> Fuori pool</label>`;
 }
 
-function stripCard(m, outOfPool, r) {
-  const me = myCiv();
-  const badge =
-    r && r.wr !== null
-      ? `<span class="mp-chip-me ${mpTone(r.delta)}" title="${esc(me.name)} su ${esc(m.name)}: ${pct(r.wr)}${r.delta === null ? '' : `, ${mpSigned(r.delta)} rispetto alla sua media`}">${r.delta === null ? pct(r.wr) : mpSigned(r.delta)}</span>`
-      : '';
+function stripCard(m, outOfPool) {
   return `<button class="mp-chipcard ${MP.sel === m.id ? 'sel' : ''} ${outOfPool ? 'out' : ''}" data-map="${m.id}" aria-pressed="${MP.sel === m.id}">
-    ${mapImg(m)}${badge}
+    ${mapImg(m)}
     <span class="mp-chip-name">${esc(m.name)}</span>
     <span class="mp-chip-meta">${m.poolShare !== undefined ? `${Math.round(m.poolShare)}%` : 'fuori pool'}${notesOf(m.name) ? ' · 📝' : ''}</span>
   </button>`;
@@ -196,10 +191,9 @@ function stripHtml() {
   const data = MP.data[mpKey()];
   if (!data?.maps) return MP.loading[mpKey()] ? '<div class="tl-empty mp-strip-empty"><div class="tl-spinner"></div>Caricamento delle mappe…</div>' : '<div class="tl-empty mp-strip-empty">Nessun dato da mostrare.</div>';
   const first = hasPool ? inPool : others;
-  const mine = new Map(mpMine(visibleMaps()).map((r) => [r.map.id, r]));
-  return `<div class="mp-strip-head"><span>${hasPool ? `Pool classificato ${modeLong(mpSettings().mode)}` : 'Mappe della patch'}</span><em>${first.length} mappe${mine.size ? ` · in alto a destra: ${esc(myCiv().name)} rispetto alla sua media` : ''}</em></div>
-    <div class="mp-strip-row">${first.map((m) => stripCard(m, false, mine.get(m.id))).join('')}${
-      hasPool && mpSettings().showAll && others.length ? `<span class="mp-strip-sep">Fuori pool</span>${others.map((m) => stripCard(m, true, mine.get(m.id))).join('')}` : ''
+  return `<div class="mp-strip-head"><span>${hasPool ? `Pool classificato ${modeLong(mpSettings().mode)}` : 'Mappe della patch'}</span><em>${first.length} mappe</em></div>
+    <div class="mp-strip-row">${first.map((m) => stripCard(m, false)).join('')}${
+      hasPool && mpSettings().showAll && others.length ? `<span class="mp-strip-sep">Fuori pool</span>${others.map((m) => stripCard(m, true)).join('')}` : ''
     }</div>`;
 }
 
@@ -252,11 +246,9 @@ function mpDurText(d) {
   return `Partite più ${d.diff > 0 ? 'lunghe' : 'corte'} di ${min} min rispetto alle altre mappe (${ref}).`;
 }
 
+// Scheda della mappa: solo ciò che non è già nell'elenco delle civiltà
 function mpHeroHtml(m) {
   const s = mpSettings();
-  const d = mpCivData(m.id);
-  const rows = d?.civs ? MapStats.civRows(d, mpOverall(), Matchups.CIVS) : [];
-  const best = MapStats.sortRows(rows, 'wr')[0]?.civ || Matchups.CIVS.find((c) => c.api === m.best);
   const dur = MapStats.durationVsPool(m, mpPoolMaps());
   return `<div class="mp-hero">
     ${mapImg(m, 'lg')}
@@ -266,7 +258,6 @@ function mpHeroHtml(m) {
       <div class="mp-stats">
         ${m.games ? `<div><b>${fmtInt(m.games)}</b><span>partite</span></div>` : ''}
         ${m.duration ? `<div><b>${fmtMin(m.duration)}</b><span>durata mediana</span></div>` : ''}
-        ${best ? `<div class="mp-stat-best">${flagImg(best)}<span><b>${esc(best.name)}</b><span>miglior win rate</span></span></div>` : ''}
       </div>
       ${dur ? `<p class="mp-dur">${mpDurText(dur)}</p>` : ''}
     </div>
@@ -293,9 +284,7 @@ function mpCivPanelHtml(m) {
   const all = MapStats.civRows(d, mpOverall(), Matchups.CIVS);
   if (!all.length) return `${head}<p class="muted tl-small">Nessuna partita registrata su questa mappa.</p>`;
   const rows = MapStats.sortRows(all, s.sort);
-  const byWr = MapStats.sortRows(all, 'wr');
   const me = myCiv();
-  const mine = all.find((r) => r.civ.id === me.id);
   const grade = (r) => Tiers.gradeWr(r.wr);
   const share = (x) => (x > 0 && x < 1 ? '<1%' : `${Math.round(x)}%`);
   const row = (r, i) => `<div class="mp-crow ${r.civ.id === me.id ? 'me' : ''} ${r.few ? 'few' : ''}">
@@ -305,16 +294,8 @@ function mpCivPanelHtml(m) {
       <span class="mp-share" title="${fmtInt(r.games)} partite">${share(r.share)}</span>
       ${gradeBadge(grade(r))}
     </div>`;
-  const mineCard = mine
-    ? `<div class="mp-mine g${grade(mine)}">
-        ${flagImg(mine.civ, 'lg')}
-        <div class="grow"><div class="muted tl-small">La tua civiltà su ${esc(m.name)}</div>
-          <b>${esc(mine.civ.name)}: ${pct(mine.wr)}${mine.delta === null ? '' : ` <span class="mp-delta ${mpTone(mine.delta)}">${mpSigned(mine.delta)}</span>`}</b>
-          <div class="muted tl-small">${byWr.indexOf(mine) + 1}ª su ${all.length} · ${fmtInt(mine.games)} partite${mine.few ? ' · pochi dati' : ''}</div></div>
-        ${gradeBadge(grade(mine))}
-      </div>`
-    : '';
-  return `${head}${mineCard}
+  // la tua civiltà è la riga evidenziata: il suo confronto tra le mappe è nel riquadro sopra
+  return `${head}
     <div class="mp-cols muted"><span class="grow">Civiltà</span><span>Win rate</span><span>vs media</span><span>Quota</span></div>
     <div class="mp-clist">${rows.map(row).join('')}</div>
     <p class="muted tl-small">Win rate ${modeLong(s.mode)} su questa mappa, ${leagueName(s.rankLevel)} (AoE4 World); con poche partite si avvicina al 50%.

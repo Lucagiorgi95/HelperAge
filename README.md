@@ -130,8 +130,8 @@ Non considera tecnologie del fabbro, abilità, kiting o unità di supporto. Filt
 La scheda **Mappe** mostra il pool classificato di ogni modalità (1v1, 2v2, 3v3, 4v4) con i soli dati reali di AoE4 World:
 
 - **la tua civiltà sul pool**: win rate su ogni mappa e differenza dalla sua media nella modalità, con le mappe dove rende di più e quelle dove rende di meno (utile per scegliere quali escludere in classificata). La civiltà è la stessa di Matchup Galaxy;
-- **civiltà sulla mappa scelta**: win rate, differenza dalla propria media ("vs media") e quota delle partite, ordinabili per *Favorite qui*, *Più forti* e *Più giocate*;
-- **scheda della mappa**: immagine, partite, durata mediana confrontata con le altre mappe del pool, civiltà con il miglior win rate;
+- **civiltà sulla mappa scelta**: win rate, differenza dalla propria media ("vs media") e quota delle partite, ordinabili per *Favorite qui*, *Più forti* e *Più giocate*; la tua civiltà è la riga evidenziata;
+- **scheda della mappa**: immagine, partite, durata mediana confrontata con le altre mappe del pool;
 - **note personali** per ogni mappa, salvate sul computer.
 
 Con poche partite il win rate si avvicina al 50% (come nella Tier List) e la differenza dalla media si avvicina a 0, così un caso fortunato non sembra un vantaggio. Le statistiche di tutte le mappe del pool si scaricano una alla volta con una pausa e restano in cache 24 ore.

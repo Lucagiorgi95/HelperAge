@@ -86,27 +86,6 @@
 .mp-chipcard.out {
   opacity: 0.7;
 }
-.mp-chip-me {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  padding: 1px 7px;
-  border-radius: 99px;
-  font-size: 11px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: var(--text);
-  background: rgba(11, 13, 18, 0.8);
-  border: 1px solid var(--line2);
-}
-.mp-chip-me.up {
-  color: var(--green);
-  border-color: color-mix(in srgb, var(--green) 50%, transparent);
-}
-.mp-chip-me.down {
-  color: var(--red);
-  border-color: color-mix(in srgb, var(--red) 50%, transparent);
-}
 .mp-chipcard .mp-img {
   width: 100%;
   aspect-ratio: 16 / 10;
@@ -336,15 +315,6 @@
   font-size: 14px;
   color: var(--text);
 }
-.mp-stats .mp-stat-best {
-  flex-direction: row;
-  align-items: center;
-  gap: 8px;
-}
-.mp-stat-best > span {
-  display: flex;
-  flex-direction: column;
-}
 .mp-dur {
   margin: 10px 0 0;
   font-size: 12.5px;
@@ -386,18 +356,6 @@
 .mp-sort button {
   padding: 5px 10px;
   font-weight: 600;
-}
-.mp-mine {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 12px;
-  border-radius: 11px;
-  background: var(--bg2);
-  border: 1px solid color-mix(in srgb, var(--tc) 45%, transparent);
-}
-.mp-mine .mp-delta {
-  font-size: 13px;
 }
 .mp-cols {
   display: flex;

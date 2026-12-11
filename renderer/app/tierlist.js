@@ -6,7 +6,7 @@
 const TL = { data: {}, loading: {}, sel: null };
 
 const TL_TABS = [
-  ['civs', 'Civiltà', 'Win rate classificato in 1v1 o a squadre: chi domina la meta e, in 1v1, i suoi counter.'],
+  ['civs', 'Civiltà', 'Win rate classificato in 1v1 o a squadre: chi domina la meta.'],
   ['units', 'Unità uniche', 'Efficienza delle unità uniche rispetto alle unità standard della stessa classe.'],
   ['ages', 'Età', 'Forza di ogni civiltà per fase di gioco, dal win rate per durata della partita.'],
   ['history', 'Storia', 'Come è cambiato il win rate nelle ultime patch: chi sale e chi scende.'],
@@ -60,19 +60,12 @@ function tlRequest(tab) {
 }
 
 async function tlLoad(force = false) {
-  const { tab, mode, rankLevel } = tlSettings();
+  const { tab } = tlSettings();
   const key = tlKey(tab);
   if (TL.loading[key] || (!force && isFresh(TL.data[key]))) return;
   TL.loading[key] = true;
   tlRender();
-  const jobs = [api.invoke('tier:data', { ...tlRequest(tab), force }).catch((e) => ({ error: cleanErr(e) }))];
-  // i counter vengono dai matchup, che AoE4 World pubblica solo per il 1v1
-  if (tab === 'civs' && mode === 'rm_solo') {
-    jobs.push(api.invoke('matchups:stats', { rankLevel, force }).catch((e) => ({ error: cleanErr(e) })));
-  }
-  const [res, mu] = await Promise.all(jobs);
-  TL.data[key] = res;
-  if (mu) TL.data[`mu:${rankLevel}`] = mu;
+  TL.data[key] = await api.invoke('tier:data', { ...tlRequest(tab), force }).catch((e) => ({ error: cleanErr(e) }));
   TL.loading[key] = false;
   if (tlKey() === key) tlRender();
 }
@@ -146,9 +139,7 @@ function viewCivs() {
     detail: () => {
       const r = rows.find((x) => x.civ.id === TL.sel);
       if (!r) return null;
-      return team
-        ? civDetail(r, { note: `Partite classificate ${modeLong(t.mode)}: il win rate è quello delle squadre in cui gioca la civiltà. I counter civiltà contro civiltà esistono solo per il 1v1.` })
-        : civDetail(r, { counters: true });
+      return civDetail(r, team ? { note: `Partite classificate ${modeLong(t.mode)}: il win rate è quello delle squadre in cui gioca la civiltà.` } : {});
     },
     rows,
   };
@@ -284,32 +275,11 @@ function detailHead(civ, grade, sub) {
 }
 
 function galaxyButton(civ) {
-  return `<button class="btn sm tl-galaxy" data-galaxy="${civ.id}">✦ Apri in Matchup Galaxy</button>`;
+  return `<button class="btn sm tl-galaxy" data-galaxy="${civ.id}" title="Contro chi vince e contro chi perde, con il piano di ogni matchup">✦ Matchup di ${esc(civ.name)}</button>`;
 }
 
-function civRows(list, empty) {
-  if (!list.length) return `<p class="muted tl-small">${empty}</p>`;
-  return list
-    .map(
-      (x) => `<button class="tl-crow" data-sel="${x.civ.id}">${flagImg(x.civ)}<span class="grow">${esc(x.civ.name)}</span>
-        <b class="${x.wr >= 50 ? 'pos' : 'neg'}">${pct(x.wr)}</b><span class="muted">${fmtInt(x.games)}</span></button>`
-    )
-    .join('');
-}
-
-function civDetail(r, { counters = false, note = '' } = {}) {
-  let ctr = '';
-  if (counters) {
-    const mu = TL.data[`mu:${tlSettings().rankLevel}`];
-    if (mu?.pairs) {
-      const c = Tiers.counters(r.civ, mu, Matchups.CIVS);
-      ctr = `<div class="mx-sec avoid"><h3><span>✕</span>Attenzione a (counter)</h3>${civRows(c.weakVs, 'Nessun dato')}</div>
-        <div class="mx-sec do"><h3><span>▶</span>Forte contro</h3>${civRows(c.strongVs, 'Nessun dato')}</div>
-        <p class="muted tl-small">Win rate di ${esc(r.civ.name)} contro ciascuna civiltà, ranked 1v1.</p>`;
-    } else if (mu?.error) {
-      ctr = `<p class="muted tl-small">Counter non disponibili: ${esc(mu.error)}</p>`;
-    }
-  }
+// Contro chi vince e contro chi perde la civiltà è il contenuto di Matchup Galaxy: qui c'è il collegamento
+function civDetail(r, { note = '' } = {}) {
   return `${detailHead(r.civ, r.grade, GRADE_HINT[r.grade])}
     <div class="mx-stats">
       <div class="mx-wr"><div class="mx-wr-num g${r.grade}">${pct(r.wr)}</div>
@@ -318,7 +288,6 @@ function civDetail(r, { counters = false, note = '' } = {}) {
       <div class="mx-stats-foot"><span>Scelta nel <b>${pct(r.pick)}</b> delle partite</span><span>Durata tipica <b>${fmtMin(r.duration)}</b></span></div>
     </div>
     ${note ? `<p class="muted tl-small">${esc(note)}</p>` : ''}
-    ${ctr}
     ${galaxyButton(r.civ)}`;
 }
 
