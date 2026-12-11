@@ -18,8 +18,8 @@ const RANK_LEVELS = ['', '≤silver', 'gold', 'platinum', '≥diamond', '≥conq
 const SAVE_DELAY = 1500; // più download ravvicinati → una sola scrittura della cache
 const STALE_MS = 7 * MAX_AGE; // dati per mappa più vecchi di una settimana: si eliminano
 const THUMB = 288; // lato massimo delle immagini delle mappe inviate all'interfaccia (le originali arrivano a 720 px)
-// chiavi della cache in uso (le altre sono formati vecchi, es. "units" e "units:v2": si eliminano)
-const KEYS = /^(civs|history|maps|pool|mapcivs|mapimg|teams):|^ages$|^units:v3$/;
+// chiavi della cache in uso (le altre sono formati vecchi, es. "units", "units:v2" e "mapimg:<modalità>": si eliminano)
+const KEYS = /^(civs|history|maps|pool|mapcivs|teams):|^mapimg:all$|^ages$|^units:v3$/;
 
 // nativeImage di Electron per ridurre le immagini; fuori da Electron (test con node) require('electron') è una stringa
 let nativeImage = null;
@@ -470,27 +470,54 @@ class Aoe4World {
     );
   }
 
-  // Immagini delle mappe: l'elenco (nome → URL) viene dalla pagina statistiche della modalità; ogni immagine
-  // si scarica una volta sola e resta su disco. Restituisce { images: { nome: dataURL } }.
-  async mapImages(mode = 'rm_solo', dir) {
+  // Win rate delle civiltà su più mappe (es. tutto il pool): una mappa alla volta, con una pausa
+  // solo dopo quelle scaricate davvero (le altre arrivano dalla cache). Restituisce { maps: { [id]: dati } }.
+  async mapCivsMany(mode = 'rm_solo', rankLevel = '', ids = [], force = false) {
     if (!MODES.includes(mode)) mode = 'rm_solo';
+    if (!RANK_LEVELS.includes(rankLevel)) rankLevel = '';
+    const list = [...new Set((Array.isArray(ids) ? ids : []).map((v) => Math.floor(num(v))).filter((v) => v > 0))].slice(0, 30);
+    const maps = {};
+    for (const id of list) {
+      const hit = this.cache[`mapcivs:${mode}:${rankLevel}:${id}`];
+      const age = hit ? Date.now() - hit.fetchedAt : Infinity;
+      const download = age >= (force ? MIN_REFRESH : MAX_AGE);
+      maps[id] = await this.mapCivs(mode, rankLevel, id, force);
+      if (download) await sleep(PAUSE_MS);
+    }
+    return { maps };
+  }
+
+  // Immagini delle mappe, uguali in tutte le modalità. L'elenco (nome → URL) viene dalle pagine statistiche:
+  // quella delle partite rapide 1v1 copre quasi tutte le mappe (anche quelle a squadre, che non hanno una pagina
+  // propria), quella della classificata 1v1 il pool attuale. Si scaricano solo le immagini chieste (`names`),
+  // una volta sola: poi restano su disco. Restituisce { images: { nome: dataURL } }.
+  async mapImages(names, dir) {
     const index = await this.cached(
-      `mapimg:${mode}`,
+      'mapimg:all',
       async () => {
-        const html = await this.request(`${SITE}/stats/${mode}/maps`, 'text');
         const urls = {};
         const re = /<img[^>]*src="([^"]*\/assets\/maps\/[^"]+\.(?:png|jpg|webp))"[^>]*alt="([^"]+)"/g;
-        let m;
-        while ((m = re.exec(html))) urls[m[2].replace(/&#39;/g, "'").replace(/&amp;/g, '&')] = m[1].startsWith('//') ? 'https:' + m[1] : m[1];
-        if (!Object.keys(urls).length) throw new Error('nessuna immagine trovata');
+        const errors = [];
+        for (const page of ['qm_1v1', 'rm_solo']) {
+          try {
+            const html = await this.request(`${SITE}/stats/${page}/maps`, 'text');
+            let m;
+            while ((m = re.exec(html))) urls[m[2].replace(/&#39;/g, "'").replace(/&amp;/g, '&')] = m[1].startsWith('//') ? 'https:' + m[1] : m[1];
+          } catch (e) {
+            errors.push(e.message || String(e));
+          }
+          await sleep(PAUSE_MS);
+        }
+        if (!Object.keys(urls).length) throw new Error(errors[0] || 'nessuna immagine trovata');
         return { urls };
       },
       false
     );
+    const wanted = new Set((Array.isArray(names) ? names : []).map(String).slice(0, 100));
     const images = {};
     await fs.promises.mkdir(dir, { recursive: true });
     for (const [name, url] of Object.entries(index.urls || {})) {
-      if (!/^https:\/\/static\.aoe4world\.com\//.test(url)) continue;
+      if (!wanted.has(name) || !/^https:\/\/static\.aoe4world\.com\//.test(url)) continue;
       const base = `${dir}/${name.toLowerCase().replace(/[^a-z0-9]+/g, '_')}`;
       const file = base + url.match(/\.\w+$/)[0];
       const small = `${base}.thumb${THUMB}.png`;

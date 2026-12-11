@@ -120,18 +120,20 @@ Chi contrasta chi tra le unità terrestri da combattimento (navi, assedio e lavo
 
 Non considera tecnologie del fabbro, abilità, kiting o unità di supporto. Filtri per età, civiltà tua e nemica, famiglia e nome; la composizione nemica restituisce le risposte migliori. Il motore è in `renderer/app/combat.js`, i test in `test/combat.test.js`.
 
-## Mappe: mappa interattiva (beta)
+## Mappe
 
-La scheda **Mappe** mostra il pool classificato di ogni modalità (1v1, 2v2, 3v3, 4v4) con i dati reali di AoE4 World e, per la mappa scelta, una mappa interattiva a rombo con risorse, inventario, civiltà più forti e note personali.
+La scheda **Mappe** mostra il pool classificato di ogni modalità (1v1, 2v2, 3v3, 4v4) con i soli dati reali di AoE4 World:
 
-Le mappe di AoE4 si generano a caso a ogni partita e le posizioni delle risorse non sono pubblicate: la mappa interattiva mostra la **disposizione tipica stimata**, generata da un profilo per ogni mappa.
+- **la tua civiltà sul pool**: win rate su ogni mappa e differenza dalla sua media nella modalità, con le mappe dove rende di più e quelle dove rende di meno (utile per scegliere quali escludere in classificata). La civiltà è la stessa di Matchup Galaxy;
+- **civiltà sulla mappa scelta**: win rate, differenza dalla propria media ("vs media") e quota delle partite, ordinabili per *Favorite qui*, *Più forti* e *Più giocate*;
+- **scheda della mappa**: immagine, partite, durata mediana confrontata con le altre mappe del pool, civiltà con il miglior win rate;
+- **note personali** per ogni mappa, salvate sul computer.
 
-- `renderer/app/mapguide/profiles.js`: il carattere tipico di ogni mappa (acqua, fiumi, colline, scogliere, quantità di legno/oro…). Aggiungere o correggere una mappa = una voce qui; le mappe senza profilo usano la disposizione standard.
-- `renderer/app/mapguide/layout.js`: genera giocatori, terreno e risorse per ogni formato, in modo deterministico e speculare tra le squadre.
-- `renderer/app/mapguide/resources.js`: le quantità per unità (oro, pietra, legno per albero, cibo). Unico posto: i totali dell'inventario si calcolano da qui.
-- `renderer/app/mapguide/schema.js`: validazione dei dati generati. Coordinate normalizzate (0–1) nel quadrato non ruotato; la rotazione a rombo si applica solo nel disegno.
+Con poche partite il win rate si avvicina al 50% (come nella Tier List) e la differenza dalla media si avvicina a 0, così un caso fortunato non sembra un vantaggio. Le statistiche di tutte le mappe del pool si scaricano una alla volta con una pausa e restano in cache 24 ore.
+Le immagini delle mappe sono uguali in tutte le modalità: l'elenco viene dalle pagine statistiche 1v1 (partite rapide e classificate) e si scaricano solo quelle delle mappe mostrate.
 
-Test (totali, validazione, generatore su ogni mappa e formato): `npm test`.
+Le mappe di AoE4 si generano a caso a ogni partita e le posizioni delle risorse non sono pubblicate: per questo la pagina non mostra disposizioni stimate.
+Calcoli in `renderer/app/mapstats.js`, test in `test/mapstats.test.js`.
 
 ## Scorciatoie predefinite (modificabili)
 

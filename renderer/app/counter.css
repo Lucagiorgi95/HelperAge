@@ -1,6 +1,6 @@
 /* =====================================================================
    Counter Matrix — composizione nemica, risposte, matrice e dettaglio dello scontro
-   (riusa .tl-*, .mx-*, .mg-chip da tierlist.css, galaxy.css, mapguide.css)
+   (riusa .tl-*, .mx-* da tierlist.css e galaxy.css, .filter-chip da app.css)
    ===================================================================== */
 #tab-counter {
   --v-strong: #52cf8c;

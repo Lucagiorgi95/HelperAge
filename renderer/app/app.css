@@ -1486,3 +1486,36 @@ input[type='range']::-webkit-slider-thumb:hover {
 #settingsForm {
   margin-top: 18px;
 }
+
+/* ---------- Filtri a pillola (Counter, Team Builder) ---------- */
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px 4px 7px;
+  border-radius: 99px;
+  border: 1px solid var(--line2);
+  background: var(--bg2);
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 12px;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+.filter-chip:hover {
+  border-color: var(--gold);
+  color: var(--text);
+}
+.filter-chip.on {
+  color: var(--text);
+  border-color: rgba(217, 180, 95, 0.6);
+  background: var(--gold-dim);
+}
+.filter-chip:focus-visible {
+  outline: 2px solid var(--gold2);
+  outline-offset: 2px;
+}

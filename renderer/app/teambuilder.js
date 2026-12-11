@@ -337,7 +337,7 @@ function duoFilterHtml() {
   const others = [...Matchups.CIVS].filter((c) => !inTeam.includes(c.id)).sort((a, b) => a.name.localeCompare(b.name, 'it'));
   const btn = (c) => `<button class="tb-dciv ${t.duoCiv === c.id ? 'on' : ''}" data-duociv="${c.id}" aria-pressed="${t.duoCiv === c.id}" title="Solo le coppie con ${esc(c.name)}">${flagImg(c)}</button>`;
   return `<div class="tb-dfilter" role="group" aria-label="Filtra i duo per civiltà">
-    <button class="mg-chip ${!t.duoCiv ? 'on' : ''}" data-duociv="" aria-pressed="${!t.duoCiv}"><span>Tutte</span></button>
+    <button class="filter-chip ${!t.duoCiv ? 'on' : ''}" data-duociv="" aria-pressed="${!t.duoCiv}"><span>Tutte</span></button>
     ${inTeam.length ? `<span class="tb-dgroup" title="Civiltà nella tua squadra">${inTeam.map((id) => btn(civOf(id))).join('')}</span><span class="tb-dsep"></span>` : ''}
     ${others.map(btn).join('')}
   </div>`;
@@ -380,9 +380,9 @@ function tbFiltersHtml() {
       <div class="mx-seg tl-seg">${Object.entries(Teams.FORMATS).map(([k, f]) => `<button data-format="${k}" class="${k === t.format ? 'on' : ''}" aria-pressed="${k === t.format}">${f.label}</button>`).join('')}</div></div>
     <div class="tb-mapbar">
       <span class="tl-flabel">Mappa</span>
-      <div class="mg-chips" role="group" aria-label="Mappa">
-        <button class="mg-chip ${!id ? 'on' : ''}" data-map="0" aria-pressed="${!id}"><span>Tutte le mappe</span></button>
-        ${maps.map((m) => `<button class="mg-chip ${m.id === id ? 'on' : ''} ${m.pool ? '' : 'out'}" data-map="${m.id}" aria-pressed="${m.id === id}" title="${esc(`${m.name}${m.pool ? ' · nel pool attuale' : ' · fuori dal pool'} · ${fmtInt(m.games)} partite`)}"><span>${esc(m.name)}</span></button>`).join('')}
+      <div class="filter-chips" role="group" aria-label="Mappa">
+        <button class="filter-chip ${!id ? 'on' : ''}" data-map="0" aria-pressed="${!id}"><span>Tutte le mappe</span></button>
+        ${maps.map((m) => `<button class="filter-chip ${m.id === id ? 'on' : ''} ${m.pool ? '' : 'out'}" data-map="${m.id}" aria-pressed="${m.id === id}" title="${esc(`${m.name}${m.pool ? ' · nel pool attuale' : ' · fuori dal pool'} · ${fmtInt(m.games)} partite`)}"><span>${esc(m.name)}</span></button>`).join('')}
         ${mapsBusy ? '<span class="muted tl-small">carico le mappe…</span>' : ''}
       </div>
     </div>`;

@@ -138,9 +138,9 @@ function cmFiltersHtml() {
 
 function familyBar() {
   const s = cmSettings();
-  return `<div class="mg-chips" role="group" aria-label="Famiglia di unità">
-      <button class="mg-chip ${!s.family ? 'on' : ''}" data-family="" aria-pressed="${!s.family}"><span>Tutte</span></button>
-      ${Combat.FAMILIES.map(([k, l]) => `<button class="mg-chip ${s.family === k ? 'on' : ''}" data-family="${k}" aria-pressed="${s.family === k}"><span>${l}</span></button>`).join('')}
+  return `<div class="filter-chips" role="group" aria-label="Famiglia di unità">
+      <button class="filter-chip ${!s.family ? 'on' : ''}" data-family="" aria-pressed="${!s.family}"><span>Tutte</span></button>
+      ${Combat.FAMILIES.map(([k, l]) => `<button class="filter-chip ${s.family === k ? 'on' : ''}" data-family="${k}" aria-pressed="${s.family === k}"><span>${l}</span></button>`).join('')}
     </div>
     <input id="cmSearch" class="search cm-search" placeholder="Cerca unità…" value="${esc(s.q)}">`;
 }

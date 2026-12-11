@@ -3,7 +3,7 @@
    1) La tua squadra: formazione a sinistra, indice di squadra a destra
    2) Scelta della civiltà: griglia e consigliate affiancate
    3) Confronto mappa / generale  4) Migliori duo
-   (riusa .cm-card/.cm-h da counter.css, .tl-*, .mx-*, .mg-chip da tierlist.css, galaxy.css, mapguide.css)
+   (riusa .cm-card/.cm-h da counter.css, .tl-*, .mx-* da tierlist.css e galaxy.css, .filter-chip da app.css)
    ===================================================================== */
 #tab-teams {
   --gS: #ef5f52;
@@ -40,7 +40,7 @@
   gap: 10px;
   flex-wrap: wrap;
 }
-.tb-mapbar .mg-chip.out {
+.tb-mapbar .filter-chip.out {
   border-style: dashed;
 }
 

@@ -14,7 +14,6 @@
     <link rel="stylesheet" href="maps.css" />
     <link rel="stylesheet" href="counter.css" />
     <link rel="stylesheet" href="teambuilder.css" />
-    <link rel="stylesheet" href="mapguide/mapguide.css" />
   </head>
   <body>
     <header class="titlebar"><span class="tb-mark"></span><span class="tb-title">HelperAGE</span></header>
@@ -67,7 +66,7 @@
               </button>
               <button data-tab="maps">
                 <svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z" /><path d="M9 4v14M15 6v14" /></svg>
-                Mappe <span class="beta-tag" title="Funzione in beta">Beta</span>
+                Mappe
               </button>
             </div>
           </div>
@@ -187,19 +186,15 @@
         <!-- MAPPE -->
         <section id="tab-maps" class="tab">
           <header class="page-head">
-            <h1>Mappe <span class="beta-tag lg">Beta</span></h1>
-            <p>Il pool classificato di ogni modalità, la mappa interattiva con risorse e inventario, le civiltà più forti e le tue note.</p>
+            <h1>Mappe</h1>
+            <p>Il pool classificato di ogni modalità con i dati di AoE4 World: dove rende la tua civiltà, le civiltà favorite da ogni mappa e le tue note.</p>
           </header>
-          <div class="beta-note">
-            <b>Funzione in beta.</b> Pool, partite, durata e civiltà per mappa sono dati reali di AoE4 World; la mappa interattiva
-            mostra una disposizione tipica stimata (le mappe si generano a caso a ogni partita) e quantità di risorse indicative.
-            Potrebbe cambiare nelle prossime versioni.
-          </div>
           <div class="tl-top">
             <div class="tl-filters" id="mpFilters"></div>
           </div>
           <div class="mx-source tl-source" id="mpSource"></div>
           <div class="mp-strip" id="mpStrip"></div>
+          <div id="mpYours"></div>
           <div id="mpView"></div>
         </section>
 
@@ -327,15 +322,7 @@
     <script src="galaxy.js"></script>
     <script src="tiers.js"></script>
     <script src="tierlist.js"></script>
-    <script src="mapguide/resources.js"></script>
-    <script src="mapguide/schema.js"></script>
-    <script src="mapguide/profiles.js"></script>
-    <script src="mapguide/layout.js"></script>
-    <script src="mapguide/inventory.js"></script>
-    <script src="mapguide/icons.js"></script>
-    <script src="mapguide/MapCanvas.js"></script>
-    <script src="mapguide/FilterBar.js"></script>
-    <script src="mapguide/InventoryPanel.js"></script>
+    <script src="mapstats.js"></script>
     <script src="maps.js"></script>
     <script src="combat.js"></script>
     <script src="counter.js"></script>
